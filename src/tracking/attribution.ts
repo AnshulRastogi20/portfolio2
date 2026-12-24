@@ -16,6 +16,12 @@ const isClickKey = (key: string) => (CLICK_KEYS as readonly string[]).includes(k
 const KEY_TAGS = "soa.tags";
 const KEY_FBC = "soa.fbc";
 
+/**
+ * This page load's tags. They reach sessionStorage only once tracking is allowed (persistLanding), so before a visitor answers, or after a
+ * no, nothing is stored: the tags live in the open page and are gone with it.
+ */
+let landing: { tags: Tags; fbc: string } | null = null;
+
 const read = (key: string): string | null => {
   try {
     return sessionStorage.getItem(key);
@@ -45,12 +51,30 @@ export function pickTags(search: string): Tags {
 export function captureLanding(search: string, now = Date.now()) {
   const fresh = pickTags(search);
   if (Object.keys(fresh).length === 0) return;
-  write(KEY_TAGS, JSON.stringify(fresh));
   // Meta wants the time of the click in fbc, which is now, not the later moment of checkout.
-  write(KEY_FBC, fresh.fbclid ? `fb.1.${now}.${fresh.fbclid}` : "");
+  landing = { tags: fresh, fbc: fresh.fbclid ? `fb.1.${now}.${fresh.fbclid}` : "" };
+}
+
+/** Tracking was allowed: keep the tags for the rest of the visit, reloads included. */
+export function persistLanding() {
+  if (!landing) return;
+  write(KEY_TAGS, JSON.stringify(landing.tags));
+  write(KEY_FBC, landing.fbc);
+}
+
+/** Tracking was refused: what an earlier yes stored goes. The open page still knows its campaign. */
+export function forgetLanding() {
+  landing ??= { tags: keptTags(), fbc: read(KEY_FBC) ?? "" };
+  try {
+    sessionStorage.removeItem(KEY_TAGS);
+    sessionStorage.removeItem(KEY_FBC);
+  } catch {
+    // Blocked storage: there was nothing to remove.
+  }
 }
 
 export function keptTags(): Tags {
+  if (landing) return landing.tags;
   try {
     return pickTags(new URLSearchParams(JSON.parse(read(KEY_TAGS) ?? "{}")).toString());
   } catch {
@@ -67,7 +91,7 @@ const cookie = (name: string): string | null => {
 export function browserIds(): { fbp: string | null; fbc: string | null } {
   const { fbclid } = keptTags();
   const own = cookie("_fbc");
-  return { fbp: cookie("_fbp"), fbc: fbclid && !own?.endsWith(`.${fbclid}`) ? read(KEY_FBC) || null : own };
+  return { fbp: cookie("_fbp"), fbc: fbclid && !own?.endsWith(`.${fbclid}`) ? (landing?.fbc ?? read(KEY_FBC)) || null : own };
 }
 
 /** The addresses that sell something: the Socioverse store's product pages, and upnrunning.in (SIGHT). */

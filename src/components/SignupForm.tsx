@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { z } from "zod";
+import { trackForm } from "@/tracking";
 
 /**
  * The email box outside /workbook.
@@ -55,6 +56,7 @@ export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your ema
         // 23505: already on it, which is what they asked for.
         if (failed && failed.code !== "23505") throw failed;
       }
+      trackForm(`signup ${context}`);
       setState("done");
     } catch {
       setState("idle");
@@ -71,7 +73,7 @@ export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your ema
   }
 
   return (
-    <form onSubmit={submit} noValidate data-track={context} className="w-full">
+    <form onSubmit={submit} noValidate className="w-full">
       <label htmlFor={id} className="mb-2 block text-sm font-medium">
         {label}
       </label>

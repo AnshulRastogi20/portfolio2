@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { captureLanding } from "./attribution";
+import { captureLanding, forgetLanding } from "./attribution";
 import { listenForClicks } from "./clicks";
 import { cleanPath, isLiveHost, isPrivatePath, isRedirectPath } from "./config";
 import { decide, readChoice, readNotrack, saveChoice, type Choice } from "./consent";
@@ -65,6 +65,8 @@ export const Tracking = () => {
   useEffect(() => {
     if (decision !== "on") {
       stopTracking();
+      // Still waiting for the country is not a no: tags kept earlier in the visit stay.
+      if (decision !== "wait") forgetLanding();
       return;
     }
     const countPage = () => {

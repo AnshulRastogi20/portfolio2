@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { SITE } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
+import { trackForm } from "@/tracking";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Name required").max(100),
@@ -41,6 +42,7 @@ const Contact = () => {
       });
       if (error) throw error;
       setSent(true);
+      trackForm("contact");
       toast.success("Message sent! I'll reply within 48 hours.");
       setForm({ name: "", email: "", topic: "General", message: "" });
       setTimeout(() => setSent(false), 4000);

@@ -8,7 +8,7 @@ One module, `src/tracking`, rendered once in `src/App.tsx`. Pages do not report 
 | A product page is opened | `product_view` | ViewContent |
 | A product's checkout is opened | `checkout_opened` | InitiateCheckout |
 | Any other link or button | `link_click`, `button_click` | - |
-| A form is sent (which one, never what was typed) | `form_submit` | - |
+| A form is saved (which one, never what was typed; a failed or invalid try is not counted) | `form_submit` | - |
 | A film is played, 25, 50, 75 percent, finished | `film_play`, `film_25`, `film_50`, `film_75`, `film_complete` | - |
 | A sale | - | Purchase, from the server only: [server-purchase.md](server-purchase.md) |
 
@@ -26,13 +26,18 @@ useEffect(() => trackFilm(ref.current!, "one-chat intro"), []);  // a <video> on
 
 - **Products** are in `src/lib/productsForSale.ts`. `BuyLink` renders nothing while a product's `checkoutUrl` is null. Fill it in only when that checkout works.
 - **Ordinary links and buttons** need nothing. For a better name add `data-track="..."`; for a place other than nav, footer or the section's id add `data-place="..."`; to leave something out add `data-no-track`.
-- **Forms** take `data-track="contact"`.
+- **Forms** call `trackForm("contact")` where the save has succeeded, not on submit.
+- **A checkout shown inside the page** (an iframe) gets its address from `checkoutAddress(url)`, read once. Links need no such thing.
 - **Links to the Socioverse store (`socioverse.io/d/...`) and to `upnrunning.in`** get the visit's ad tags at the moment of the click. Write the plain address.
 - **A route that becomes a client-side redirect** goes into `isRedirectPath` in `src/tracking/config.ts`, or it counts as an extra page view.
 
 ## Permission
 
-The same rules as upnrunning.in. In the EU, EEA, UK and Switzerland, and when the country is unknown, nothing starts before Accept. Elsewhere it runs until Decline. `?notrack=1` on any address switches a browser off for good: open `https://www.sightofanshul.com/?notrack=1` once on each of your own devices. The country comes from `/api/region`.
+The same rules as upnrunning.in. In the EU, EEA, UK and Switzerland, and when the country is unknown, this module sends and stores nothing before Accept; the landing tags wait in the open page's memory. Elsewhere it runs until Decline.
+
+One older count is outside that rule: `/workbook` writes page seen, form seen and sent to `workbook_events`, with an id kept for the tab, before any answer. It stops on Decline and `?notrack=1`, and the privacy page says so.
+
+`?notrack=1` on any address switches a browser off for good: open `https://www.sightofanshul.com/?notrack=1` once on each of your own devices. The country comes from `/api/region`.
 
 When tracking is off, buy links keep the campaign names but not `fbclid`, `gclid`, `fbp` or `fbc`. The privacy page describes all of this; change both together.
 
