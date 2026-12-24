@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { CATALOG, LIVE_CALL, SIGHT_URL, type CatalogEntry } from "@/lib/catalog";
@@ -7,7 +7,9 @@ import { useReviews } from "@/lib/reviews";
 import { usePage } from "@/lib/usePage";
 import { priceOf } from "@/components/Buy";
 import { Lens } from "@/components/Lens";
-import { BtnArrow, Rise, useSeen, Words } from "@/components/motion";
+import { ReelLoop } from "@/components/ReelLoop";
+import { BLOG_POSTS } from "@/lib/posts";
+import { BtnArrow, Rise, Words } from "@/components/motion";
 
 const RUNS = [
   { name: "Socioverse", href: SITE.socials.socioverse, logo: "/media/logo-socioverse.png", shot: "/media/run-socioverse.webp", tray: "bg-[#F1DCE7]", span: "md:col-span-7", line: "Takes a stranger from a reel, to a DM, to a sale." },
@@ -15,26 +17,6 @@ const RUNS = [
   { name: "Zotoloop", href: "https://www.zotoloop.com", logo: "/media/logo-zotoloop.svg", shot: "/media/run-zotoloop.webp", tray: "bg-[#CFE6E2]", span: "md:col-span-5", line: "Finds the leads, writes the first email, follows up." },
   { name: "Lockmeter", href: "https://lockmeter.com", logo: "/media/logo-lockmeter.svg", shot: "/media/run-lockmeter.webp", tray: "bg-[#E4E7E1]", span: "md:col-span-7", line: "Shows where your working hours go." },
 ];
-
-/** Plays only while it is on screen, and not at all when the visitor asked for less motion. */
-const ReelLoop = () => {
-  const [box, seen] = useSeen<HTMLDivElement>("200px 0px");
-  const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = video.current;
-    if (!seen || !v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play()?.catch(() => {}) : v.pause()), { threshold: 0.25 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, [seen]);
-  return (
-    <div ref={box} className="tray mx-auto w-[46%] max-w-[250px] sm:w-[250px] sm:max-w-none">
-      <div className="shot aspect-[9/16]">
-        <video ref={video} src={seen ? "/media/reel-factory.mp4" : undefined} poster="/media/reel-factory-poster.webp" muted loop playsInline preload="none" aria-label="A reel the kit made" data-no-track className="h-full w-full object-cover" />
-      </div>
-    </div>
-  );
-};
 
 const Pages = ({ p, page, alt }: { p: CatalogEntry; page: string; alt: string }) => (
   <div className="relative mx-auto h-full min-h-[17rem] w-full max-w-[460px]">
@@ -86,16 +68,17 @@ const Offers = () => {
           <Pages p={comment} page="/media/page-comment.webp" alt="Page 18: the finished messages for a hair salon" />
         </Panel>
         <Panel i={3} p={reel} tone="on-night">
-          <ReelLoop />
+          <ReelLoop className="w-[46%] max-w-[250px] sm:w-[250px] sm:max-w-none" />
         </Panel>
       </ul>
 
-      <div className="mt-10 grid gap-5 md:mt-14 md:grid-cols-12">
+      <p className="t-lead mt-16 md:mt-24">Two ways to have me set something up for you. They are different things: a small starter setup, or the full system.</p>
+      <div className="mt-7 grid gap-5 md:grid-cols-12">
         <Link to={LIVE_CALL.path} className="panel group flex flex-col items-start bg-[#FBE7B8] p-7 sm:p-10 md:col-span-5">
           <p className="font-display text-4xl font-semibold tabular-nums">{priceOf("live-call")}</p>
           <h3 className="t-name mt-5">Do it with me, live</h3>
           <p className="mb-8 mt-3 leading-relaxed text-foreground/80">
-            {LIVE_CALL.line} One buyer at a time, and Run Your Company From One Chat is included.
+            One hour by video. We put a small starter setup in your own Claude app, with your company in it. It works whenever you open it and ask. Run Your Company From One Chat is included.
           </p>
           <span className="btn btn-line mt-auto">
             See the call <BtnArrow />
@@ -105,7 +88,7 @@ const Offers = () => {
           <div className="flex flex-col items-start p-7 sm:p-10 sm:pr-4">
             <p className="font-display text-4xl font-semibold tabular-nums">$4,999</p>
             <h3 className="t-name mt-5">Have it installed in your company</h3>
-            <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">SIGHT is the full system I run my own companies on, installed on your server. One time.</p>
+            <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">This one is SIGHT, the full system I run my own companies on. It lives on your company's own server and also works on its own. $4,999, one time.</p>
             <span className="btn btn-line mt-auto">
               See SIGHT <BtnArrow />
             </span>
@@ -120,7 +103,7 @@ const Offers = () => {
 };
 
 const Home = () => {
-  usePage("/", "Anshul Rastogi: see the problem behind the problem", "I run several businesses on my own. Playbooks, tools and a live setup call for founders, from $15.");
+  usePage("/");
   const reviews = useReviews();
   const lead = reviews.find((r) => r.author === "Norton Wong") ?? reviews[0];
   const others = reviews.filter((r) => ["Ankur Warikoo", "Mradul Sharma", "Utkarsh Bhatia"].includes(r.author));
@@ -235,9 +218,28 @@ const Home = () => {
           <h3 className="t-name">I find these every week</h3>
           <p className="mt-3 text-lg leading-relaxed text-muted-foreground">In my companies, with people and in life. I say what I find on camera, one video at a time.</p>
           <a href={SITE.socials.youtube} className="link mt-5 inline-flex items-center gap-1 py-1 font-semibold">
-            Watch on YouTube <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
+            Watch on YouTube <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
           </a>
         </div>
+      </section>
+
+      <section className="wrap pb-24 md:pb-36">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 className="t-title">Latest writing</h2>
+          <Link to="/blog" className="link py-1 font-semibold">
+            All posts
+          </Link>
+        </div>
+        <ul className="mt-8 md:mt-12">
+          {BLOG_POSTS.slice(0, 3).map((p) => (
+            <li key={p.slug} className="border-t border-border last:border-b">
+              <Link to={`/blog/${p.slug}`} className="group grid gap-1 py-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-10">
+                <h3 className="t-name group-hover:underline group-hover:decoration-primary group-hover:decoration-2 group-hover:underline-offset-4">{p.title}</h3>
+                <p className="leading-relaxed text-muted-foreground">{p.excerpt}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

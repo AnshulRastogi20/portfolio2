@@ -1,150 +1,87 @@
-import { useEffect, useState } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Quote, Link2, Check, ExternalLink } from "lucide-react";
-import { Reveal } from "@/components/PageTransition";
-import { Button } from "@/components/ui/button";
-import { TESTIMONIALS } from "@/lib/data";
-import { supabase } from "@/integrations/supabase/client";
-import { useLiveFetch } from "@/hooks/useLiveFetch";
+import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { BtnArrow } from "@/components/motion";
+import { useReviews } from "@/lib/reviews";
+import { usePage } from "@/lib/usePage";
+import NotFound from "./NotFound";
 
-type Review = {
-  id: string;
-  quote: string;
-  author: string;
-  role: string | null;
-  link: string | null;
-  photo_url: string | null;
-  video_url: string | null;
-};
-
-const toEmbed = (url: string): { type: "iframe" | "video"; src: string } => {
+/** A YouTube or Vimeo address as its player, anything else as a plain video file. */
+export const toEmbed = (url: string): { frame: boolean; tall: boolean; src: string } => {
   try {
     const u = new URL(url);
-    if (u.hostname.includes("youtube.com") || u.hostname.includes("youtu.be")) {
-      const id = u.hostname.includes("youtu.be") ? u.pathname.slice(1) : u.searchParams.get("v") || u.pathname.split("/").pop();
-      return { type: "iframe", src: `https://www.youtube.com/embed/${id}` };
-    }
-    if (u.hostname.includes("vimeo.com")) {
-      const id = u.pathname.split("/").filter(Boolean).pop();
-      return { type: "iframe", src: `https://player.vimeo.com/video/${id}` };
-    }
-  } catch {}
-  return { type: "video", src: url };
+    const last = u.pathname.split("/").filter(Boolean).pop();
+    if (/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(u.hostname)) return { frame: true, tall: u.pathname.startsWith("/shorts/"), src: `https://www.youtube.com/embed/${u.searchParams.get("v") ?? last}` };
+    if (/(^|\.)vimeo\.com$/.test(u.hostname)) return { frame: true, tall: false, src: `https://player.vimeo.com/video/${last}` };
+  } catch {
+    // Not an address. Shown as a file, which fails in plain sight.
+  }
+  return { frame: false, tall: false, src: url };
 };
 
+/** The older links used the person's name: /reviews/ankur-warikoo. They still open. */
+const nameSlug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "-");
+
 const ReviewDetail = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const [review, setReview] = useState<Review | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [copied, setCopied] = useState(false);
+  const { id = "" } = useParams();
+  const reviews = useReviews();
+  const review = reviews.find((r) => r.id === id || nameSlug(r.author) === id);
+  usePage(`/reviews/${id}`, review && { title: `${review.author} on Anshul | Sight of Anshul`, description: `“${review.quote}”` });
+  if (!review) return <NotFound />;
 
-  useLiveFetch(async (isActive) => {
-    if (!id) return;
-    // try DB first (uuid)
-    const isUuid = /^[0-9a-f]{8}-/i.test(id);
-    if (isUuid) {
-      const { data } = await supabase
-        .from("testimonials")
-        .select("id, quote, author, role, link, photo_url, video_url")
-        .eq("id", id)
-        .maybeSingle();
-      if (!isActive()) return;
-      if (data) {
-        setReview(data as Review);
-        setLoading(false);
-        return;
-      }
-    }
-    // fallback to static slug
-    const t = TESTIMONIALS.find((x) => x.slug === id);
-    if (!isActive()) return;
-    if (t) {
-      setReview({ id: t.slug, quote: t.quote, author: t.author, role: t.role, link: null, photo_url: null, video_url: null });
-    } else {
-      navigate("/reviews", { replace: true });
-    }
-    setLoading(false);
-  }, [id, navigate]);
-
-  useEffect(() => {
-    if (review) document.title = `${review.author} on Anshul`;
-  }, [review]);
-
+  const film = review.video_url ? toEmbed(review.video_url) : null;
   const copy = async () => {
-    await navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    toast.success("Link copied");
-    setTimeout(() => setCopied(false), 1600);
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Could not copy the link. Copy it from the address bar.");
+    }
   };
 
-  if (loading || !review) {
-    return <div className="container py-32 text-center text-muted-foreground">Loading…</div>;
-  }
-
-  const embed = review.video_url ? toEmbed(review.video_url) : null;
-
   return (
-    <section className="container py-16 max-w-3xl">
-      <Link to="/reviews" className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground mb-10 transition-colors">
-        <ArrowLeft className="w-3.5 h-3.5" /> All reviews
-      </Link>
-
-      <Reveal>
-        <article className="glass-strong rounded-3xl p-10 md:p-14 relative">
-          <Quote className="absolute top-8 right-8 w-16 h-16 text-primary/15" />
-
-          <div className="flex gap-0.5 mb-6">
-          </div>
-
-          <blockquote className="font-display text-3xl md:text-4xl font-bold leading-tight mb-10">
-            "{review.quote}"
-          </blockquote>
-
-          <div className="flex items-center gap-4 mb-8">
-            {review.photo_url ? (
-              <img loading="lazy" decoding="async" src={review.photo_url} alt={review.author} className="w-16 h-16 rounded-full object-cover ring-2 ring-primary/30" />
-            ) : (
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center font-display text-xl font-bold text-brand">
-                {review.author.charAt(0)}
-              </div>
-            )}
-            <div>
-              <div className="font-display text-xl font-bold">{review.author}</div>
-              {review.role && <div className="font-mono text-xs text-muted-foreground">{review.role}</div>}
-            </div>
-          </div>
-
-          {embed && (
-            <div className="rounded-2xl overflow-hidden mb-8 aspect-video bg-black">
-              {embed.type === "iframe" ? (
-                <iframe
-                  src={embed.src}
-                  title={`${review.author} video`}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : (
-                <video src={embed.src} controls className="w-full h-full" />
+    <section className="p-2 sm:p-3">
+      <div className="panel on-plum">
+        <div className={`mx-auto grid max-w-[1320px] gap-12 px-5 pb-14 pt-32 sm:px-10 md:min-h-[44rem] md:items-center md:pb-20 md:pt-40 lg:px-16 ${film ? "md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]" : ""}`}>
+          <figure>
+            <h1 className="sr-only">{review.author} on Anshul</h1>
+            <Link to="/reviews" className="link py-1 font-semibold">
+              All reviews
+            </Link>
+            <blockquote className="mt-8 max-w-[26ch] font-display text-[clamp(2rem,1.3rem+3vw,4rem)] font-semibold leading-[1.08]">“{review.quote}”</blockquote>
+            <figcaption className="mt-10 flex items-center gap-5 text-lg">
+              {review.photo_url && <img src={review.photo_url} alt="" width={64} height={64} className="h-16 w-16 rounded-full object-cover" />}
+              <span>
+                <span className="block font-semibold">{review.author}</span>
+                <span className="block text-muted-foreground">{review.role}</span>
+              </span>
+            </figcaption>
+            <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3">
+              <Link to="/products" className="btn btn-main">
+                See the products <BtnArrow />
+              </Link>
+              <button type="button" onClick={copy} className="link py-2 font-semibold">
+                Copy the link
+              </button>
+              {review.link && (
+                <a href={review.link} className="link py-2 font-semibold">
+                  Where it was first posted
+                </a>
               )}
             </div>
+          </figure>
+          {film && (
+            <div className={`tray mx-auto w-full ${film.tall ? "max-w-[320px]" : ""}`}>
+              <div className={`shot bg-black ${film.tall ? "aspect-[9/16]" : "aspect-video"}`}>
+                {film.frame ? (
+                  <iframe src={film.src} title={`${review.author}, the video`} loading="lazy" allow="encrypted-media; picture-in-picture" allowFullScreen className="h-full w-full border-0" />
+                ) : (
+                  <video src={film.src} controls playsInline className="h-full w-full" />
+                )}
+              </div>
+            </div>
           )}
-
-          <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-border/50">
-            <Button onClick={copy} variant="outline" size="sm" className="rounded-full gap-2">
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-              {copied ? "Copied" : "Copy share link"}
-            </Button>
-            {review.link && (
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-                <ExternalLink className="w-3.5 h-3.5" /> {review.link}
-              </span>
-            )}
-          </div>
-        </article>
-      </Reveal>
+        </div>
+      </div>
     </section>
   );
 };

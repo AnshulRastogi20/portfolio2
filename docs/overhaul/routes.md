@@ -7,15 +7,15 @@ Audited 24 Dec 2026 against `src/lib/routes.ts` and the live site. No URL is los
 | Route | Decision | Goes to | Why |
 |---|---|---|---|
 | `/` | Redesign | - | Introduces him, what he runs, everything on sale |
-| `/about` | Redesign | - | Takes in the record from /achievements and the note from /now |
-| `/skills` | Merge | `/work` | Same projects as /services and /shop |
-| `/services` | Merge | `/work` | "Not taking new clients" is false now |
-| `/achievements` | Merge | `/about#record` | Nine lines, not a page |
-| `/now` | Merge | `/about#now` | Last updated 4 Sep, out of date |
+| `/about` | Redesign | - | The full journey, values and ventures |
+| `/skills` | Redesign | - | Kept as its own page: every project write-up |
+| `/services` | Redesign | - | Kept as its own page: the six client systems, as a record |
+| `/achievements` | Redesign | - | Kept as its own page: awards and certificates with their pictures |
+| `/now` | Redesign | - | Kept, brought up to date, with what it said before |
 | `/uses` | Redirect (was already) | `/about` | - |
 | `/shop` | Replace | `/products` | Said "nothing on this page is for sale" |
-| `/shop/socioverse` | Merge | `/work#socioverse` | Old prices, "nobody pays for it yet", "join thousands of creators" |
-| `/shop/:slug` (5 others) | Merge | `/work` | "Coming soon" forms for client systems |
+| `/shop/socioverse` | Redirect | `/work#socioverse` | Old prices and "nobody pays for it yet" |
+| `/shop/:slug` (5 others) | Redirect | `/services` | Their write-ups are kept there |
 | `/courses` | Redesign | - | The free AI Sight course |
 | `/courses/:slug` | Redirect (was already) | `/courses` | - |
 | `/coaching` | Redesign | - | The Rs 799 session is still sold on sightofai.space |
@@ -25,13 +25,17 @@ Audited 24 Dec 2026 against `src/lib/routes.ts` and the live site. No URL is los
 | `/reviews/:id` | Redesign | - | Database ids and old name slugs both keep working |
 | `/newsletter` | Redesign | - | Signup kept |
 | `/contact` | Redesign | - | Form and its table kept |
-| `/resume` | Redesign | - | The PDF has old claims; see "Open" |
-| `/careers` | Redirect | `https://www.upnrunning.in/careers` | Three old roles; the current role is there |
+| `/resume` | Redesign | - | A page with "Save as PDF". The old PDF had false claims, so `/resume.pdf` goes here |
+| `/careers` | Redesign | - | The three old roles word for word, marked closed; links to the open ones |
 | `/privacy` | Redesign | - | Text follows docs/tracking |
 | `/workbook` | Redesign, no pitch | - | Consent flow, wording and checkout unchanged |
 | `/unsubscribe` | Redesign, no pitch | - | - |
 | `/admin/login`, `/admin` | Keep | - | Owner's dashboard, not public |
 | anything else | Redesign the 404 | - | - |
+
+Terms, refund policy and delivery (`/terms`, `/refund-policy`, `/delivery`; `/shipping` goes to delivery) came from job ff35405b: their text is unchanged, only the design is new.
+
+What happened to every line of the old pages: `docs/overhaul/content-check.md`.
 
 ## New routes
 
@@ -49,7 +53,7 @@ SIGHT links to `https://www.upnrunning.in/sight`.
 
 ## Sitemap
 
-Live `/sitemap.xml` answers with the app's HTML, so search engines get nothing. The build will write a real one: every public page above, each blog post and each review, without `/admin`, `/unsubscribe` or any redirect.
+Live `/sitemap.xml` answers with the app's HTML, so search engines get nothing. The build writes a real one: every public page above, each blog post and each review, without `/admin`, `/unsubscribe` or any redirect.
 
 ## Facts that override the brief
 
@@ -59,7 +63,3 @@ Live `/sitemap.xml` answers with the app's HTML, so search engines get nothing. 
 - **Refund and terms pages** come from job ff35405b. Link to them, do not rewrite them.
 - **The /one-chat film is not shot.** The page may not say it is ready, and has no play button.
 - **No checkout works yet.** Until `checkoutUrl` is filled in `src/lib/productsForSale.ts`, a page shows the price and a form to be told when it opens.
-
-## Open
-
-- `public/resume.pdf` says "recurring", "100% client retention" and "7,000+ students". These need a corrected PDF before /resume goes live again.

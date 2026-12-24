@@ -1,35 +1,33 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
-/**
- * Every route except Home is split into its own chunk.
- *
- * Home stays eagerly imported: it is the landing page, so lazy-loading it
- * would just add a round trip before anything paints. Everything else -
- * Admin and the markdown renderer especially - is dead weight in the initial
- * bundle for a first-time visitor.
- */
+/** Every route except Home is its own chunk, so a first visit loads only what it opens. */
 const loaders = {
+  "/products": () => import("@/pages/Products"),
   "/one-chat": () => import("@/pages/OneChat"),
-  "/about": () => import("@/pages/About"),
+  "/ai-product": () => import("@/pages/AiProduct"),
+  "/reel-factory": () => import("@/pages/ReelFactory"),
+  "/comment-to-customer": () => import("@/pages/CommentToCustomer"),
+  "/live-call": () => import("@/pages/LiveCall"),
+  "/work": () => import("@/pages/Work"),
   "/skills": () => import("@/pages/Skills"),
+  "/services": () => import("@/pages/Services"),
   "/achievements": () => import("@/pages/Achievements"),
+  "/now": () => import("@/pages/Now"),
+  "/careers": () => import("@/pages/Careers"),
+  "/about": () => import("@/pages/About"),
   "/blog": () => import("@/pages/Blog"),
   "/blog/:slug": () => import("@/pages/BlogPost"),
   "/newsletter": () => import("@/pages/Newsletter"),
   "/workbook": () => import("@/pages/Workbook"),
   "/privacy": () => import("@/pages/Privacy"),
   "/unsubscribe": () => import("@/pages/Unsubscribe"),
+  "/terms": () => import("@/pages/Terms"),
+  "/refund-policy": () => import("@/pages/RefundPolicy"),
+  "/delivery": () => import("@/pages/Delivery"),
   "/courses": () => import("@/pages/Courses"),
-  "/courses/:slug": () => import("@/pages/CourseDetail"),
-  "/shop": () => import("@/pages/Shop"),
-  "/shop/:slug": () => import("@/pages/ProductDetail"),
   "/coaching": () => import("@/pages/Coaching"),
-  "/services": () => import("@/pages/Services"),
-  "/now": () => import("@/pages/Now"),
-  "/uses": () => import("@/pages/Uses"),
   "/contact": () => import("@/pages/Contact"),
   "/resume": () => import("@/pages/Resume"),
-  "/careers": () => import("@/pages/Careers"),
   "/reviews": () => import("@/pages/Reviews"),
   "/reviews/:id": () => import("@/pages/ReviewDetail"),
   "/admin/login": () => import("@/pages/AdminLogin"),
@@ -39,20 +37,16 @@ const loaders = {
 
 export type RoutePath = keyof typeof loaders;
 
-export const Page = Object.fromEntries(
-  Object.entries(loaders).map(([path, load]) => [path, lazy(load)]),
-) as unknown as Record<RoutePath, LazyExoticComponent<ComponentType>>;
+export const Page = Object.fromEntries(Object.entries(loaders).map(([path, load]) => [path, lazy(load)])) as unknown as Record<
+  RoutePath,
+  LazyExoticComponent<ComponentType>
+>;
 
-/**
- * Warm a route's chunk before the click lands. Called on nav link hover and
- * focus, so by the time the user actually navigates the code is usually
- * already parsed and the transition is instant.
- */
+/** Loads a page's code before the click lands. Called on hover and focus in the navbar. */
 const warmed = new Set<string>();
 export const prefetchRoute = (path: string) => {
-  if (warmed.has(path)) return;
   const load = loaders[path as RoutePath];
-  if (!load) return;
+  if (!load || warmed.has(path)) return;
   warmed.add(path);
   void load();
 };

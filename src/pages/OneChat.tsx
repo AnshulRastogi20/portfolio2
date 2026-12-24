@@ -6,6 +6,7 @@ import { useProductView } from "@/tracking";
 import { BuyButton, BuyPoint, priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { BtnArrow, Rise, useWait, Words } from "@/components/motion";
+import { Price, SetupOrSight } from "@/components/PageParts";
 
 /**
  * /one-chat. Every time and message is from the records of Tuesday 22 December 2026; the sources are in the product's test record
@@ -57,7 +58,7 @@ const Day = () => {
     <section className={`day ${DAY[now].tone}`}>
       <div className="wrap pb-24 pt-24 md:pb-40 md:pt-36">
         <h2 className="t-title max-w-[14ch]">One Tuesday, as it happened.</h2>
-        <p className="soft t-lead mt-5">22 December 2026. My real messages, typos included. One chat app, with a thread for each subject.</p>
+        <p className="soft t-lead mt-5">22 December 2026. My real messages, typos included. One chat app, with a thread for each subject. The system answering me is SIGHT, the full one I run my companies on. What you copy is a small starter version of how I work.</p>
         <div className="mt-16 md:mt-10 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
           <div aria-hidden="true" className="hidden md:block">
             <p className="sticky top-[38vh] font-display text-[clamp(5rem,10.5vw,9.5rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums">
@@ -91,7 +92,7 @@ const Day = () => {
 
 const OneChat = () => {
   const p = CATALOG["one-chat"];
-  usePage(p.path, `${p.name}, ${priceOf(p.id)} | Sight of Anshul`, "I run my companies from one chat. Watch it for a day, then copy the setup to your own computer. $19, refunds within 24 hours of paying.");
+  usePage(p.path);
   useProductView(p.id);
 
   return (
@@ -108,9 +109,9 @@ const OneChat = () => {
               <span className="relative z-10 block">I run my companies from one chat.</span>
               <span className="behind-line block text-brand">Watch it for a day, then copy it.</span>
             </h1>
-            <p className="mt-4 max-w-[38ch] text-lg leading-relaxed text-muted-foreground md:mt-7 md:text-xl md:leading-relaxed">The film of one real day, and the setup folder for your own computer.</p>
+            <p className="mt-4 max-w-[38ch] text-lg leading-relaxed text-muted-foreground md:mt-7 md:text-xl md:leading-relaxed">The film of one real day, and a small starter setup for your own Claude app. It works when you open it and ask.</p>
             <div id="first-buy" className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-9">
-              <span className="font-display text-5xl font-semibold tabular-nums md:text-6xl">{priceOf(p.id)}</span>
+              <Price id={p.id} />
               <BuyButton product={p.id} arrow />
             </div>
             {!FILM_READY && <p className="mt-4 text-sm text-muted-foreground">The film is not finished yet. It goes on sale when it is.</p>}
@@ -131,9 +132,9 @@ const OneChat = () => {
               </p>
             </div>
             <div>
-              <h3 className="t-name">The setup, ready to open</h3>
+              <h3 className="t-name">The starter setup, ready to open</h3>
               <p className="mt-3 max-w-[54ch] leading-relaxed text-muted-foreground">
-                A folder for the Claude app. Open it, type your website address, and it starts with your company, not a blank chat.
+                A folder for the Claude app on your computer. Open it, type your website address, and it starts with your company, not a blank chat. It is connected to nothing: you paste things in, and you send what goes out.
               </p>
               <dl className="mt-7 grid gap-x-8 gap-y-7 rounded-[1.75rem] bg-[#CFE6E2] p-7 sm:grid-cols-2 sm:p-9">
                 {FOLDER.map(([t, d]) => (
@@ -166,7 +167,7 @@ const OneChat = () => {
           <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <div id="get" className="panel on-amber p-7 sm:p-12">
               <p className="font-display text-7xl font-semibold tabular-nums md:text-8xl">{priceOf(p.id)}</p>
-              <h3 className="t-name mt-5">The film and the setup</h3>
+              <h3 className="t-name mt-5">The film and the starter setup</h3>
               <p className="mt-2 leading-relaxed text-muted-foreground">Watch the day, open the folder, type your website address.</p>
               <div className="mt-7">
                 <BuyPoint product={p.id} />
@@ -180,7 +181,7 @@ const OneChat = () => {
               <p className="font-display text-6xl font-semibold tabular-nums">{priceOf("live-call")}</p>
               <h3 className="t-name mt-5">Live setup call, just you and me</h3>
               <p className="mt-2 leading-relaxed text-muted-foreground">
-                {LIVE_CALL.line} The {priceOf(p.id)} product is included.
+                {LIVE_CALL.line} The {priceOf(p.id)} product is included, film and all.
               </p>
               <p className="mt-4 font-medium leading-relaxed">{LIVE_CALL.done}</p>
               <p className="mb-8 mt-4 border-t border-border pt-4 leading-relaxed text-muted-foreground">{LIVE_CALL.refund}</p>
@@ -192,13 +193,15 @@ const OneChat = () => {
         </div>
       </section>
 
-      <section className="wrap band grid gap-8 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14">
+      <SetupOrSight />
+
+      <section className="wrap grid gap-8 pb-24 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14 md:pb-36">
         <h2 className="t-title">Before you pay</h2>
         <Faq
           items={[
             { q: "Do I need a paid Claude plan?", a: "Yes. Pro is $20 a month, paid to Anthropic, not to me. The free plan cannot open the folder." },
             { q: "Does it work on a phone?", a: "No. You need a Mac or Windows computer. You write no code." },
-            { q: "Will mine do everything yours does?", a: "No, yours starts smaller. Mine is connected to my ads, code and email. Yours is connected to nothing: you paste things in, it does the work, and you send it." },
+            { q: "Is this SIGHT?", a: "No. SIGHT is the full system you see in the film, and it is connected to my ads, code and email. This is a small starter version of how I work. It is connected to nothing: you paste things in, it does the work, and you send it." },
             { q: "How long does the setup take?", a: "About ten minutes. In both timed runs on my own site, the first finished page took about four of them." },
             { q: "How do refunds work?", a: `For the ${priceOf(p.id)} product, ask within 24 hours of paying and I refund it in full. Your access ends when you are refunded. The live call has its own rule: ${LIVE_CALL.refund}` },
           ]}
@@ -209,7 +212,7 @@ const OneChat = () => {
         <div className="panel on-teal">
         <div className="wrap band grid items-center gap-10 md:grid-cols-2 md:gap-16">
           <div>
-            <h2 className="t-title">Want the one I use?</h2>
+            <h2 className="t-title">Want the full one, like mine?</h2>
             <p className="t-lead mt-4">
               That is SIGHT. I install it for your company on your own server, connect the one or two tools the jobs need, and you say yes from your phone. So far it runs my own companies.
             </p>

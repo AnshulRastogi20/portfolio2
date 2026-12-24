@@ -10,7 +10,7 @@ const LINKS = [
   { to: "/blog", label: "Blog" },
   { to: "/courses", label: "Free course" },
 ];
-const MENU = [{ to: "/products", label: "Products" }, ...LINKS, { to: "/reviews", label: "Reviews" }, { to: "/contact", label: "Contact" }];
+const MENU = [{ to: "/products", label: "Products" }, ...LINKS, { to: "/contact", label: "Contact" }];
 
 /** The bar floats over the page. It takes no room in the layout: pages start under it (Layout adds the space). */
 export const Nav = () => {

@@ -95,7 +95,19 @@
   .on-plum { --background: 330 52% 19%; --muted-foreground: 335 24% 80%; --border: 330 34% 31%; --input: 332 22% 58%; }
   .on-night { --background: 30 11% 7%; --muted-foreground: 36 12% 70%; --border: 32 8% 22%; --input: 32 8% 45%; }
   .on-morning { --background: 42 92% 86%; --muted-foreground: 34 30% 24%; --border: 40 50% 70%; }
-  .on-noon { --background: 0 0% 100%; }
+  /* White card, also inside a dark panel: takes every light value back. */
+  .on-noon {
+    --background: 0 0% 100%;
+    --foreground: 220 12% 10%;
+    --primary: 39 90% 61%;
+    --primary-foreground: 220 12% 10%;
+    --muted-foreground: 220 8% 34%;
+    --brand-text: 39 100% 27%;
+    --border: 90 7% 86%;
+    --input: 220 6% 55%;
+    --ring: 39 100% 27%;
+    color-scheme: light;
+  }
   .on-amber, .on-teal, .on-plum, .on-night, .on-morning, .on-noon { background-color: hsl(var(--background)); color: hsl(var(--foreground)); }
 
   * {
@@ -186,6 +198,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .eye-open { animation: eye-open 1500ms cubic-bezier(0.7, 0, 0.15, 1) backwards; }
   .settle { animation: settle 2400ms var(--ease) backwards; }
+  .arrive { animation: arrive 700ms var(--ease) backwards; }
   .behind-line { animation: behind-line 1200ms var(--ease) 350ms backwards; }
 }
 @keyframes eye-open {
@@ -193,6 +206,7 @@
   35% { clip-path: ellipse(40% 9% at var(--ex, 62%) 38%); }
   to { clip-path: ellipse(150% 150% at var(--ex, 62%) 38%); }
 }
+@keyframes arrive { from { transform: translateY(14px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes settle { from { transform: scale(1.12); } to { transform: none; } }
 @keyframes behind-line { from { transform: translateY(-0.92em) scale(0.94); filter: blur(10px); opacity: 0.25; } to { transform: none; filter: none; opacity: 1; } }
 
@@ -239,4 +253,12 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* "Save as PDF" on /resume prints the page as a plain document. */
+@media print {
+  header, footer, .no-print { display: none !important; }
+  .panel { background: none !important; color: #000 !important; border-radius: 0; }
+  .band, .panel > div { padding-block: 0.5rem !important; }
+  article { break-inside: avoid; }
 }

@@ -9,24 +9,49 @@ import { Footer } from "./Footer";
  */
 const BARE_ROUTES = new Set(["/workbook", "/unsubscribe"]);
 
-/** Pages whose opening panel runs up behind the floating navbar. */
-const FULL_TOP = new Set(["/", "/one-chat"]);
+/** Pages open with a panel that runs up behind the floating navbar. These do not, so they start below it. */
+const startsBelowNav = (path: string) => /^\/(admin|buy|order)(\/|$)/.test(path);
+
+/** One canonical address per page, on www, where the site is served. */
+const useCanonical = (path: string) => {
+  useEffect(() => {
+    let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.append(link);
+    }
+    link.href = `https://www.sightofanshul.com${path.replace(/\/+$/, "") || "/"}`;
+  }, [path]);
+};
 
 export const Layout = () => {
   const { pathname, hash } = useLocation();
+  useCanonical(pathname);
   const bare = BARE_ROUTES.has(pathname);
 
   // A new page starts at its top, or at the part the link named.
   useEffect(() => {
-    const target = hash && document.getElementById(hash.slice(1));
-    if (target) target.scrollIntoView();
-    else window.scrollTo({ top: 0, behavior: "instant" });
+    // Newer Chrome returns a Promise from scrollTo: never return it from here, React would call it as the cleanup.
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    // The page may still be loading its code, so look for the part a few times before giving up.
+    let tries = 0;
+    const find = () => {
+      const target = document.getElementById(hash.slice(1));
+      if (target) target.scrollIntoView({ behavior: "instant" });
+      else if (tries++ < 40) timer = window.setTimeout(find, 50);
+    };
+    let timer = window.setTimeout(find, 0);
+    return () => window.clearTimeout(timer);
   }, [pathname, hash]);
 
   return (
     <div className="flex min-h-screen flex-col">
       {!bare && <Nav />}
-      <main id="main" tabIndex={-1} className={`flex-1 focus:outline-none ${bare || FULL_TOP.has(pathname) ? "" : "pt-24"}`}>
+      <main id="main" tabIndex={-1} className={`flex-1 focus:outline-none ${startsBelowNav(pathname) ? "pt-24" : ""}`}>
         <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
           <Outlet />
         </Suspense>

@@ -16,21 +16,35 @@ const SOCIALS = [
 
 const SITE_LINKS: [string, string][] = [
   ["/about", "About"],
+  ["/now", "Now"],
   ["/work", "Work"],
-  ["/blog", "Blog"],
+  ["/skills", "Projects and skills"],
+  ["/services", "Systems built"],
+  ["/achievements", "Awards"],
   ["/reviews", "Reviews"],
+  ["/blog", "Blog"],
   ["/newsletter", "Newsletter"],
+  ["/resume", "Resume"],
+  ["/careers", "Careers"],
+  ["/coaching", "One to one"],
   ["/contact", "Contact"],
+];
+const LEGAL: [string, string][] = [
+  ["/terms", "Terms"],
+  ["/refund-policy", "Refunds and cancellation"],
+  ["/delivery", "Delivery"],
+  ["/privacy", "Privacy"],
+  ["/unsubscribe", "Unsubscribe"],
 ];
 const FREE_LINKS: [string, string][] = [
   ["/courses", "AI Sight course"],
   ["/workbook", "Course workbook"],
 ];
 
-const Column = ({ title, links }: { title: string; links: [string, string][] }) => (
+const Column = ({ title, links, wide }: { title: string; links: [string, string][]; wide?: boolean }) => (
   <div>
     <h2 className="mb-3 text-lg">{title}</h2>
-    <ul>
+    <ul className={wide ? "grid grid-cols-2 gap-x-6" : ""}>
       {links.map(([to, label]) => (
         <li key={to}>
           <Link to={to} className="inline-block py-1.5 text-muted-foreground hover:text-foreground">
@@ -57,7 +71,11 @@ export const Footer = () => (
           </div>
         </div>
         <div className="md:col-span-4 md:pl-6">
-          <h2 className="mb-3 text-lg">Buy</h2>
+          <h2 className="mb-3 text-lg">
+            <Link to="/products" className="link inline-block py-1">
+              Products and prices
+            </Link>
+          </h2>
           <ul>
             {[...Object.values(CATALOG), LIVE_CALL].map((p) => (
               <li key={p.id}>
@@ -69,27 +87,26 @@ export const Footer = () => (
             ))}
             <li>
               <a href={SIGHT_URL} className="block py-1.5 text-muted-foreground hover:text-foreground">
-                SIGHT, installed for you
+                SIGHT, the full system
               </a>
             </li>
           </ul>
         </div>
-        <div className="grid grid-cols-2 gap-8 md:col-span-3 md:grid-cols-1 md:pl-6">
+        <div className="space-y-9 md:col-span-3">
           <Column title="Free" links={FREE_LINKS} />
-          <Column title="Site" links={SITE_LINKS} />
+          <Column title="Everything else" links={SITE_LINKS} wide />
         </div>
       </div>
       <div className="mt-14 flex flex-col-reverse gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="t-small flex flex-wrap gap-x-5 gap-y-1">
-          <span>
+        <p className="t-small flex flex-wrap items-center gap-x-5 gap-y-1">
+          <span className="py-1">
             © {new Date().getFullYear()} {SITE.fullName}
           </span>
-          <Link to="/privacy" className="hover:text-foreground">
-            Privacy
-          </Link>
-          <Link to="/unsubscribe" className="hover:text-foreground">
-            Unsubscribe
-          </Link>
+          {LEGAL.map(([to, label]) => (
+            <Link key={to} to={to} className="py-1 hover:text-foreground">
+              {label}
+            </Link>
+          ))}
         </p>
         <ul className="-ml-3 flex">
           {SOCIALS.map(({ Icon, href, label }) => (

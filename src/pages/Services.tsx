@@ -1,120 +1,90 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Download } from "lucide-react";
-import { Reveal } from "@/components/PageTransition";
-import { Button } from "@/components/ui/button";
+import { PageTop } from "@/components/PageParts";
+import { BtnArrow, Rise } from "@/components/motion";
+import { SIGHT_URL } from "@/lib/catalog";
 import { SERVICES } from "@/lib/data";
+import { usePage } from "@/lib/usePage";
 
-/**
- * What Up N Running built - an archive, not a menu.
- *
- * This page used to sell: a stat strip led by "50K MRR", a "book a free
- * strategy call" button, and a banner reading "implementation slots open this
- * week". All three had to go. The revenue ended in June 2026 and the agency is
- * not taking new clients, so a page inviting bookings was advertising something
- * that is not on offer, and the slot count was never real in the first place.
- *
- * The systems themselves are still worth showing. They are evidence that he
- * ships, which is the whole reason anything on this site is believable, and
- * that is the job this page has now.
- */
-const Services = () => (
-  <>
-    <section className="container py-20">
-      <Reveal>
-        <p className="font-mono text-xs uppercase tracking-widest text-brand mb-4">// Up N Running</p>
-        <h1 className="font-display text-5xl md:text-7xl font-semibold leading-[0.95] mb-6 max-w-4xl">
-          Six systems I built <br />
-          <span className="text-gradient">for real businesses.</span>
-        </h1>
-        <div className="max-w-2xl space-y-4 text-lg text-muted-foreground mb-10">
-          <p>
-            Up N Running was an AI automation agency I ran on my own. These are the things it
-            actually delivered, between June 2025 and June 2026.
-          </p>
-          <p className="text-base">
-            <strong className="text-foreground">It is not taking new clients right now</strong>,
-            so this is here as a record of what was built rather than as a list of what you can
-            buy. If you want to understand how any of it works, the course covers the
-            fundamentals for free.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg" className="rounded-full gap-2 shadow-glow">
-            <Link to="/workbook"><Download className="w-4 h-4" /> Get the free workbook</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline" className="rounded-full glass">
-            <Link to="/contact">Say hello</Link>
-          </Button>
-        </div>
-      </Reveal>
-    </section>
+const TRAYS = ["bg-[#FBE7B8]", "bg-[#CFE6E2]", "bg-[#F1DCE7]", "bg-[#E4E7E1]", "bg-[#CFE6E2]", "bg-[#FBE7B8]"];
 
-    <section className="container py-20">
-      <Reveal>
-        <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// What got built</p>
-        <h2 className="font-display text-4xl md:text-6xl font-semibold mb-14 leading-[0.95]">
-          The <span className="text-gradient">systems.</span>
-        </h2>
-      </Reveal>
-      <div className="grid md:grid-cols-2 gap-6">
+const Services = () => {
+  usePage("/services");
+  return (
+    <>
+      <PageTop
+        tone="on-plum"
+        title="Six systems I built"
+        behind="for real businesses."
+        lead={
+          <>
+            <p>Up N Running is the AI automation agency I run on my own. These are the things it delivered between June 2025 and June 2026.</p>
+            <p>They are here as a record of what was built. What it offers today is on its own site.</p>
+          </>
+        }
+      >
+        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <a href="https://www.upnrunning.in" className="btn btn-main">
+            Visit Up N Running <BtnArrow />
+          </a>
+          <Link to="/contact" className="link py-2 font-semibold">
+            Say hello
+          </Link>
+        </div>
+      </PageTop>
+
+      <section className="wrap band space-y-5">
         {SERVICES.map((s, i) => (
-          <Reveal key={s.slug} delay={i * 0.06}>
-            <div className="glass rounded-3xl p-8 h-full hover-lift hover:border-primary/40 transition-colors flex flex-col">
-              <div className="flex items-start justify-between mb-5">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-brand glass rounded-full px-3 py-1">
-                  Built 2025-26
-                </span>
+          <article key={s.slug} id={s.slug} className={`panel p-7 sm:p-10 lg:p-14 ${TRAYS[i]} ${s.videoUrl ? "grid items-center gap-10 md:grid-cols-2 md:gap-14" : ""}`}>
+            <div className={`grid gap-7 ${s.videoUrl ? "" : "md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-14"}`}>
+              <div>
+                <h2 className="t-title">{s.name}</h2>
+                <p className="mt-3 text-lg font-semibold">{s.tagline}</p>
+                <p className="mt-4 max-w-[54ch] leading-relaxed text-foreground/80">{s.desc}</p>
+                <p className="mt-4 text-sm text-foreground/70">Built 2025-26</p>
               </div>
-              <h3 className="font-display text-2xl font-semibold mb-2">{s.name}</h3>
-              <p className="font-mono text-xs text-brand mb-4">{s.tagline}</p>
-              <p className="text-sm text-muted-foreground mb-6">{s.desc}</p>
-              {s.videoUrl && (
-                <div className="aspect-video rounded-2xl overflow-hidden mb-6 bg-black/20">
-                  <iframe
-                    src={s.videoUrl}
-                    title={s.name + " demo"}
-                    loading="lazy"
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              )}
-              <ul className="space-y-2">
+              <ul className="list-disc space-y-2 self-center pl-5 text-lg">
                 {s.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-2 text-sm">
-                    <Check className="w-4 h-4 text-brand shrink-0 mt-0.5" />
-                    <span>{b}</span>
-                  </li>
+                  <li key={b}>{b}</li>
                 ))}
               </ul>
             </div>
-          </Reveal>
+            {s.videoUrl && (
+              <Rise>
+                <div className="tray">
+                  <div className="shot aspect-video">
+                    <iframe src={s.videoUrl} title={`${s.name} demo`} loading="lazy" allow="encrypted-media; picture-in-picture" allowFullScreen className="h-full w-full border-0" />
+                  </div>
+                </div>
+              </Rise>
+            )}
+          </article>
         ))}
-      </div>
-    </section>
+      </section>
 
-    <section className="container py-20">
-      <Reveal>
-        <div className="glass-strong rounded-[2rem] p-12 md:p-16 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-mesh opacity-50" />
-          <div className="relative">
-            <h2 className="font-display text-3xl md:text-5xl font-semibold mb-4">
-              Want to build one of these yourself?
-            </h2>
-            <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-              That is what the course is. Fifteen lectures on YouTube, free, plus a workbook
-              with every prompt and command in it. No agency retainer required, which is
-              lucky, because there is not one available.
-            </p>
-            <Button asChild size="lg" className="rounded-full h-12 px-7 gap-2 shadow-glow">
-              <Link to="/workbook"><Download className="w-4 h-4" /> Get the workbook</Link>
-            </Button>
+      <section className="px-2 pb-2 sm:px-3 sm:pb-3">
+        <div className="panel on-night">
+          <div className="wrap band grid gap-12 md:grid-cols-2 md:gap-16">
+            <div>
+              <h2 className="t-title">What all of this turned into</h2>
+              <p className="t-lead mt-5">SIGHT: the full system I run my own companies on, installed for yours.</p>
+              <a href={SIGHT_URL} className="btn btn-main mt-8">
+                See SIGHT <BtnArrow />
+              </a>
+            </div>
+            <div className="self-end">
+              <h3 className="t-name">Want to build one of these yourself?</h3>
+              <p className="mt-3 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">
+                That is what the course is. Fourteen lectures on YouTube, free, plus a workbook with every prompt and command in it.
+              </p>
+              <Link to="/courses" className="link mt-5 inline-block py-1 font-semibold">
+                Open the free course
+              </Link>
+            </div>
           </div>
         </div>
-      </Reveal>
-    </section>
-  </>
-);
+      </section>
+    </>
+  );
+};
 
 export default Services;

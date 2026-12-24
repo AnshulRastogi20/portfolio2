@@ -1,0 +1,130 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { CATALOG, SIGHT_URL } from "@/lib/catalog";
+import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
+import { DOWNLOAD_REFUND } from "@/lib/saleTerms";
+import { BuyButton, BuyPoint, priceOf } from "./Buy";
+import { BtnArrow } from "./motion";
+
+export type Tone = "on-amber" | "on-teal" | "on-plum" | "on-night" | "on-morning";
+
+/** The opening of every page: a colour panel under the floating navbar, with the second line stepping out from behind the first. */
+export const PageTop = ({ tone, title, behind, lead, children, aside }: { tone: Tone; title: string; behind?: string; lead?: ReactNode; children?: ReactNode; aside?: ReactNode }) => (
+  <section className="p-2 sm:p-3">
+    <div className={`panel ${tone}`}>
+      <div className={`mx-auto grid w-full max-w-[1320px] gap-10 px-5 pb-10 pt-28 sm:px-10 md:pb-20 md:pt-44 lg:px-16 ${aside ? "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-14 md:!pb-16 md:!pt-32" : ""}`}>
+        <div>
+          <h1 className={`t-hero ${aside ? "max-w-[15ch]" : "max-w-[18ch]"}`}>
+            <span className="relative z-10 block">{title}</span>
+            {behind && <span className="behind-line block text-brand">{behind}</span>}
+          </h1>
+          {lead && <div className="mt-5 max-w-[54ch] space-y-4 text-lg leading-relaxed text-muted-foreground md:mt-7 md:text-xl md:leading-relaxed">{lead}</div>}
+          {children}
+        </div>
+        {aside}
+      </div>
+    </div>
+  </section>
+);
+
+/** Dollars, and what a buyer in India pays. */
+export const Price = ({ id, className = "text-5xl md:text-6xl" }: { id: ProductId; className?: string }) => (
+  <p className="leading-none">
+    <span className={`font-display font-semibold tabular-nums ${className}`}>{priceOf(id)}</span>
+    <span className="mt-2 block text-sm text-muted-foreground">or {inrPrice(productForSale(id))} in India</span>
+  </p>
+);
+
+/** Price and button for the first screen of a product page. */
+export const FirstBuy = ({ id }: { id: ProductId }) => (
+  <div id="first-buy" className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4 md:mt-9">
+    <Price id={id} />
+    <BuyButton product={id} arrow />
+  </div>
+);
+
+/** The buying point of a download. */
+export const GetIt = ({ id, title, text }: { id: ProductId; title: string; text: ReactNode }) => (
+  <section className="wrap pb-24 md:pb-36">
+    <div id="get" className="panel on-amber grid gap-8 p-7 sm:p-12 md:grid-cols-2 md:gap-14 lg:p-16">
+      <div>
+        <Price id={id} className="text-7xl md:text-8xl" />
+        <h2 className="t-title mt-8">{title}</h2>
+        <p className="mt-4 max-w-[44ch] leading-relaxed text-muted-foreground md:text-lg">{text}</p>
+      </div>
+      <div className="self-end">
+        <BuyPoint product={id} />
+        <p className="mt-6 border-t border-border pt-5 leading-relaxed">
+          {DOWNLOAD_REFUND}{" "}
+          <Link to="/refund-policy" className="underline underline-offset-4">
+            Refund policy
+          </Link>
+        </p>
+      </div>
+    </div>
+  </section>
+);
+
+/** The other downloads, at the end of a product page. */
+export const OtherProducts = ({ not }: { not: ProductId }) => (
+  <section className="bg-paper">
+    <div className="wrap band">
+      <h2 className="t-title">The other parts</h2>
+      <ul className="mt-10 grid gap-4 md:mt-14 md:grid-cols-3">
+        {Object.values(CATALOG)
+          .filter((p) => p.id !== not)
+          .map((p) => (
+            <li key={p.id}>
+              <Link to={p.path} className="panel group flex h-full flex-col bg-background p-7">
+                <p className="font-display text-3xl font-semibold tabular-nums">{priceOf(p.id)}</p>
+                <h3 className="t-name mt-4">{p.name}</h3>
+                <p className="mb-7 mt-2 leading-relaxed text-muted-foreground">{p.line}</p>
+                <span className="btn btn-line btn-sm mt-auto self-start">
+                  See what's inside <BtnArrow />
+                </span>
+              </Link>
+            </li>
+          ))}
+      </ul>
+    </div>
+  </section>
+);
+
+const ROWS: [string, string, string][] = [
+  ["What it is", "A small starter setup in your own Claude app", "The full system I run my companies on"],
+  ["When it works", "When you open it and ask", "When you ask, and on its own at the times you set"],
+  ["What it touches", "Nothing outside its folder. You paste things in, and you send what goes out", "The one or two tools its jobs need. It asks for your yes from your phone"],
+  ["Where it lives", "On your computer", "On your company's own server"],
+  ["Who sets it up", "You, or the two of us on the $99 call", "I install it for you"],
+  ["Price", "$19, or $99 with me on a call", "$4,999, one time"],
+];
+
+/** The $19 setup and SIGHT next to each other, because people mix them up. The film shows SIGHT. */
+export const SetupOrSight = () => (
+  <section className="wrap band">
+    <h2 className="t-title max-w-[20ch]">The starter setup, and the full system.</h2>
+    <p className="t-lead mt-5">
+      The system you see at work in my film is SIGHT. The $19 setup is a small starter version of how I work with it. They are two different things.
+    </p>
+    <div className="mt-10 grid gap-4 md:mt-14 md:grid-cols-2">
+      {([1, 2] as const).map((col) => (
+        <div key={col} className={`panel p-7 sm:p-10 ${col === 1 ? "bg-[#FBE7B8]" : "on-night"}`}>
+          <h3 className="t-title !text-[clamp(1.7rem,1.3rem+1.4vw,2.4rem)]">{col === 1 ? "The starter setup" : "SIGHT"}</h3>
+          <dl className="mt-7 space-y-5">
+            {ROWS.map((r) => (
+              <div key={r[0]}>
+                <dt className={`text-sm ${col === 1 ? "text-foreground/70" : "text-muted-foreground"}`}>{r[0]}</dt>
+                <dd className="mt-0.5 text-lg leading-snug">{r[col]}</dd>
+              </div>
+            ))}
+          </dl>
+          {col === 2 && (
+            <a href={SIGHT_URL} className="btn btn-line mt-8">
+              See SIGHT <BtnArrow />
+            </a>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+);

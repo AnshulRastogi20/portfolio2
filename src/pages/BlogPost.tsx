@@ -1,232 +1,173 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Calendar, Clock, X, Share2 } from "lucide-react";
-import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Reveal } from "@/components/PageTransition";
+import { Share2, X } from "lucide-react";
+import { toast } from "sonner";
 import { SignupForm } from "@/components/SignupForm";
-import { BLOG_POSTS } from "@/lib/data";
-import { supabase } from "@/integrations/supabase/client";
 import { useLiveFetch } from "@/hooks/useLiveFetch";
+import { plain } from "@/lib/plain";
+import { BLOG_POSTS } from "@/lib/posts";
+import { usePage } from "@/lib/usePage";
+import { postDate } from "./Blog";
+import NotFound from "./NotFound";
 
-type Post = {
-  slug: string; title: string; excerpt: string; content?: string;
-  date: string; readTime: string; category: string; tags: string[];
-  cover?: string | null; images?: string[];
-};
+interface Post {
+  slug: string;
+  title: string;
+  excerpt: string;
+  content?: string;
+  date: string;
+  readTime: string;
+  category: string;
+  tags?: string[];
+  cover?: string | null;
+  images?: string[];
+}
+
+/** The posts open with their own title as a heading. The page already shows it. */
+const withoutTitle = (md: string) => md.replace(/^\s*#\s[^\n]*\n+/, "");
+
+const PROSE =
+  "text-lg leading-[1.75] [&_h1]:t-title [&_h2]:mb-4 [&_h2]:mt-14 [&_h2]:text-[1.7rem] [&_h2]:leading-tight [&_h3]:mb-3 [&_h3]:mt-10 [&_h3]:text-xl [&_p]:my-5 [&_a]:underline [&_a]:decoration-primary [&_a]:decoration-2 [&_a]:underline-offset-4 [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-2 [&_blockquote]:my-9 [&_blockquote]:font-display [&_blockquote]:text-2xl [&_blockquote]:leading-snug [&_code]:rounded [&_code]:bg-paper [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-paper [&_pre]:p-5 [&_img]:my-8 [&_img]:rounded-2xl";
 
 const BlogPost = () => {
-  const { slug } = useParams();
-  const [post, setPost] = useState<Post | null>(null);
-  const [related, setRelated] = useState<Post[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const { slug = "" } = useParams();
+  const known = BLOG_POSTS.find((p) => p.slug === slug);
+  const [post, setPost] = useState<Post | null>(known ?? null);
+  const [more, setMore] = useState<Post[]>(BLOG_POSTS);
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "failed">("loading");
+  const [big, setBig] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
-  useLiveFetch(async (isActive) => {
-    const { data } = await supabase
-      .from("blog_posts")
-      .select("*")
-      .eq("slug", slug!)
-      .eq("published", true)
-      .maybeSingle();
-    if (!isActive()) return;
-    if (data) {
-      setPost({
-        slug: data.slug, title: data.title, excerpt: data.excerpt ?? "",
-        content: data.content, date: data.published_at?.slice(0, 10) ?? "",
-        readTime: data.read_time ?? "", category: data.category ?? "",
-        tags: data.tags ?? [], cover: (data as any).cover_url ?? null,
-        images: (data as any).images ?? [],
-      });
-      const { data: more } = await supabase
-        .from("blog_posts")
-        .select("slug,title,excerpt,published_at,read_time,category,tags")
-        .eq("published", true)
-        .neq("slug", slug!)
-        .limit(3);
-      if (!isActive()) return;
-      setRelated((more ?? []).map((p: any) => ({
-        slug: p.slug, title: p.title, excerpt: p.excerpt ?? "",
-        date: p.published_at?.slice(0, 10) ?? "", readTime: p.read_time ?? "",
-        category: p.category ?? "", tags: p.tags ?? [],
-      })));
-    } else {
-      const seed = BLOG_POSTS.find((p) => p.slug === slug);
-      if (seed) setPost(seed as Post);
-      setRelated(BLOG_POSTS.filter((p) => p.slug !== slug).slice(0, 3) as Post[]);
-    }
-    setLoaded(true);
-  }, [slug]);
+  useLiveFetch(
+    async (isActive) => {
+      try {
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { data, error } = await supabase.from("blog_posts").select("*").eq("slug", slug).eq("published", true).maybeSingle();
+        if (!isActive()) return;
+        if (error) throw error;
+        if (!data) return setState(known ? "failed" : "missing");
+        setPost({ slug: data.slug, title: plain(data.title), excerpt: plain(data.excerpt ?? ""), content: plain(data.content ?? ""), date: data.published_at ?? "", readTime: data.read_time ?? "", category: data.category ?? "", tags: data.tags ?? [], cover: data.cover_url, images: data.images ?? [] });
+        setState("ready");
+        const { data: others } = await supabase.from("blog_posts").select("slug,title,excerpt,published_at,read_time,category").eq("published", true).neq("slug", slug).limit(3);
+        if (isActive() && others?.length) setMore(others.map((p) => ({ slug: p.slug, title: plain(p.title), excerpt: plain(p.excerpt ?? ""), date: p.published_at ?? "", readTime: p.read_time ?? "", category: p.category ?? "" })));
+      } catch {
+        if (isActive()) setState("failed");
+      }
+    },
+    [slug],
+  );
+
+  usePage(`/blog/${slug}`, post && { title: `${post.title} | Sight of Anshul`, description: post.excerpt });
 
   useEffect(() => {
-    if (post?.title) document.title = `${post.title} - Anshul`;
-  }, [post?.title]);
+    if (big) dialog.current?.showModal();
+  }, [big]);
 
-  if (!loaded) return <section className="container py-32 text-center text-muted-foreground">Loading...</section>;
-
-  if (!post) {
-    return (
-      <section className="container py-32 text-center">
-        <h1 className="font-display text-4xl mb-4">Post not found</h1>
-        <Link to="/blog" className="text-brand">Back to blog</Link>
-      </section>
-    );
-  }
-
-  const gallery = (post.images ?? []).filter(Boolean);
-
-  const sharePost = async () => {
-    const url = `${window.location.origin}/blog/${post.slug}`;
+  const share = async () => {
+    const url = `${window.location.origin}/blog/${slug}`;
     if (navigator.share) {
-      try { await navigator.share({ title: post.title, text: post.excerpt, url }); return; } catch {}
+      try {
+        await navigator.share({ title: post?.title, url });
+        return;
+      } catch {
+        // Closed without sharing. Copying still helps.
+      }
     }
-    try { await navigator.clipboard.writeText(url); toast.success("Link copied"); }
-    catch { toast.error("Could not copy link"); }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Could not copy the link. Copy it from the address bar.");
+    }
   };
+
+  if (state === "missing") return <NotFound />;
+  if (!post) return <div className="min-h-[80vh]" aria-busy="true" />;
+  const gallery = (post.images ?? []).filter(Boolean);
 
   return (
     <>
-      <article className="container max-w-3xl py-16">
-        <Reveal>
-          <div className="flex items-center justify-between mb-10">
-            <Link to="/blog" className="font-mono text-xs inline-flex items-center gap-2 hover:text-brand transition">
-              <ArrowLeft className="w-3 h-3" /> All posts
-            </Link>
-            <button onClick={sharePost} className="font-mono text-xs inline-flex items-center gap-2 glass rounded-full px-3 py-1.5 hover:border-primary/40 hover:text-brand transition">
-              <Share2 className="w-3 h-3" /> Copy link
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground mb-6">
-            <span className="text-brand">{post.category}</span>
-            <span className="flex items-center gap-1.5"><Calendar className="w-3 h-3" /> {post.date}</span>
-            <span className="flex items-center gap-1.5"><Clock className="w-3 h-3" /> {post.readTime}</span>
-          </div>
-          <h1 className="font-display text-4xl md:text-6xl font-bold leading-[1] mb-6 break-words">{post.title}</h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-12">{post.excerpt}</p>
-
-          <div className="aspect-[16/9] rounded-3xl bg-gradient-mesh relative overflow-hidden mb-12">
-            {post.cover ? (
-              <img loading="lazy" decoding="async" src={post.cover} alt={post.title} className="absolute inset-0 w-full h-full object-cover" />
-            ) : (
-              <>
-                <div className="absolute inset-0 grid-bg opacity-40" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="font-display text-[10rem] font-bold text-gradient opacity-40">{post.title[0]}</span>
-                </div>
-              </>
-            )}
-          </div>
-
-          {post.tags?.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-10">
-              {post.tags.map((t) => (
-                <span key={t} className="glass rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">#{t}</span>
-              ))}
+      <article>
+        <header className="p-2 sm:p-3">
+          <div className="panel on-plum">
+            <div className="mx-auto max-w-[56rem] px-5 pb-12 pt-32 sm:px-10 md:pb-20 md:pt-44">
+              <Link to="/blog" className="link py-1 font-semibold">
+                All posts
+              </Link>
+              <h1 className="t-hero mt-6 break-words !text-[clamp(2.2rem,1.5rem+3vw,4rem)]">{post.title}</h1>
+              <p className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">{post.excerpt}</p>
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-muted-foreground">
+                <p>
+                  {postDate(post.date)}. {post.category}, {post.readTime}.
+                </p>
+                <button type="button" onClick={share} className="btn btn-line btn-sm">
+                  <Share2 aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} /> Share
+                </button>
+              </div>
             </div>
+          </div>
+        </header>
+        <div className="mx-auto max-w-[44rem] px-5 py-14 sm:px-8 md:py-20">
+          {post.cover && <img src={post.cover} alt="" className="mb-12 w-full rounded-2xl" />}
+          {post.content ? (
+            <div className={PROSE}>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{withoutTitle(post.content)}</ReactMarkdown>
+            </div>
+          ) : (
+            state === "failed" && <p className="text-lg">This post could not be loaded just now. Reload the page to try again.</p>
           )}
-        </Reveal>
-
-        <Reveal delay={0.1}>
-          <div className="prose-content text-base md:text-lg leading-relaxed text-foreground/90
-            [&_h2]:font-display [&_h2]:text-2xl md:[&_h2]:text-3xl [&_h2]:font-bold [&_h2]:mt-12 [&_h2]:mb-4
-            [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_h3]:mt-8 [&_h3]:mb-3
-            [&_p]:my-5
-            [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-4
-            [&_strong]:text-foreground
-            [&_ul]:my-5 [&_ul]:pl-6 [&_ul]:list-disc [&_ul>li]:my-2
-            [&_ol]:my-5 [&_ol]:pl-6 [&_ol]:list-decimal [&_ol>li]:my-2
-            [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-6 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_blockquote]:my-8
-            [&_code]:font-mono [&_code]:text-sm [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded
-            [&_img]:rounded-2xl [&_img]:my-8">
-            {post.content ? (
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
-            ) : (
-              <>
-                <p>This essay is still in the works. The title and metadata are live, but the body is on the way.</p>
-                <blockquote>"The audience you build today is the leverage you'll have tomorrow."</blockquote>
-              </>
-            )}
-          </div>
-        </Reveal>
-
-        {/* IMAGE GALLERY */}
-        {gallery.length > 0 && (
-          <Reveal delay={0.12}>
-            <section className="my-16">
-              <div className="flex items-end justify-between mb-6">
-                <h2 className="font-display text-2xl md:text-3xl font-bold">Gallery</h2>
-                <span className="font-mono text-xs text-muted-foreground">{gallery.length} {gallery.length === 1 ? "image" : "images"}</span>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {!!post.tags?.length && <p className="mt-12 border-t border-border pt-6 text-muted-foreground">Filed under {post.tags.join(", ")}</p>}
+          {gallery.length > 0 && (
+            <section className="mt-14">
+              <h2 className="t-name">Gallery</h2>
+              <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
                 {gallery.map((src, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setLightbox(src)}
-                    className="group relative aspect-square overflow-hidden rounded-2xl glass hover:border-primary/40 transition"
-                  >
-                    <img
-                      src={src}
-                      alt={`${post.title} - ${i + 1}`}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </button>
+                  <li key={src}>
+                    <button type="button" onClick={() => setBig(src)} aria-label={`Open picture ${i + 1}`} className="shot block aspect-square w-full">
+                      <img src={src} alt={`${post.title}, picture ${i + 1}`} loading="lazy" decoding="async" />
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
-          </Reveal>
-        )}
-
-        {/* INLINE NEWSLETTER */}
-        <Reveal delay={0.15}>
-          <div className="glass-strong rounded-3xl p-6 md:p-10 my-16 text-center">
-            <h3 className="font-display text-2xl md:text-3xl font-bold mb-2">Liked this?</h3>
-            <p className="text-muted-foreground mb-6">Get the next one in your inbox.</p>
-            <SignupForm variant="hero" />
-          </div>
-        </Reveal>
+          )}
+        </div>
       </article>
 
-      {/* RELATED */}
-      <section className="container py-20 border-t border-border/50">
-        <Reveal>
-          <h2 className="font-display text-3xl font-bold mb-10">Keep reading</h2>
-        </Reveal>
-        <div className="grid md:grid-cols-3 gap-6">
-          {related.map((p, i) => (
-            <Reveal key={p.slug} delay={i * 0.06}>
-              <Link to={`/blog/${p.slug}`} className="group block glass rounded-3xl p-7 hover-lift hover:border-primary/40 transition-colors h-full">
-                <div className="font-mono text-xs text-brand mb-4">{p.category}</div>
-                <h3 className="font-display text-lg font-bold mb-2 group-hover:text-brand transition-colors">{p.title}</h3>
-                <p className="text-sm text-muted-foreground line-clamp-2">{p.excerpt}</p>
-              </Link>
-            </Reveal>
-          ))}
+      <section className="bg-paper">
+        <div className="wrap band grid gap-14 md:grid-cols-2 md:gap-16">
+          <div>
+            <h2 className="t-title">Keep reading</h2>
+            <ul className="mt-7">
+              {more
+                .filter((p) => p.slug !== slug)
+                .slice(0, 3)
+                .map((p) => (
+                  <li key={p.slug} className="border-t border-border last:border-b">
+                    <Link to={`/blog/${p.slug}`} className="block py-5 text-lg font-medium leading-snug hover:underline hover:decoration-primary hover:decoration-2 hover:underline-offset-4">
+                      {p.title}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="t-title">Liked this?</h2>
+            <p className="mb-7 mt-4 text-lg text-muted-foreground">Get the next one in your inbox.</p>
+            <SignupForm ctaLabel="Join" />
+          </div>
         </div>
       </section>
 
-      {/* LIGHTBOX */}
-      {lightbox && (
-        <div
-          onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
-        >
-          <button
-            onClick={() => setLightbox(null)}
-            className="absolute top-6 right-6 w-10 h-10 rounded-full glass flex items-center justify-center hover:border-primary/40 transition"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
+      {big && (
+        <dialog ref={dialog} onClose={() => setBig(null)} onClick={() => dialog.current?.close()} className="max-h-[92vh] max-w-[92vw] rounded-2xl bg-transparent p-0 backdrop:bg-black/80">
+          <img src={big} alt="" className="max-h-[92vh] max-w-full object-contain" />
+          <button type="button" aria-label="Close" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-background">
+            <X className="h-5 w-5" />
           </button>
-          <img loading="lazy" decoding="async"
-            src={lightbox}
-            alt="Gallery"
-            className="max-w-full max-h-full object-contain rounded-2xl"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
+        </dialog>
       )}
     </>
   );

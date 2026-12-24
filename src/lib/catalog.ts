@@ -1,4 +1,5 @@
 import type { ProductId } from "./productsForSale";
+import { CALL_REFUND } from "./saleTerms";
 
 /** The words for everything on sale. Prices and checkouts live in productsForSale.ts, once. */
 export interface CatalogEntry {
@@ -18,7 +19,7 @@ export const CATALOG: Record<Exclude<ProductId, "live-call">, CatalogEntry> = {
     path: "/one-chat",
     name: "Run Your Company From One Chat",
     line: "I run my companies from one chat. Watch it for a day, then copy it.",
-    inside: "The film of one real day, and the setup folder for your computer",
+    inside: "The film of one real day, and a small starter setup for your own Claude app",
     image: { src: "/media/one-chat-still.webp", alt: "Anshul explaining something to the camera", width: 1600, height: 900 },
   },
   "ai-product": {
@@ -51,10 +52,10 @@ export const LIVE_CALL = {
   id: "live-call" as const,
   path: "/live-call",
   name: "Live setup call",
-  line: "You share your screen. We set it up on your computer, with your company in it.",
+  line: "You share your screen. We put a small starter setup in your own Claude app, with your company in it. It works whenever you open it and ask.",
   done: "We are done when it writes a reply you would send, and remembers your correction in a new chat.",
-  /** The owner's rule for the call, 24 Dec 2026. It is not the 24-hour rule of the downloads. */
-  refund: "Full refund if your setup isn't working by the end of the call or the free follow-up, or if you cancel at least 24 hours before. No refund for a no-show.",
+  /** Not the 24-hour rule of the downloads. */
+  refund: CALL_REFUND,
 };
 
 export const SIGHT_URL = "https://www.upnrunning.in/sight";
