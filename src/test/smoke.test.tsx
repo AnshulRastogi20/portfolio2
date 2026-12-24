@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ComponentType } from "react";
 import { readFileSync } from "node:fs";
 import config from "../../vercel.json";
 import { ACHIEVEMENTS, NOW, PROJECTS, RECEIPTS, SERVICES, SOCIOVERSE_FAQ, TIMELINE, VALUES, VENTURES } from "@/lib/data";
-import { MOVED, PAGES, sitemapXml } from "@/lib/pages";
+import { MOVED, ORIGIN, pageFiles, PAGES, sitemapXml } from "@/lib/pages";
+import { BLOG_POSTS } from "@/lib/posts";
+import { PRODUCTS_FOR_SALE, withoutUnfinished } from "@/lib/productsForSale";
 import { REVIEWS } from "@/lib/reviews";
 import { prefetchRoute, ROUTE_PATHS } from "@/lib/routes";
 
@@ -79,6 +81,26 @@ describe("the site", () => {
     }
   }, 120000);
 
+  it("shows the post that was clicked, also when the database cannot answer", async () => {
+    const { container } = await open("/blog/a-new-beginning");
+    const next = BLOG_POSTS.find((p) => p.slug === "hackathon-journey")!;
+    fireEvent.click(container.querySelector('main a[href="/blog/hackathon-journey"]')!);
+    await waitFor(() => expect(container.querySelector("h1")!.textContent).toBe(next.title));
+    expect(document.title).toContain(next.title);
+  }, 30000);
+
+  it("does not sell the film, or the call that includes it, before the film exists", async () => {
+    const linked = withoutUnfinished(PRODUCTS_FOR_SALE.map((p) => ({ ...p, checkoutUrl: `/buy/${p.id}` })));
+    for (const p of linked) expect(p.checkoutUrl === null, p.id).toBe(p.waitsForFilm === true);
+    for (const id of ["one-chat", "live-call"]) {
+      const { container } = await open(`/${id}`);
+      const waits = linked.find((p) => p.id === id)!.waitsForFilm === true;
+      expect(/film is not finished yet/.test(container.textContent!), id).toBe(waits);
+      if (waits) expect(container.querySelector("[data-checkout]"), id).toBeNull();
+      cleanup();
+    }
+  }, 30000);
+
   it("warms a page's code without throwing", () => {
     for (const p of ["/about", "/does-not-exist", "/"]) expect(() => prefetchRoute(p)).not.toThrow();
   });
@@ -107,6 +129,10 @@ describe("addresses", () => {
   it("has a title, a description and a sitemap line for every page", () => {
     for (const p of ROUTE_PATHS.filter((p) => !p.startsWith("/admin") && !p.includes(":") && p !== "*")) expect(PAGES[p], p).toBeTruthy();
     expect(readFileSync("public/sitemap.xml", "utf8")).toBe(sitemapXml(REVIEWS.map((r) => r.id)));
+    // Every address in the sitemap gets its own file, so a shared link shows its own title.
+    const files = pageFiles(REVIEWS);
+    for (const [, url] of sitemapXml(REVIEWS.map((r) => r.id)).matchAll(/<loc>([^<]+)/g)) expect(files[url.slice(ORIGIN.length)], url).toBeTruthy();
+    expect(files["/reviews/norton-wong"].title).toContain("Norton Wong");
     expect(new Set(Object.values(PAGES).map((p) => p.title)).size).toBe(Object.keys(PAGES).length);
     for (const [path, p] of Object.entries(PAGES)) expect(p.description.length, path).toBeLessThan(170);
   });
@@ -121,6 +147,10 @@ describe("his story", () => {
     return text;
   };
   const all = (text: string, parts: string[]) => parts.forEach((p) => expect(text).toContain(p.replace(/\s+/g, " ")));
+
+  it("never says clients paid him monthly", () => {
+    expect(TIMELINE.map((t) => t.text).join(" ")).not.toMatch(/every month|retainer|recurring/i);
+  });
 
   it("is told in full on its own pages", async () => {
     expect(TIMELINE).toHaveLength(15);

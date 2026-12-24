@@ -25,6 +25,9 @@ export const REVIEWS: Review[] = [
   { id: "941c119e-85e1-4d63-a71e-26223ba82e8b", quote: "Anshul is exceptionally talented at understanding the project demand and quickly delivering it.", author: "Utkarsh Bhatia", role: "Founder, DJKC Studios", link: "https://www.upnrunning.in/reviews", photo_url: "/assets/utkarsh.jpg", video_url: null, featured: true },
 ];
 
+/** The older links used the person's name: /reviews/ankur-warikoo. They still open. */
+export const nameSlug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "-");
+
 export function useReviews(): Review[] {
   const [reviews, setReviews] = useState(REVIEWS);
   useEffect(() => {

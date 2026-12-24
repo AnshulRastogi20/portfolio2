@@ -1,4 +1,5 @@
 import { BLOG_POSTS } from "./posts";
+import { nameSlug } from "./reviews";
 
 /**
  * Title, description and share picture of every page, once. usePage() puts them in the open page; the build (vite.config.ts) writes them
@@ -57,6 +58,20 @@ export const MOVED: Record<string, string> = {
   "/courses/:slug": "/courses",
   "/resume.pdf": "/resume",
 };
+
+interface ReviewLine {
+  id: string;
+  author: string;
+  quote: string;
+}
+
+export const reviewMeta = (r: Omit<ReviewLine, "id">): PageMeta => ({ title: `${r.author} on Anshul${end}`, description: `“${r.quote}”` });
+
+/** Everything the build writes a file for: the pages above, and each review under its id and its older name link. */
+export const pageFiles = (reviews: ReviewLine[]): Record<string, PageMeta> => ({
+  ...PAGES,
+  ...Object.fromEntries(reviews.flatMap((r) => [r.id, nameSlug(r.author)].map((at) => [`/reviews/${at}`, reviewMeta(r)]))),
+});
 
 export const sitemapXml = (reviewIds: string[]): string => {
   const paths = [...Object.keys(PAGES).filter((p) => !PAGES[p].hidden), ...reviewIds.map((id) => `/reviews/${id}`)];

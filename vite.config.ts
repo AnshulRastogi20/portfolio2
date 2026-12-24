@@ -3,7 +3,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
-import { ORIGIN, PAGES, sitemapXml, type PageMeta } from "./src/lib/pages";
+import { ORIGIN, pageFiles, sitemapXml, type PageMeta } from "./src/lib/pages";
 import { REVIEWS } from "./src/lib/reviews";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -34,7 +34,7 @@ function pageHeads(): Plugin {
     buildStart: () => writeFileSync("public/sitemap.xml", sitemapXml(REVIEWS.map((r) => r.id))),
     closeBundle: () => {
       const html = readFileSync(path.join(out, "index.html"), "utf8");
-      for (const [route, meta] of Object.entries(PAGES)) {
+      for (const [route, meta] of Object.entries(pageFiles(REVIEWS))) {
         if (route === "/") continue;
         mkdirSync(path.join(out, route), { recursive: true });
         writeFileSync(path.join(out, route, "index.html"), fill(html, route, meta));

@@ -5,7 +5,7 @@ import { CALL_REFUND, CALL_WORKING } from "@/lib/saleTerms";
 import { useProductView } from "@/tracking";
 import { BuyPoint, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
-import { FirstBuy, PageTop, Price, SetupOrSight } from "@/components/PageParts";
+import { FilmNote, FirstBuy, PageTop, Price, SetupOrSight } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
 
 /** From the call's run sheet (Sight job 0351571f). Its minute marks are planned, not measured, so the page gives none. */
@@ -45,6 +45,7 @@ const LiveCall = () => {
         }
       >
         <FirstBuy id={id} />
+        <FilmNote id={id} />
       </PageTop>
 
       <section className="wrap band">

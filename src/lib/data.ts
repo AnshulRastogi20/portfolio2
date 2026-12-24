@@ -415,7 +415,7 @@ export const TIMELINE = [
   { year: "Late 2025", title: "Started Socioverse", text: "Built it alone. Instagram AI SaaS." },
   { year: "Jan 2026", title: "Socioverse went live", text: "Real users on it. For months nobody paid, and whether anyone would was the open question. In September 2026 a stranger who found it on Google answered it." },
   { year: "2026", title: "The Shopify try-on, shipped and parked", text: "It reached users and the market turned it down on garment accuracy. I parked it rather than keep working on something people had already told me was not good enough. I am building the next version now." },
-  { year: "Jun 2026", title: "Agency income ended", text: "The client work that paid every month came to an end. I would rather say that than imply otherwise." },
+  { year: "Jun 2026", title: "Agency income ended", text: "The client projects I was working on came to an end, and the income from them with it. I would rather say that than imply otherwise." },
   { year: "Sep 2026", title: "AI Sight goes free", text: "Fourteen lectures I could not sell at Rs 999, out on YouTube for nothing from the 15th." },
   { year: "Nov 2026", title: "Up N Running came back with one offer", text: "SIGHT: the system I run my own companies on, installed for yours." },
 ];

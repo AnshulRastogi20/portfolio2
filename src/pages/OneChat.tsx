@@ -6,14 +6,13 @@ import { useProductView } from "@/tracking";
 import { BuyButton, BuyPoint, priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { BtnArrow, Rise, useWait, Words } from "@/components/motion";
-import { Price, SetupOrSight } from "@/components/PageParts";
+import { FilmNote, Price, SetupOrSight } from "@/components/PageParts";
 
 /**
  * /one-chat. Every time and message is from the records of Tuesday 22 December 2026; the sources are in the product's test record
- * (Sight job 8684d4c5, out/test-record-and-sources.pdf). FILM_READY stays false until the film is shot and in the download: while it is
- * false the page says so and nothing can be bought.
+ * (Sight job 8684d4c5, out/test-record-and-sources.pdf). Whether the film exists, and so
+ * whether this can be bought, is `waitsForFilm` in productsForSale.ts.
  */
-export const FILM_READY = false;
 
 const DAY = [
   { tone: "on-night", time: "00:31", logo: "/media/logo-trikaal.svg", where: "Trikaal, my astrology app", said: "have we changed the add in trikaal campaign? the sales have again stopped", did: <>It read the ad account and the orders. Nobody had touched the ad, so it blamed a budget change. I asked why that was a problem, and <b>it took that back</b>.</> },
@@ -114,7 +113,7 @@ const OneChat = () => {
               <Price id={p.id} />
               <BuyButton product={p.id} arrow />
             </div>
-            {!FILM_READY && <p className="mt-4 text-sm text-muted-foreground">The film is not finished yet. It goes on sale when it is.</p>}
+            <FilmNote id={p.id} />
           </div>
         </div>
       </section>

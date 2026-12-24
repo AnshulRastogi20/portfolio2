@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { BtnArrow } from "@/components/motion";
-import { useReviews } from "@/lib/reviews";
+import { reviewMeta } from "@/lib/pages";
+import { nameSlug, useReviews } from "@/lib/reviews";
 import { usePage } from "@/lib/usePage";
 import NotFound from "./NotFound";
 
@@ -18,14 +19,11 @@ export const toEmbed = (url: string): { frame: boolean; tall: boolean; src: stri
   return { frame: false, tall: false, src: url };
 };
 
-/** The older links used the person's name: /reviews/ankur-warikoo. They still open. */
-const nameSlug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "-");
-
 const ReviewDetail = () => {
   const { id = "" } = useParams();
   const reviews = useReviews();
   const review = reviews.find((r) => r.id === id || nameSlug(r.author) === id);
-  usePage(`/reviews/${id}`, review && { title: `${review.author} on Anshul | Sight of Anshul`, description: `“${review.quote}”` });
+  usePage(`/reviews/${id}`, review && reviewMeta(review));
   if (!review) return <NotFound />;
 
   const film = review.video_url ? toEmbed(review.video_url) : null;

@@ -12,7 +12,7 @@ import { usePage } from "@/lib/usePage";
 import { postDate } from "./Blog";
 import NotFound from "./NotFound";
 
-interface Post {
+interface PostData {
   slug: string;
   title: string;
   excerpt: string;
@@ -31,11 +31,10 @@ const withoutTitle = (md: string) => md.replace(/^\s*#\s[^\n]*\n+/, "");
 const PROSE =
   "text-lg leading-[1.75] [&_h1]:t-title [&_h2]:mb-4 [&_h2]:mt-14 [&_h2]:text-[1.7rem] [&_h2]:leading-tight [&_h3]:mb-3 [&_h3]:mt-10 [&_h3]:text-xl [&_p]:my-5 [&_a]:underline [&_a]:decoration-primary [&_a]:decoration-2 [&_a]:underline-offset-4 [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-2 [&_blockquote]:my-9 [&_blockquote]:font-display [&_blockquote]:text-2xl [&_blockquote]:leading-snug [&_code]:rounded [&_code]:bg-paper [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-paper [&_pre]:p-5 [&_img]:my-8 [&_img]:rounded-2xl";
 
-const BlogPost = () => {
-  const { slug = "" } = useParams();
+const Post = ({ slug }: { slug: string }) => {
   const known = BLOG_POSTS.find((p) => p.slug === slug);
-  const [post, setPost] = useState<Post | null>(known ?? null);
-  const [more, setMore] = useState<Post[]>(BLOG_POSTS);
+  const [post, setPost] = useState<PostData | null>(known ?? null);
+  const [more, setMore] = useState<PostData[]>(BLOG_POSTS);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "failed">("loading");
   const [big, setBig] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -171,6 +170,12 @@ const BlogPost = () => {
       )}
     </>
   );
+};
+
+/** One post, one mount: going from post to post starts clean, so the last post can never stand at the new address. */
+const BlogPost = () => {
+  const { slug = "" } = useParams();
+  return <Post key={slug} slug={slug} />;
 };
 
 export default BlogPost;

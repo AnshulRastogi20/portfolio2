@@ -35,6 +35,12 @@ export const Price = ({ id, className = "text-5xl md:text-6xl" }: { id: ProductI
   </p>
 );
 
+/** Said beside the price of everything that includes the film, until the film exists. */
+export const FilmNote = ({ id }: { id: ProductId }) =>
+  productForSale(id).waitsForFilm ? (
+    <p className="mt-4 text-sm text-muted-foreground">{id === "live-call" ? "It includes my film of one day, and the film is not finished yet. Calls open when it is." : "The film is not finished yet. It goes on sale when it is."}</p>
+  ) : null;
+
 /** Price and button for the first screen of a product page. */
 export const FirstBuy = ({ id }: { id: ProductId }) => (
   <div id="first-buy" className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4 md:mt-9">

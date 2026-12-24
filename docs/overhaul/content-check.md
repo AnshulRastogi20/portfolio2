@@ -21,6 +21,16 @@ Tests in `src/test/smoke.test.tsx` ("his story") fail if the journey, values, ve
 - What the /now page said on 3 May and 4 September 2026 (/now).
 - "You are not behind, and nothing here is written to make you feel like you are." (/courses)
 
+## The last version before the overhaul
+
+The table below was made from the versions up to d9063df. One later update (7a44ea2, the policy pages, 24 December 2026) changed text and was read by hand:
+
+- It removed "not taking new clients" and "30 days free" from the old pages. They were no longer true and are not here either.
+- "It had paying retainers": left out. There were never retainers.
+- "The client work that paid every month came to an end." in the journey: now "The client projects I was working on came to an end, and the income from them with it." The work was one-time projects.
+- "Up N Running came back with one offer" (Nov 2026) in the journey: kept.
+- Its terms, refund and delivery pages: text kept.
+
 ## Every line that is not word for word the same
 
 "Live" marks lines that were on the site until this overhaul.

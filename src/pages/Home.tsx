@@ -84,8 +84,8 @@ const Offers = () => {
             See the call <BtnArrow />
           </span>
         </Link>
-        <a href={SIGHT_URL} className="panel on-night group grid md:col-span-7 sm:grid-cols-[minmax(0,1fr)_13.5rem]">
-          <div className="flex flex-col items-start p-7 sm:p-10 sm:pr-4">
+        <a href={SIGHT_URL} className="panel on-night group flex flex-col md:col-span-7">
+          <div className="flex flex-col items-start p-7 sm:p-10">
             <p className="font-display text-4xl font-semibold tabular-nums">$4,999</p>
             <h3 className="t-name mt-5">Have it installed in your company</h3>
             <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">This one is SIGHT, the full system I run my own companies on. It lives on your company's own server and also works on its own. $4,999, one time.</p>
@@ -93,8 +93,8 @@ const Offers = () => {
               See SIGHT <BtnArrow />
             </span>
           </div>
-          <div className="relative hidden overflow-hidden sm:block">
-            <img src="/media/sight-approve.webp" alt="SIGHT on a phone, waiting for my yes" width={620} height={1137} loading="lazy" decoding="async" className="absolute left-0 top-12 w-[13rem] max-w-none rounded-t-[1.5rem] ring-[6px] ring-[#2b2722] transition-transform duration-700 [transition-timing-function:var(--ease)] group-hover:-translate-y-4" />
+          <div className="mt-auto px-7 pb-7 sm:px-10 sm:pb-10">
+            <img src="/media/sight-job.webp" alt="A finished job in my own SIGHT: email this week's summary to my inbox" width={848} height={308} loading="lazy" decoding="async" className="w-full max-w-[30rem] rounded-2xl ring-1 ring-border" />
           </div>
         </a>
       </div>
