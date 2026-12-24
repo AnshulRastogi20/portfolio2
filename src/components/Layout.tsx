@@ -9,6 +9,9 @@ import { Footer } from "./Footer";
  */
 const BARE_ROUTES = new Set(["/workbook", "/unsubscribe"]);
 
+/** Pages whose opening panel runs up behind the floating navbar. */
+const FULL_TOP = new Set(["/", "/one-chat"]);
+
 export const Layout = () => {
   const { pathname, hash } = useLocation();
   const bare = BARE_ROUTES.has(pathname);
@@ -23,7 +26,7 @@ export const Layout = () => {
   return (
     <div className="flex min-h-screen flex-col">
       {!bare && <Nav />}
-      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+      <main id="main" tabIndex={-1} className={`flex-1 focus:outline-none ${bare || FULL_TOP.has(pathname) ? "" : "pt-24"}`}>
         <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
           <Outlet />
         </Suspense>

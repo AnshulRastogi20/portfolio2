@@ -12,7 +12,9 @@
 
 /* ---------------------------------------------------------------------------
    Sight of Anshul, brand v7 (owner, 15 Dec 2026).
-   White page, paper sections, ink type, ONE amber. Amber is a fill, never small
+   White page, ink type, amber leads. Teal and plum support it (owner, 24 Dec 2026: "some little bit more colors"); both are taken from
+   the framed prints on his own wall, the ones behind him in the photos. They fill whole panels, never buttons or links.
+   Amber is a fill, never small
    type on white: type goes through --brand-text (deep amber).
    There is no dark mode. `.cinema` turns one chosen section into the dark
    cinematic palette by swapping the same tokens.
@@ -50,6 +52,7 @@
     --gradient-gold: none;
     --shadow-elegant: 0 18px 48px -24px hsl(220 12% 10% / 0.28);
     --shadow-glow: none;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .cinema {
@@ -68,6 +71,32 @@
     color: hsl(var(--foreground));
     color-scheme: dark;
   }
+
+  /* Whole-panel colours. Each remaps the same tokens, so any part of the site works on any of them. */
+  .on-amber {
+    --background: 39 90% 61%;
+    --foreground: 220 12% 10%;
+    --primary: 220 12% 10%;
+    --primary-foreground: 0 0% 100%;
+    --muted-foreground: 34 45% 16%;
+    --brand-text: 220 12% 10%;
+    --border: 36 60% 44%;
+    --ring: 220 12% 10%;
+  }
+  .on-teal, .on-plum, .on-night {
+    --foreground: 38 37% 93%;
+    --primary: 39 90% 61%;
+    --primary-foreground: 220 12% 10%;
+    --brand-text: 39 90% 66%;
+    --ring: 39 90% 61%;
+    color-scheme: dark;
+  }
+  .on-teal { --background: 178 72% 17%; --muted-foreground: 170 22% 78%; --border: 178 45% 28%; --input: 175 25% 55%; }
+  .on-plum { --background: 330 52% 19%; --muted-foreground: 335 24% 80%; --border: 330 34% 31%; --input: 332 22% 58%; }
+  .on-night { --background: 30 11% 7%; --muted-foreground: 36 12% 70%; --border: 32 8% 22%; --input: 32 8% 45%; }
+  .on-morning { --background: 42 92% 86%; --muted-foreground: 34 30% 24%; --border: 40 50% 70%; }
+  .on-noon { --background: 0 0% 100%; }
+  .on-amber, .on-teal, .on-plum, .on-night, .on-morning, .on-noon { background-color: hsl(var(--background)); color: hsl(var(--foreground)); }
 
   * {
     @apply border-border;
@@ -100,25 +129,36 @@
 /* The parts every page is built from. */
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
-  .band { @apply py-20 md:py-28; }
+  .band { @apply py-24 md:py-36; }
 
-  .t-hero { font-size: clamp(2.6rem, 1.75rem + 3.1vw, 3.9rem); line-height: 1.02; letter-spacing: -0.025em; }
-  .t-title { font-size: clamp(1.95rem, 1.45rem + 2vw, 2.9rem); line-height: 1.08; }
+  .t-hero { font-size: clamp(2.75rem, 1.7rem + 4vw, 4.75rem); line-height: 1; letter-spacing: -0.025em; }
+  .t-title { font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.4rem); line-height: 1.04; }
   .t-name { font-size: clamp(1.3rem, 1.2rem + 0.5vw, 1.6rem); line-height: 1.2; }
   .t-lead { @apply text-lg leading-relaxed text-muted-foreground; max-width: 58ch; }
   .t-small { @apply text-sm leading-normal text-muted-foreground; }
   .text-brand { color: hsl(var(--brand-text)); }
 
   .btn {
-    @apply inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 text-base font-semibold;
-    transition: background-color 180ms, box-shadow 180ms, transform 120ms;
+    @apply inline-flex min-h-[56px] items-center justify-center gap-4 whitespace-nowrap rounded-full px-7 text-base font-semibold;
+    transition: background-color 300ms var(--ease), box-shadow 300ms var(--ease), transform 300ms var(--ease);
   }
-  .btn:active { transform: translateY(1px); }
+  .btn:active { transform: scale(0.98); }
   .btn-main { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
-  .btn-main:hover { background: hsl(var(--primary) / 0.86); }
-  .btn-line { box-shadow: inset 0 0 0 1.5px hsl(var(--foreground) / 0.28); color: hsl(var(--foreground)); }
+  .btn-line { box-shadow: inset 0 0 0 1.5px hsl(var(--foreground) / 0.3); color: hsl(var(--foreground)); }
   .btn-line:hover { box-shadow: inset 0 0 0 1.5px hsl(var(--foreground)); }
   .btn-sm { @apply min-h-[44px] px-5 text-[0.95rem]; }
+  /* The arrow has its own seat inside the button and moves in it. */
+  .btn:has(.btn-arrow) { @apply pr-2; }
+  .btn-arrow { @apply grid h-10 w-10 shrink-0 place-items-center rounded-full; background: hsl(var(--primary-foreground) / 0.12); transition: transform 500ms var(--ease), background-color 300ms; }
+  .btn-line .btn-arrow { background: hsl(var(--foreground) / 0.1); }
+  .btn-arrow svg { @apply h-[18px] w-[18px]; transition: transform 500ms var(--ease); }
+  :is(.btn, .group):hover .btn-arrow svg { transform: translateX(3px); }
+  :is(.btn, .group):hover .btn-arrow { transform: scale(1.06); }
+
+  /* A picture set in a tray: tinted shell, tighter inner radius. */
+  .tray { @apply rounded-[1.75rem] p-2; background: hsl(var(--foreground) / 0.07); box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.06); }
+  .tray > .shot { border-radius: 1.3rem; }
+  .panel { @apply overflow-hidden rounded-[1.75rem] md:rounded-[2.25rem]; }
 
   .link {
     text-decoration: underline;
@@ -139,13 +179,59 @@
   .hover-lift { transition: transform 200ms; }
 }
 
-/* The line comes into focus. It is readable from the first frame, so nothing waits for it. */
+/* ---- Motion. Everything is readable without it: nothing starts hidden unless the script that shows it is already running. ---- */
+
+/* Opening: the photo is seen through an eye that opens, and the second line steps out from behind the first. */
 @media (prefers-reduced-motion: no-preference) {
-  .focus-pull { animation: focus-pull 1100ms cubic-bezier(0.16, 1, 0.3, 1) 150ms backwards; }
-  .behind { animation: behind 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .eye-open { animation: eye-open 1500ms cubic-bezier(0.7, 0, 0.15, 1) backwards; }
+  .settle { animation: settle 2400ms var(--ease) backwards; }
+  .behind-line { animation: behind-line 1200ms var(--ease) 350ms backwards; }
 }
-@keyframes focus-pull { from { filter: blur(9px); } to { filter: blur(0); } }
-@keyframes behind { from { filter: blur(6px); transform: translateY(-6px); } to { filter: blur(0); transform: none; } }
+@keyframes eye-open {
+  from { clip-path: ellipse(34% 0.6% at var(--ex, 62%) 38%); }
+  35% { clip-path: ellipse(40% 9% at var(--ex, 62%) 38%); }
+  to { clip-path: ellipse(150% 150% at var(--ex, 62%) 38%); }
+}
+@keyframes settle { from { transform: scale(1.12); } to { transform: none; } }
+@keyframes behind-line { from { transform: translateY(-0.92em) scale(0.94); filter: blur(10px); opacity: 0.25; } to { transform: none; filter: none; opacity: 1; } }
+
+/* The lens: what is behind shows only through it. */
+.lens { clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); }
+.lens-open { transition: clip-path 1000ms cubic-bezier(0.7, 0, 0.15, 1); }
+.lens-follow { transition: clip-path 260ms var(--ease); }
+
+/* Pictures rise into place once. .wait is added by script only when the picture is still below the screen. */
+.rise { transition: transform 1000ms var(--ease), opacity 700ms var(--ease); }
+.rise.wait { transform: translateY(56px) rotate(var(--tilt, 0deg)) scale(0.96); opacity: 0; }
+
+/* Words that arrive as if typed. */
+.typed span { transition: opacity 120ms linear; transition-delay: calc(var(--i) * 55ms); }
+.typed.wait span { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item { animation: menu-item 600ms var(--ease) backwards; animation-delay: calc(var(--i) * 45ms); }
+  @supports (animation-timeline: view()) {
+    /* A sentence lights up word by word as it is read down the page. */
+    .lit { view-timeline: --lit block; }
+    .lit span { animation: lit linear both; animation-timeline: --lit; animation-range: cover calc(18% + var(--p) * 30%) cover calc(26% + var(--p) * 30%); }
+    /* The picture inside a tray drifts a little slower than the page. */
+    .drift { animation: drift linear both; animation-timeline: view(block); }
+  }
+}
+@keyframes menu-item { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lit { from { opacity: 0.32; } to { opacity: 1; } }
+@keyframes drift { from { transform: scale(1.09) translateY(-3%); } to { transform: scale(1.09) translateY(3%); } }
+
+/* The light of the day on /one-chat. */
+.day { transition: background-color 1100ms var(--ease), color 700ms var(--ease); }
+.day .soft { transition: color 700ms var(--ease); }
+.tick { animation: tick 700ms var(--ease); }
+@keyframes tick { from { transform: translateY(0.35em); opacity: 0; filter: blur(8px); } to { transform: none; opacity: 1; filter: none; } }
+
+/* Panels that stack as you scroll. Only where a whole panel fits on the screen. */
+@media (min-height: 700px) {
+  .stack > li { position: sticky; top: calc(5.5rem + var(--i) * 0.7rem); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

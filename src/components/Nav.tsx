@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
 import { prefetchRoute } from "@/lib/routes";
 import { Lockup } from "./Brand";
+import { BtnArrow } from "./motion";
 
 const LINKS = [
-  { to: "/products", label: "Products" },
   { to: "/work", label: "Work" },
   { to: "/about", label: "About" },
   { to: "/blog", label: "Blog" },
   { to: "/courses", label: "Free course" },
 ];
+const MENU = [{ to: "/products", label: "Products" }, ...LINKS, { to: "/reviews", label: "Reviews" }, { to: "/contact", label: "Contact" }];
 
+/** The bar floats over the page. It takes no room in the layout: pages start under it (Layout adds the space). */
 export const Nav = () => {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -35,28 +36,28 @@ export const Nav = () => {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <a href="#main" className="btn btn-main btn-sm absolute left-4 top-2 z-10 -translate-y-20 focus:translate-y-0">
+    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
+      <a href="#main" className="btn btn-main btn-sm absolute left-5 top-5 z-10 -translate-y-28 focus:translate-y-0">
         Skip to the page
       </a>
-      <div className="wrap flex h-16 items-center justify-between gap-4">
+      <div className="relative z-10 mx-auto flex h-[60px] max-w-[1080px] items-center justify-between gap-4 rounded-full bg-background pl-5 pr-2 shadow-[0_12px_40px_-16px_hsl(30_30%_8%/0.45)] sm:pl-6">
         <Link to="/" aria-label="Sight of Anshul, home" className="-my-2 py-2">
-          <Lockup className="text-[1.15rem]" />
+          <Lockup className="text-[1.1rem]" />
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
-          {LINKS.slice(1).map((l) => (
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {LINKS.map((l) => (
             <NavLink
               key={l.to}
               to={l.to}
               onMouseEnter={() => prefetchRoute(l.to)}
               onFocus={() => prefetchRoute(l.to)}
-              className={({ isActive }) => `py-2 text-[0.95rem] font-medium ${isActive ? "link" : "text-foreground/75 hover:text-foreground"}`}
+              className={({ isActive }) => `rounded-full px-4 py-2.5 text-[0.95rem] font-medium transition-colors duration-300 ${isActive ? "bg-paper" : "text-foreground/75 hover:bg-paper hover:text-foreground"}`}
             >
               {l.label}
             </NavLink>
           ))}
         </nav>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <Link to="/products" onMouseEnter={() => prefetchRoute("/products")} className="btn btn-main btn-sm">
             Products
           </Link>
@@ -67,23 +68,29 @@ export const Nav = () => {
             aria-expanded={open}
             aria-controls="menu"
             aria-label={open ? "Close the menu" : "Open the menu"}
-            className="-mr-2.5 grid h-11 w-11 place-items-center md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full md:hidden"
           >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <span aria-hidden="true" className="relative block h-3 w-5">
+              <span className={`absolute left-0 top-0 h-[2px] w-5 rounded bg-foreground transition-transform duration-500 [transition-timing-function:var(--ease)] ${open ? "translate-y-[5px] rotate-45" : ""}`} />
+              <span className={`absolute bottom-0 left-0 h-[2px] w-5 rounded bg-foreground transition-transform duration-500 [transition-timing-function:var(--ease)] ${open ? "-translate-y-[5px] -rotate-45" : ""}`} />
+            </span>
           </button>
         </div>
       </div>
       {open && (
-        <nav id="menu" aria-label="Main" className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto bg-background md:hidden">
-          <ul className="wrap py-6">
-            {[...LINKS, { to: "/reviews", label: "Reviews" }, { to: "/contact", label: "Contact" }].map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className="block py-3 font-display text-[1.75rem] font-semibold leading-tight">
+        <nav id="menu" aria-label="Main" className="on-plum fixed inset-0 overflow-y-auto px-7 pb-10 pt-28 md:hidden">
+          <ul>
+            {MENU.map((l, i) => (
+              <li key={l.to} className="menu-item" style={{ "--i": i } as React.CSSProperties}>
+                <Link to={l.to} className="block py-2.5 font-display text-[2.4rem] font-semibold leading-tight">
                   {l.label}
                 </Link>
               </li>
             ))}
           </ul>
+          <Link to="/products" className="btn btn-main mt-8">
+            See the products <BtnArrow />
+          </Link>
         </nav>
       )}
     </header>

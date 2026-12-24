@@ -1,13 +1,13 @@
 /**
- * The Sight of Anshul marks. The files are raster: never scale the wordmark past its 512px source and never recolour it. It is one dark
- * ink, so it goes on light backgrounds only. The lit eye is the personal brand's eye, not the flat AI Sight one.
+ * The Sight of Anshul marks. The files are raster: never scale the wordmark past its 512px source and never recolour it. The plain one is
+ * dark ink for light backgrounds; `reversed` is for dark ones. The lit eye is the personal brand's eye, not the flat AI Sight one.
  */
 type MarkProps = { className?: string; alt?: string };
 
 /** The two-line lockup, the lit eye standing in for the O of OF. */
-export const Wordmark = ({ className = "", alt = "Sight of Anshul" }: MarkProps) => (
+export const Wordmark = ({ className = "", alt = "Sight of Anshul", reversed = false }: MarkProps & { reversed?: boolean }) => (
   <img
-    src="/brand/soa-wordmark-512.png"
+    src={`/brand/soa-wordmark-${reversed ? "reversed-" : ""}512.png`}
     alt={alt}
     width={512}
     height={191}

@@ -43,13 +43,16 @@ const Column = ({ title, links }: { title: string; links: [string, string][] }) 
 );
 
 export const Footer = () => (
-  <footer className="bg-paper">
-    <div className="wrap pb-10 pt-16 md:pt-20">
+  <footer className="px-2 pb-2 sm:px-3 sm:pb-3">
+    <div className="panel on-night">
+    <div className="wrap pb-10 pt-16 md:pt-24">
+      <p className="t-hero mb-14 max-w-[15ch] md:mb-20 font-display font-semibold">
+        Perspective is everything. <span className="text-brand">Let's see it differently.</span>
+      </p>
       <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-5">
-          <Wordmark className="max-w-[210px]" />
-          <p className="mt-7 max-w-[30ch] font-display text-2xl font-semibold leading-snug">Perspective is everything. Let's see it differently.</p>
-          <div className="mt-8 max-w-md">
+          <Wordmark reversed className="max-w-[210px]" />
+          <div className="mt-9 max-w-md">
             <SignupForm context="footer" ctaLabel="Join" label="Get my emails" />
           </div>
         </div>
@@ -98,6 +101,7 @@ export const Footer = () => (
           ))}
         </ul>
       </div>
+    </div>
     </div>
   </footer>
 );

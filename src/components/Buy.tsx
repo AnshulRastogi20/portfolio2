@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BuyLink } from "@/tracking";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { SignupForm } from "./SignupForm";
+import { BtnArrow } from "./motion";
 
 export const priceOf = (id: ProductId) => `$${productForSale(id).price}`;
 export const isOpen = (id: ProductId) => productForSale(id).checkoutUrl !== null;
@@ -10,14 +11,14 @@ export const isOpen = (id: ProductId) => productForSale(id).checkoutUrl !== null
  * The one action of a product page. With a working checkout it buys. Without one it goes to the "tell me" form at #get, so there is
  * never a button that promises a purchase and cannot make it.
  */
-export const BuyButton = ({ product, className = "", children }: { product: ProductId; className?: string; children?: ReactNode }) =>
+export const BuyButton = ({ product, className = "", arrow = false, children }: { product: ProductId; className?: string; arrow?: boolean; children?: ReactNode }) =>
   isOpen(product) ? (
     <BuyLink product={product} className={`btn btn-main ${className}`}>
-      {children ?? `Get it for ${priceOf(product)}`}
+      {children ?? `Get it for ${priceOf(product)}`} {arrow && <BtnArrow />}
     </BuyLink>
   ) : (
     <a href="#get" className={`btn btn-main ${className}`}>
-      Tell me when it opens
+      Tell me when it opens {arrow && <BtnArrow />}
     </a>
   );
 
@@ -51,9 +52,9 @@ export const StickyBuy = ({ product, name, after }: { product: ProductId; name: 
     <div
       data-place="buy bar"
       // Hidden from the keyboard and screen readers as well while it is off screen.
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] transition-[transform,visibility] duration-300 ${show ? "visible translate-y-0" : "invisible translate-y-full"}`}
+      className={`fixed inset-x-3 bottom-3 z-30 mx-auto max-w-[720px] rounded-full bg-background shadow-[0_16px_48px_-12px_hsl(30_30%_8%/0.5)] transition-[transform,visibility] duration-500 [transition-timing-function:var(--ease)] ${show ? "visible translate-y-0" : "invisible translate-y-[150%]"}`}
     >
-      <div className="wrap flex items-center justify-between gap-4 py-3">
+      <div className="flex items-center justify-between gap-4 py-2 pl-6 pr-2">
         <p className="min-w-0 leading-tight">
           <span className="hidden font-medium sm:block">{name}</span>
           <span className="font-display text-xl font-semibold">{priceOf(product)}</span>

@@ -66,7 +66,7 @@ export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your ema
 
   if (state === "done") {
     return (
-      <p role="status" className="rounded-xl bg-paper px-5 py-4 font-medium">
+      <p role="status" className="rounded-xl bg-[hsl(var(--foreground)/0.08)] px-5 py-4 font-medium">
         {isList ? "You're on the list." : "Done. I'll email you once, when it opens."}
       </p>
     );
@@ -88,7 +88,7 @@ export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your ema
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={!!error}
           aria-describedby={`${id}-note`}
-          className="min-h-[52px] w-full min-w-0 rounded-xl border border-input bg-background px-4 text-base text-foreground caret-current placeholder:text-muted-foreground"
+          className="min-h-[56px] w-full min-w-0 rounded-xl border border-input bg-background px-4 text-base text-foreground caret-current placeholder:text-muted-foreground"
         />
         <button type="submit" disabled={state === "sending"} className="btn btn-main shrink-0 disabled:opacity-60">
           {state === "sending" ? "Sending" : ctaLabel || "Join"}
