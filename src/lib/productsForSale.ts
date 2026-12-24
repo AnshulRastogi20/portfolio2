@@ -10,15 +10,22 @@ export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to
  */
 export interface ProductForSale extends TrackedProduct {
   id: ProductId;
+  /** What a buyer in India pays, in rupees, GST included. `price` is what everyone else pays, in dollars. */
+  priceInr: number;
   checkoutUrl: string | null;
 }
 
 export const PRODUCTS_FOR_SALE: ProductForSale[] = [
-  { id: "one-chat", name: "Run Your Company From One Chat", price: 19, checkoutUrl: null },
-  { id: "ai-product", name: "Build an AI Product Strangers Pay For", price: 25, checkoutUrl: null },
-  { id: "reel-factory", name: "The Reel Factory", price: 19, checkoutUrl: null },
-  { id: "comment-to-customer", name: "Comment to Customer", price: 15, checkoutUrl: null },
-  { id: "live-call", name: "Live setup call", price: 99, checkoutUrl: null },
+  { id: "one-chat", name: "Run Your Company From One Chat", price: 19, priceInr: 1699, checkoutUrl: null },
+  { id: "ai-product", name: "Build an AI Product Strangers Pay For", price: 25, priceInr: 2299, checkoutUrl: null },
+  { id: "reel-factory", name: "The Reel Factory", price: 19, priceInr: 1699, checkoutUrl: null },
+  { id: "comment-to-customer", name: "Comment to Customer", price: 15, priceInr: 1399, checkoutUrl: null },
+  { id: "live-call", name: "Live setup call", price: 99, priceInr: 8999, checkoutUrl: null },
 ];
 
 export const productForSale = (id: ProductId): ProductForSale => PRODUCTS_FOR_SALE.find((p) => p.id === id)!;
+
+/** True once anything can really be bought. The pages that say "payment is not open yet" read this, so they cannot go stale. */
+export const PAYMENT_OPEN = PRODUCTS_FOR_SALE.some((p) => p.checkoutUrl);
+
+export const inrPrice = (p: ProductForSale): string => `Rs ${p.priceInr.toLocaleString("en-IN")}`;

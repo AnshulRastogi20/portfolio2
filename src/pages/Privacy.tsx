@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import { Reveal } from "@/components/PageTransition";
+import { SellerDetails, SellerEmail } from "@/components/PolicyPage";
 import { SITE } from "@/lib/data";
+import { PAYMENT_OPEN } from "@/lib/productsForSale";
 import { askAgain } from "@/tracking";
 import { MARKETING_CONSENT_WORDING } from "./Workbook";
 
@@ -36,8 +38,8 @@ const Privacy = () => {
         <Section title="The short version">
           <p>
             I run this site myself. I do not show ads on it and I do not sell your details.
-            The only reason I hold an email address is to send the thing that address was
-            given to me for. I do count visits, and I use the Meta pixel to see which of my
+            I hold an email address to send the thing that address was given to me for, or to
+            look after an order you placed. I do count visits, and I use the Meta pixel to see which of my
             own ads work; both are explained under Analytics, and you can say no to them. If you want your record deleted, email me at{" "}
             <a href={`mailto:${SITE.email}`} className="text-brand underline underline-offset-2">
               {SITE.email}
@@ -122,7 +124,8 @@ const Privacy = () => {
             checkout is opened. It sets its own cookies (_fbp, and _fbc if you came from an
             ad), sees your IP address, browser and the page address, and can match that to
             your Meta account. I use it to see which ads bring people here and to show ads to
-            people who may want them. I send it no name, email or form text from this site.
+            people who may want them. The pixel gets no name, email or form text from this site. What
+            Meta is told about a sale is under "When you buy something".
           </p>
           <p className="mb-4">
             <strong className="text-foreground">When you follow a link to buy.</strong> The
@@ -148,6 +151,39 @@ const Privacy = () => {
           </button>
         </Section>
 
+        <Section title="When you buy something">
+          {!PAYMENT_OPEN && <p className="mb-4">Payment is not open yet. This is what happens with your details once it is.</p>}
+          <p className="mb-4">
+            <strong className="text-foreground">Paying.</strong> Razorpay runs the payment. Your card, UPI or bank details go
+            to Razorpay and never reach me. Razorpay uses them under{" "}
+            <a href="https://razorpay.com/privacy/" className="text-brand underline underline-offset-2">its own privacy policy</a>.
+          </p>
+          <p className="mb-3">
+            <strong className="text-foreground">Your order.</strong> I receive and keep:
+          </p>
+          <ul className="list-disc pl-5 space-y-2 mb-4">
+            <li>The email address and phone number you give at payment, and your name if you give it.</li>
+            <li>What you bought, the amount, the currency, the time and the payment id, and any refund.</li>
+            <li>Your country, which decides the currency and the tax.</li>
+            <li>The campaign tags you arrived with, so I know which ad or video led to the sale.</li>
+            <li>For the live call, the time you picked.</li>
+          </ul>
+          <p className="mb-4">
+            I use this to send your files or booking link, answer you, make refunds, issue invoices and keep my accounts. It
+            sits in my own customer system, on Supabase. My accountant sees the invoices. Paying does not put you on the
+            newsletter.
+          </p>
+          <p className="mb-4">
+            <strong className="text-foreground">Meta.</strong> If analytics is on for you, Meta is also told that a sale
+            happened: the product, the amount, the ids it already keeps in your browser, your IP address and browser, and your
+            email address in scrambled (hashed) form. If analytics is off, Meta is not told.
+          </p>
+          <p>
+            <strong className="text-foreground">How long.</strong> Invoices and payment records stay for as long as Indian tax
+            law requires, even if you ask me to delete the rest. For anything about an order, write to <SellerEmail />.
+          </p>
+        </Section>
+
         <Section title="When you use the contact form">
           <p>
             Your name, email and message are stored so I can reply. That is all they are
@@ -161,7 +197,7 @@ const Privacy = () => {
             email address sits in Socioverse - all three under my own account, and
             Socioverse is a product I built. Nobody else has access to those records, and
             none of them are sold, rented or shared. What the Meta pixel collects goes to Meta
-            and is held by Meta.
+            and is held by Meta. Payments are handled and recorded by Razorpay.
           </p>
         </Section>
 
@@ -174,6 +210,7 @@ const Privacy = () => {
             and say what you want - a copy of what I hold, a correction, or deletion. I
             will do it and confirm when it is done.
           </p>
+          <div className="mt-4"><SellerDetails /></div>
         </Section>
       </div>
     </section>

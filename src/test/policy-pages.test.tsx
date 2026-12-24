@@ -1,0 +1,88 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import type { ComponentType } from "react";
+import config from "../../vercel.json";
+import { Footer } from "@/components/Footer";
+import { BLOG_POSTS } from "@/lib/data";
+import { inrPrice, PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
+import { ROUTE_PATHS } from "@/lib/routes";
+import { SELLER } from "@/lib/seller";
+import Contact from "@/pages/Contact";
+import Delivery from "@/pages/Delivery";
+import Privacy from "@/pages/Privacy";
+import Products from "@/pages/Products";
+import RefundPolicy from "@/pages/RefundPolicy";
+import Terms from "@/pages/Terms";
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+
+const show = (Page: ComponentType) => render(<MemoryRouter><Page /></MemoryRouter>);
+const textOf = (Page: ComponentType) => {
+  const text = show(Page).container.textContent!.replace(/\s+/g, " ");
+  cleanup();
+  return text;
+};
+const PAGES = { "/terms": Terms, "/refund-policy": RefundPolicy, "/delivery": Delivery, "/products": Products, "/privacy": Privacy, "/contact": Contact };
+
+afterEach(cleanup);
+
+/** Razorpay reads these pages before it lets the site take payments, and buyers rely on them after. */
+describe("the pages a buyer needs", () => {
+  it("are routes, are in the footer and are in the sitemap", () => {
+    const { container } = show(Footer);
+    const sitemap = readFileSync("public/sitemap.xml", "utf8");
+    for (const path of Object.keys(PAGES)) {
+      expect(ROUTE_PATHS).toContain(path);
+      expect(container.querySelector(`a[href="${path}"]`), path).not.toBeNull();
+      expect(sitemap).toContain(`https://www.sightofanshul.com${path}<`);
+    }
+    for (const post of BLOG_POSTS) expect(sitemap).toContain(`/blog/${post.slug}<`);
+    expect(config.redirects).toContainEqual({ source: "/shipping", destination: "/delivery", permanent: true });
+  });
+
+  it("show all five offers with both prices, and no buy button while there is no checkout", () => {
+    const text = textOf(Products);
+    expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
+      [19, "Rs 1,699"], [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [99, "Rs 8,999"],
+    ]);
+    for (const p of PRODUCTS_FOR_SALE) {
+      expect(text).toContain(p.name);
+      expect(text).toContain(`$${p.price} or ${inrPrice(p)} in India`);
+    }
+    show(Products);
+    expect(PRODUCTS_FOR_SALE.every((p) => p.checkoutUrl === null)).toBe(true);
+    expect(screen.queryByText(/^buy/i)).toBeNull();
+    expect(text).toContain("Payment is not open yet");
+  });
+
+  it("give the owner's refund terms wherever refunds are described", () => {
+    for (const Page of [Terms, RefundPolicy, Products]) {
+      const text = textOf(Page);
+      expect(text).toContain("within 24 hours of paying");
+      expect(text).toMatch(/access ends when you are refunded/i);
+      expect(text).toContain("by the end of the call");
+      expect(text).toContain("cancel at least 24 hours before the call");
+      expect(text).toMatch(/no refund if you don't turn up/i);
+    }
+    expect(textOf(RefundPolicy)).toContain("the correction held");
+  });
+
+  it("name the seller and how to reach him", () => {
+    for (const Page of [Terms, RefundPolicy, Privacy, Contact]) {
+      const text = textOf(Page);
+      for (const part of [SELLER.legalName, SELLER.tradeName, ...SELLER.addressLines, SELLER.phone, SELLER.email]) expect(text).toContain(part);
+    }
+  });
+});
+
+it("no page carries an old promise, a gap or an em dash", () => {
+  const files = ["src/pages", "src/components", "src/lib"].flatMap((dir) =>
+    readdirSync(dir).filter((f) => /\.tsx?$/.test(f)).map((f) => join(dir, f)),
+  );
+  // Admin's traffic report counts the last 30 days; it is not a promise to anybody.
+  const old = /not taking\s+(any\s+)?(new\s+)?clients|nothing on this page is for\s+sale|30[- ]days?|thirty[- ]days?|\u2014|\bTODO\b|\bTBD\b|\[gap/i;
+  for (const f of files.filter((f) => !f.endsWith("TrafficTab.tsx"))) expect(readFileSync(f, "utf8").match(old)?.[0], f).toBeUndefined();
+});

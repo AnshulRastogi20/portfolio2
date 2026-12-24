@@ -14,7 +14,7 @@ const RULE = ["source", "destination", "headers", "has", "missing", "permanent",
 describe("vercel.json", () => {
   it("holds only keys Vercel accepts", () => {
     expect(Object.keys(config).filter((k) => !TOP.includes(k))).toEqual([]);
-    const rules = [...config.headers, ...config.rewrites].flatMap((r) => Object.keys(r));
+    const rules = [...config.headers, ...config.redirects, ...config.rewrites].flatMap((r) => Object.keys(r));
     expect(rules.filter((k) => !RULE.includes(k))).toEqual([]);
   });
 
