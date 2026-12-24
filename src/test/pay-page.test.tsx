@@ -139,7 +139,12 @@ describe("the buyer's page", () => {
     await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat", "live-call"]);
     const link = await screen.findByRole("link", { name: /The setup folder/ });
     expect(link.getAttribute("href")).toBe("/api/pay/download?o=one-chat&p=pay_1&k=abc&f=setup");
-    expect(screen.getByRole("link", { name: /Book the call/ }).getAttribute("href")).toBe("/buy/live-call");
+    const call = screen.getByRole("link", { name: /Book the call/ });
+    expect(call.getAttribute("href")).toBe("/buy/live-call");
+    // This page's address opens the files: the payment window must not open here.
+    await act(async () => void fireEvent.click(call));
+    expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
+    expect(windows).toEqual([]);
   });
 
   it("gives a call buyer the booking, and no second call", async () => {

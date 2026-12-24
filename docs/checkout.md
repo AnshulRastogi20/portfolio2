@@ -18,7 +18,7 @@ Razorpay (the Up N Running account) on this site, for five products. Decided by 
 
 `/buy/<id>` is the same checkout as a page of its own. It takes over when a payment could not be confirmed, so nobody pays twice.
 
-If Razorpay cannot be read, a link with a good key still opens and the log says so. `SOA REFUND CHECK BROKEN` in the log means refunds go unchecked until it is fixed.
+While Razorpay is down, a link with a good key still opens, a refunded one included, and the log says so. When Razorpay refuses for good (a wrong key, an unknown payment) the link stays closed and the log says `SOA REFUND CHECK BROKEN`: buyers are kept out until it is fixed.
 
 ## What the CRM must do (`growth-intake`)
 

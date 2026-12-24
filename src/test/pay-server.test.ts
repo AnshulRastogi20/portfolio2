@@ -240,15 +240,15 @@ describe("a buyer's link", () => {
     expect(signed).toEqual([]);
   });
 
-  it("lets a buyer in when Razorpay is down, and says so in the log", async () => {
+  it("lets a buyer in while Razorpay is down, keeps everyone out when it refuses for good, and logs both", async () => {
     const q = await link();
-    razorpayDown = 503;
-    expect(await both(q)).toEqual([200, 302]);
-    razorpayDown = 401;
-    expect(await both(q)).toEqual([200, 302]);
+    for (razorpayDown of [503, 429]) expect(await both(q)).toEqual([200, 302]);
+    signed = [];
+    for (razorpayDown of [401, 404]) expect(await both(q)).toEqual([503, 503]);
+    expect(signed).toEqual([]);
     const logged = vi.mocked(console.error).mock.calls.map((c) => String(c[0]));
     expect(logged[0]).toMatch(/^soa refund state not read/);
-    expect(logged.at(-1)).toMatch(/BROKEN/);
+    expect(logged.at(-1)).toMatch(/BROKEN, buyer kept out/);
   });
 });
 

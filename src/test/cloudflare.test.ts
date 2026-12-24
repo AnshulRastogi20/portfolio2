@@ -23,9 +23,8 @@ describe("Cloudflare serves what Vercel serves", () => {
   });
 
   it("the same headers and redirects", () => {
-    const rules = headerRules();
-    for (const { source, headers } of vercel.headers)
-      expect(rules[source.replace("(.*)", "*")], source).toEqual(Object.fromEntries(headers.map((h) => [h.key, h.value])));
+    const wanted = vercel.headers.map(({ source, headers }) => [source.replace("(.*)", "*"), Object.fromEntries(headers.map((h) => [h.key, h.value]))]);
+    expect(headerRules()).toEqual(Object.fromEntries(wanted));
     expect(readFileSync("public/_redirects", "utf8").trim().split("\n")).toEqual(vercel.redirects.map((r) => `${r.source} ${r.destination} 301`));
   });
 

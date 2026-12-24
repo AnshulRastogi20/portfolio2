@@ -5,9 +5,9 @@ import { razorpay } from "./services.js";
 
 /**
  * What a buyer's link opens now. The key must match its product and payment, and the payment must not be fully refunded: access ends with
- * the refund (owner, 24 Dec 2026). When Razorpay cannot be read the buyer is let in and it is logged, because someone who paid must never
- * be locked out by an outage. A refusal that will not pass by itself (a wrong key) is logged as broken: until it is fixed, refunds go
- * unchecked.
+ * the refund (owner, 24 Dec 2026). While Razorpay is down (no answer, a 5xx, a 429) the buyer is let in and it is logged, because someone
+ * who paid must not be locked out by a passing outage. A refusal that will not pass by itself (a wrong key, an unknown payment) keeps the
+ * link closed as "unchecked" and is logged as broken: left open, it would switch the refund check off until somebody noticed.
  */
 export async function openOrder(query, keys) {
   const id = query.get("o");
@@ -20,7 +20,7 @@ export async function openOrder(query, keys) {
   } catch (error) {
     const status = error?.status ?? 0;
     const lasting = status >= 400 && status < 500 && status !== 429;
-    console.error(lasting ? "SOA REFUND CHECK BROKEN, buyer let in" : "soa refund state not read, buyer let in", paymentId, why(error));
-    return { ...found, state: "open" };
+    console.error(lasting ? "SOA REFUND CHECK BROKEN, buyer kept out" : "soa refund state not read, buyer let in", paymentId, why(error));
+    return { ...found, state: lasting ? "unchecked" : "open" };
   }
 }

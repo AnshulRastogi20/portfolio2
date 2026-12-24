@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
 import { Button } from "@/components/ui/button";
 import { productForSale, refundLine, type ProductId } from "@/lib/productsForSale";
-import { BuyLink, Price } from "@/tracking";
+import { Price } from "@/tracking";
 
 /**
  * The buyer's own page: right after paying, and again any time from the same link. The address is the proof of purchase, so this route is
@@ -113,9 +113,10 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
             One hour, one to one. You share your screen and we set up Run Your Company From One Chat on your computer, with your company in it.
           </p>
           <Button asChild size="lg">
-            <BuyLink product="live-call">
+            {/* A plain link, so a full page load: Razorpay's script must never run on this page, whose address opens the files. */}
+            <a href={productForSale("live-call").checkoutUrl!}>
               Book the call for <Price product="live-call" />
-            </BuyLink>
+            </a>
           </Button>
         </div>
       )}
