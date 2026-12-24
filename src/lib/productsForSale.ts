@@ -1,12 +1,14 @@
 import type { TrackedProduct } from "@/tracking/track";
+import { CALL_REFUND, DOWNLOAD_REFUND } from "./saleTerms";
 
 export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to-customer" | "live-call";
 
 /**
  * What is sold on this site. Ids are the product routes; the server Purchase uses the same ids (docs/tracking/server-purchase.md).
  *
- * `checkoutUrl` is the product's page in the owner's Socioverse store. It stays null until that checkout works, and while it is null
- * <BuyLink> renders nothing: there is never a buy button that cannot finish a sale.
+ * `checkoutUrl` is "/buy/<id>", this site's own checkout, and stays null until the product can be delivered: while it is null <BuyLink>
+ * renders nothing. It is set together with `sellable` in server/pay/catalogue.js, which holds what is charged (tested, docs/checkout.md).
+ * `price` is the list price in dollars, for the statistics. Show a price with <Price>: it is the one the visitor will pay.
  */
 export interface ProductForSale extends TrackedProduct {
   id: ProductId;
@@ -29,3 +31,6 @@ export const productForSale = (id: ProductId): ProductForSale => PRODUCTS_FOR_SA
 export const PAYMENT_OPEN = PRODUCTS_FOR_SALE.some((p) => p.checkoutUrl);
 
 export const inrPrice = (p: ProductForSale): string => `Rs ${p.priceInr.toLocaleString("en-IN")}`;
+
+/** The refund rule of one product, in the words of saleTerms.ts. */
+export const refundLine = (id: ProductId): string => (id === "live-call" ? CALL_REFUND : DOWNLOAD_REFUND);

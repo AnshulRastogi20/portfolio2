@@ -164,7 +164,7 @@ const Privacy = () => {
           <ul className="list-disc pl-5 space-y-2 mb-4">
             <li>The email address and phone number you give at payment, and your name if you give it.</li>
             <li>What you bought, the amount, the currency, the time and the payment id, and any refund.</li>
-            <li>Your country, which decides the currency and the tax.</li>
+            <li>Your country, which decides the currency and the tax, and the IP address and browser you paid from.</li>
             <li>The campaign tags you arrived with, so I know which ad or video led to the sale.</li>
             <li>For the live call, the time you picked.</li>
           </ul>

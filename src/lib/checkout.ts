@@ -1,0 +1,243 @@
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import type { ProductId } from "@/lib/productsForSale";
+import { orderTags } from "@/tracking/attribution";
+import { newId, track, trackingOn } from "@/tracking/track";
+
+/**
+ * The checkout in the browser: Razorpay's window on this site's own pages. The server (api/pay) picks the price, checks the payment and
+ * hands out the buyer's link; nothing here is trusted. No sale is reported to Meta from here (docs/tracking/server-purchase.md).
+ *
+ * The payment is kept in this browser the moment the window says "paid", so a reload or a failed check leads back to the check or to the
+ * order, never to a second payment.
+ */
+interface RazorpayResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+interface RazorpayFailure {
+  error?: { code?: string; reason?: string; step?: string };
+}
+type RazorpayCtor = new (options: Record<string, unknown>) => { open: () => void; on: (event: string, cb: (r?: RazorpayFailure) => void) => void };
+const razorpayWindow = () => (window as unknown as { Razorpay?: RazorpayCtor }).Razorpay;
+
+export const buyPath = (id: ProductId) => `/buy/${id}`;
+
+let script: Promise<void> | null = null;
+function loadWindow(): Promise<void> {
+  if (razorpayWindow()) return Promise.resolve();
+  script ??= new Promise<void>((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      script = null;
+      s.remove();
+      reject(new Error("the payment window was blocked"));
+    };
+    document.head.appendChild(s);
+  });
+  return script;
+}
+
+/**
+ * What the window shows. INR: the UPI apps first (on a phone one tap opens the app, on a desktop the QR code), every other method below.
+ * Any other currency: cards, the only way a buyer abroad can pay on this account.
+ */
+export function windowDisplay(currency: string): Record<string, unknown> {
+  if (currency === "INR") {
+    return {
+      blocks: { upi_apps: { name: "Pay with a UPI app", instruments: [{ method: "upi", flows: ["intent", "qr"], apps: ["google_pay", "phonepe", "paytm"] }] } },
+      sequence: ["block.upi_apps"],
+      preferences: { show_default_blocks: true },
+    };
+  }
+  return {
+    blocks: { cards: { name: "Pay by card", instruments: [{ method: "card" }] } },
+    sequence: ["block.cards"],
+    preferences: { show_default_blocks: false },
+  };
+}
+
+/** A tester may ask for a currency with ?currency=INR. The live site ignores it and follows the country. */
+const askedCurrency = () => new URLSearchParams(window.location.search).get("currency");
+
+export type Offers = Record<string, { price: string; open: boolean }>;
+let offersOnce: Promise<Offers> | null = null;
+const loadOffers = () =>
+  (offersOnce ??= fetch(`/api/pay/offers${askedCurrency() ? `?currency=${askedCurrency()}` : ""}`)
+    .then(async (r) => {
+      const { offers } = (await r.json()) as { offers?: Offers };
+      if (!r.ok || !offers) throw new Error("no prices");
+      return offers;
+    })
+    .catch((e) => {
+      offersOnce = null;
+      throw e;
+    }));
+
+/** What this visitor pays and what can be bought right now, asked once per page load. */
+export function useOffers(): { offers: Offers | null; failed: boolean } {
+  const [state, setState] = useState<{ offers: Offers | null; failed: boolean }>({ offers: null, failed: false });
+  useEffect(() => {
+    let gone = false;
+    loadOffers().then(
+      (offers) => !gone && setState({ offers, failed: false }),
+      () => !gone && setState({ offers: null, failed: true }),
+    );
+    return () => {
+      gone = true;
+    };
+  }, []);
+  return state;
+}
+
+/** A payment this browser knows of. `order` is the buyer's own link, once the server has checked the payment. */
+interface Kept {
+  r: RazorpayResponse;
+  order?: string;
+}
+const keyOf = (id: ProductId) => `soa.order.${id}`;
+const memory = new Map<string, string>();
+const watchers = new Set<() => void>();
+function rawKept(id: ProductId): string | null {
+  try {
+    return localStorage.getItem(keyOf(id)) ?? memory.get(id) ?? null;
+  } catch {
+    return memory.get(id) ?? null;
+  }
+}
+function keep(id: ProductId, value: Kept | null) {
+  if (value) memory.set(id, JSON.stringify(value));
+  else memory.delete(id);
+  try {
+    if (value) localStorage.setItem(keyOf(id), JSON.stringify(value));
+    else localStorage.removeItem(keyOf(id));
+  } catch {
+    // Blocked storage: held in memory for this page.
+  }
+  watchers.forEach((fn) => fn());
+}
+function parse(raw: string | null): Kept | null {
+  try {
+    const k = JSON.parse(raw ?? "null") as Kept | null;
+    return typeof k?.r?.razorpay_payment_id === "string" ? k : null;
+  } catch {
+    return null;
+  }
+}
+const watch = (fn: () => void) => {
+  watchers.add(fn);
+  return () => void watchers.delete(fn);
+};
+
+/** A full page load, never a move inside the app: the address opens paid files, so no script of this page may see it. */
+export const openOrder = (path: string) => window.location.assign(path);
+
+export type PayState = "idle" | "starting" | "open" | "checking" | "failed" | "unconfirmed";
+
+export function useCheckout(id: ProductId, on: { failed?: () => void; unconfirmed?: () => void } = {}) {
+  const [state, setState] = useState<PayState>("idle");
+  const kept = parse(useSyncExternalStore(watch, () => rawKept(id), () => null));
+
+  const verify = useCallback(
+    async (r: RazorpayResponse) => {
+      setState("checking");
+      try {
+        const res = await fetch("/api/pay/verify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ product: id, order_id: r.razorpay_order_id, payment_id: r.razorpay_payment_id, signature: r.razorpay_signature }),
+        });
+        const j = (await res.json()) as { ok?: boolean; order?: string };
+        if (!res.ok || !j.ok || !j.order) throw new Error("not verified");
+        keep(id, { r, order: j.order });
+        openOrder(j.order);
+      } catch {
+        // The window said paid, so money may have moved: offer the check again, never a new payment.
+        setState("unconfirmed");
+        on.unconfirmed?.();
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `on` is written inline by the caller
+    [id],
+  );
+
+  const pay = useCallback(async () => {
+    setState("starting");
+    let step = "start";
+    const failed = (props: Record<string, string>) => {
+      track("checkout_failed", { product: id, ...props });
+      setState("failed");
+      on.failed?.();
+    };
+    try {
+      const [res] = await Promise.all([
+        fetch("/api/pay/order", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            ...orderTags(trackingOn()),
+            product: id,
+            currency: askedCurrency() ?? undefined,
+            event_id: newId(),
+            landing_path: window.location.pathname,
+          }),
+        }),
+        loadWindow(),
+      ]);
+      const order = (await res.json()) as { order_id?: string; amount?: number; currency?: string; key_id?: string; name?: string };
+      if (!res.ok || !order.order_id || !order.key_id || !order.currency) throw new Error("no order");
+      step = "window";
+      let refused = false;
+      const checkout = new (razorpayWindow()!)({
+        key: order.key_id,
+        order_id: order.order_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Sight of Anshul",
+        description: order.name,
+        theme: { color: "#F5B642" },
+        config: { display: windowDisplay(order.currency) },
+        handler: (r: RazorpayResponse) => {
+          keep(id, { r });
+          void verify(r);
+        },
+        modal: {
+          ondismiss: () => {
+            if (!refused) track("checkout_closed", { product: id });
+            setState((s) => (s === "open" ? "idle" : s));
+          },
+        },
+      });
+      // The window stays open after a refusal and lets the buyer try another way, so this only takes notes.
+      checkout.on("payment.failed", (r) => {
+        refused = true;
+        track("checkout_failed", { product: id, stage: "payment", code: r?.error?.code ?? "", reason: r?.error?.reason ?? "" });
+      });
+      setState("open");
+      checkout.open();
+    } catch {
+      failed({ stage: step });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `on` is written inline by the caller
+  }, [id, verify]);
+
+  return {
+    state,
+    busy: state === "starting" || state === "open" || state === "checking",
+    kept,
+    pay,
+    /** Asks the server again about the payment this browser knows of. */
+    recheck: useCallback(() => {
+      const known = parse(rawKept(id));
+      if (known) void verify(known.r);
+    }, [id, verify]),
+    /** For a second purchase, or one after a refund. */
+    forget: useCallback(() => {
+      keep(id, null);
+      setState("idle");
+    }, [id]),
+  };
+}

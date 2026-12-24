@@ -94,6 +94,19 @@ export function browserIds(): { fbp: string | null; fbc: string | null } {
   return { fbp: cookie("_fbp"), fbc: fbclid && !own?.endsWith(`.${fbclid}`) ? (landing?.fbc ?? read(KEY_FBC)) || null : own };
 }
 
+/**
+ * What travels on an order made on this site. As with a tagged link, the click and browser ids go only while tracking is on, so an order
+ * that carries fbp, fbc or fbclid is one whose visitor allowed Meta to hear about it.
+ */
+export function orderTags(withIds: boolean): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(keptTags())) if (!isClickKey(key)) out[key] = value;
+  if (!withIds) return out;
+  const { fbclid } = keptTags();
+  for (const [key, value] of Object.entries({ fbclid, ...browserIds() })) if (value) out[key] = value;
+  return out;
+}
+
 /** The addresses that sell something: the Socioverse store's product pages, and upnrunning.in (SIGHT). */
 export function takesTags(url: URL): boolean {
   const host = url.hostname.replace(/^www\./, "");

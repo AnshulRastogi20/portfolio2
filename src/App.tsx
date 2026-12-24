@@ -18,6 +18,8 @@ const {
   "/blog/:slug": BlogPost,
   "/newsletter": Newsletter,
   "/workbook": Workbook,
+  "/buy/:id": Buy,
+  "/order": Order,
   "/privacy": Privacy,
   "/terms": Terms,
   "/refund-policy": RefundPolicy,
@@ -71,6 +73,8 @@ const App = () => (
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/newsletter" element={<Newsletter />} />
                 <Route path="/workbook" element={<Workbook />} />
+                <Route path="/buy/:id" element={<Buy />} />
+                <Route path="/order" element={<Order />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/refund-policy" element={<RefundPolicy />} />
