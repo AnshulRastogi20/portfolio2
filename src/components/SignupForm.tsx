@@ -85,7 +85,7 @@ export const SignupForm = ({ variant = "default", context = "newsletter", ctaLab
 
   if (variant === "hero") {
     return (
-      <form onSubmit={submit} className="glass-strong rounded-3xl p-2 flex gap-2 shadow-elegant max-w-md mx-auto">
+      <form onSubmit={submit} data-track={`signup ${context}`} className="glass-strong rounded-3xl p-2 flex gap-2 shadow-elegant max-w-md mx-auto">
         <Input
           type="email"
           placeholder="you@work.com"
@@ -102,7 +102,7 @@ export const SignupForm = ({ variant = "default", context = "newsletter", ctaLab
   }
 
   return (
-    <form onSubmit={submit} className="flex gap-2 w-full">
+    <form onSubmit={submit} data-track={`signup ${context}`} className="flex gap-2 w-full">
       <Input
         type="email"
         placeholder="you@work.com"

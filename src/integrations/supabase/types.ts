@@ -337,6 +337,16 @@ export type Database = {
       }
     }
     Views: {
+      site_events_30d: {
+        Row: {
+          detail: string | null
+          event: string | null
+          path: string | null
+          times: number | null
+          visits: number | null
+        }
+        Relationships: []
+      }
       workbook_unreconciled_consent: {
         Row: {
           consent_token: string | null

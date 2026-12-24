@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { refused } from "@/tracking/consent";
 
 /**
  * Funnel tracking for /workbook.
@@ -16,6 +17,9 @@ import { supabase } from "@/integrations/supabase/client";
  * Nothing identifying is stored. `visitor_id` is a random uuid in
  * sessionStorage: enough to tell one person's page_view from their own
  * form_view, gone when the tab closes, never joined to the signup record.
+ *
+ * This counts the workbook funnel only. Everything else on the site, and Meta,
+ * is src/tracking. A visitor who declined there is not counted here either.
  */
 
 export type WorkbookEvent =
@@ -69,6 +73,7 @@ export const utmParams = (): Record<string, string> => {
  * swallowed on purpose.
  */
 export const track = (event: WorkbookEvent, extra: Record<string, unknown> = {}) => {
+  if (refused()) return;
   try {
     window.plausible?.(`workbook:${event}`, { props: extra });
     window.gtag?.("event", `workbook_${event}`, extra);

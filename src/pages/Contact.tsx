@@ -91,7 +91,7 @@ const Contact = () => {
 
         <div className="lg:col-span-7">
           <Reveal delay={0.1}>
-            <form onSubmit={submit} className="glass-strong rounded-3xl p-8 md:p-10 space-y-5">
+            <form onSubmit={submit} data-track="contact" className="glass-strong rounded-3xl p-8 md:p-10 space-y-5">
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
                   <Label className="font-mono text-xs uppercase tracking-wider mb-2 block">Name</Label>

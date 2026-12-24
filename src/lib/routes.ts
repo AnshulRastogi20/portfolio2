@@ -55,3 +55,6 @@ export const prefetchRoute = (path: string) => {
   warmed.add(path);
   void load();
 };
+
+/** Every route in the table above, for anything that has to cover them all (the tracking test, the sitemap). */
+export const ROUTE_PATHS = Object.keys(loaders) as RoutePath[];

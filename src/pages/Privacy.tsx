@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import { Reveal } from "@/components/PageTransition";
 import { SITE } from "@/lib/data";
+import { askAgain } from "@/tracking";
 import { MARKETING_CONSENT_WORDING } from "./Workbook";
 
 /**
@@ -11,14 +12,14 @@ import { MARKETING_CONSENT_WORDING } from "./Workbook";
  * is worse than none.
  *
  * Everything below describes what the code in supabase/functions/workbook-signup
- * and src/lib/analytics.ts actually does today. If either changes, this changes.
+ * src/lib/analytics.ts and src/tracking actually does today. If any of them changes, this changes.
  */
 const Privacy = () => {
   useEffect(() => {
     document.title = "Privacy · Sight of Anshul";
   }, []);
 
-  const updated = "4 September 2026";
+  const updated = "24 December 2026";
 
   return (
     <section className="container py-20 max-w-2xl">
@@ -34,9 +35,10 @@ const Privacy = () => {
       <div className="space-y-10 text-muted-foreground leading-relaxed">
         <Section title="The short version">
           <p>
-            I run this site myself. There is no ad network on it, nothing is sold to
-            anyone, and the only reason I hold an email address is to send the thing that
-            address was given to me for. If you want your record deleted, email me at{" "}
+            I run this site myself. I do not show ads on it and I do not sell your details.
+            The only reason I hold an email address is to send the thing that address was
+            given to me for. I do count visits, and I use the Meta pixel to see which of my
+            own ads work; both are explained under Analytics, and you can say no to them. If you want your record deleted, email me at{" "}
             <a href={`mailto:${SITE.email}`} className="text-brand underline underline-offset-2">
               {SITE.email}
             </a>{" "}
@@ -106,13 +108,43 @@ const Privacy = () => {
         </Section>
 
         <Section title="Analytics">
-          <p>
-            I count page views, form views and submissions on the workbook page so I can
-            tell whether the page works. Those counts carry a random id kept in your
-            browser tab for the length of the visit, plus the path, the referrer and any
-            utm tags. The id is discarded when you close the tab, is never joined to your
-            email, and there is no cross-site tracking on this site.
+          <p className="mb-4">
+            <strong className="text-foreground">My own counts.</strong> I record which pages
+            are opened, which links and buttons are clicked, that a form was sent, and how far
+            a film was watched. Each record carries a random id kept in your browser tab for
+            the length of the visit, plus the page, the site you came from and any campaign
+            tags in the link. It never holds your name, your email or anything you typed, and
+            the id is gone when you close the tab.
           </p>
+          <p className="mb-4">
+            <strong className="text-foreground">The Meta pixel.</strong> Meta (Facebook and
+            Instagram) is told when a page is opened, when a product is viewed and when a
+            checkout is opened. It sets its own cookies (_fbp, and _fbc if you came from an
+            ad), sees your IP address, browser and the page address, and can match that to
+            your Meta account. I use it to see which ads bring people here and to show ads to
+            people who may want them. I send it no name, email or form text from this site.
+          </p>
+          <p className="mb-4">
+            <strong className="text-foreground">When you follow a link to buy.</strong> The
+            campaign tags you arrived with go along to the checkout, or to upnrunning.in, so I
+            know which ad led to the sale. The ids that Meta or Google use for your click and
+            your browser go along only while analytics is on.
+          </p>
+          <p className="mb-4">
+            <strong className="text-foreground">Your choice.</strong> In the EU, the EEA, the
+            UK and Switzerland none of this starts until you press Accept. Everywhere else it
+            is on until you press Decline. The one exception is a small count on the workbook
+            page: page seen, form seen, sent. It uses the same kind of tab-only id, and it
+            stops on Decline too.
+          </p>
+          <button
+            type="button"
+            data-no-track
+            onClick={askAgain}
+            className="text-brand underline underline-offset-2"
+          >
+            Change my choice
+          </button>
         </Section>
 
         <Section title="When you use the contact form">
@@ -126,8 +158,9 @@ const Privacy = () => {
           <p>
             The site is hosted on Vercel. The consent records sit in Supabase and your
             email address sits in Socioverse - all three under my own account, and
-            Socioverse is a product I built. Nobody else has access to any of it, and none
-            of it is sold, rented or shared.
+            Socioverse is a product I built. Nobody else has access to those records, and
+            none of them are sold, rented or shared. What the Meta pixel collects goes to Meta
+            and is held by Meta.
           </p>
         </Section>
 

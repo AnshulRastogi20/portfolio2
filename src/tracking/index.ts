@@ -1,0 +1,5 @@
+/** Everything a page may use. How to use it: docs/tracking/README.md. */
+export { Tracking } from "./Tracking";
+export { BuyLink } from "./BuyLink";
+export { askAgain, useProductView } from "./hooks";
+export { trackFilm } from "./track";

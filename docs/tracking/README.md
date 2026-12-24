@@ -1,0 +1,50 @@
+# Tracking on sightofanshul.com
+
+One module, `src/tracking`, rendered once in `src/App.tsx`. Pages do not report anything themselves.
+
+| Moment | Site analytics (`site_events`) | Meta |
+|---|---|---|
+| A page is opened, on landing or by moving around | `page_view` | PageView |
+| A product page is opened | `product_view` | ViewContent |
+| A product's checkout is opened | `checkout_opened` | InitiateCheckout |
+| Any other link or button | `link_click`, `button_click` | - |
+| A form is sent (which one, never what was typed) | `form_submit` | - |
+| A film is played, 25, 50, 75 percent, finished | `film_play`, `film_25`, `film_50`, `film_75`, `film_complete` | - |
+| A sale | - | Purchase, from the server only: [server-purchase.md](server-purchase.md) |
+
+The first three carry the same id in both places. Every page and link today: [audit.md](audit.md).
+
+## Building a page
+
+```tsx
+import { BuyLink, trackFilm, useProductView } from "@/tracking";
+
+useProductView("one-chat");                        // in the product page
+<BuyLink product="one-chat">Get it for $19</BuyLink> // the buy button
+useEffect(() => trackFilm(ref.current!, "one-chat intro"), []);  // a <video> on this site
+```
+
+- **Products** are in `src/lib/productsForSale.ts`. `BuyLink` renders nothing while a product's `checkoutUrl` is null. Fill it in only when that checkout works.
+- **Ordinary links and buttons** need nothing. For a better name add `data-track="..."`; for a place other than nav, footer or the section's id add `data-place="..."`; to leave something out add `data-no-track`.
+- **Forms** take `data-track="contact"`.
+- **Links to the Socioverse store (`socioverse.io/d/...`) and to `upnrunning.in`** get the visit's ad tags at the moment of the click. Write the plain address.
+- **A route that becomes a client-side redirect** goes into `isRedirectPath` in `src/tracking/config.ts`, or it counts as an extra page view.
+
+## Permission
+
+The same rules as upnrunning.in. In the EU, EEA, UK and Switzerland, and when the country is unknown, nothing starts before Accept. Elsewhere it runs until Decline. `?notrack=1` on any address switches a browser off for good: open `https://www.sightofanshul.com/?notrack=1` once on each of your own devices. The country comes from `/api/region`.
+
+When tracking is off, buy links keep the campaign names but not `fbclid`, `gclid`, `fbp` or `fbc`. The privacy page describes all of this; change both together.
+
+It runs only on the real domains, never on localhost or a Vercel preview.
+
+## The pixel
+
+Dataset `1824206505534137`, "SightOfAnshul", in the same portfolio as the owner's other pixels. The id is public and has its default in `config.ts`; `VITE_META_PIXEL_ID=""` switches Meta off and leaves the rest working.
+
+Meta's script needs two flags here, both set in `pixel.ts`. By default it sends its own PageView on every route change and ignores ours after the first. Test this against the real script if you touch that file: a mock cannot show it.
+
+## Checking it
+
+- `npm test` covers the rules above.
+- A robot browser proves nothing about Meta: its script stays silent there, and Meta drops what does arrive. Use the dataset's own numbers, `GET /1824206505534137/stats?aggregation=event`, or the Test Events tab with a normal browser. Leave `SightSetupTest` (24 December 2026, a setup check) out of any count.
