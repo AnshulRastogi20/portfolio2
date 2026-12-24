@@ -53,7 +53,10 @@ Live `/sitemap.xml` answers with the app's HTML, so search engines get nothing. 
 
 ## Facts that override the brief
 
-- **Refund: 24 hours from payment, and access ends.** The owner decided this on 24 Dec 2026 for all four products and the $99 call. It replaces the 30 days in the brief.
+- **Refund: 24 hours from payment, and access ends.** The owner decided this on 24 Dec 2026 for all four products. It replaces the 30 days in the brief.
+- **The $99 call has its own refund rule** (owner, 24 Dec 2026): full refund if the setup is not working by the end of the call or the free follow-up, or if cancelled at least 24 hours before; none for a no-show.
+- **Rupee prices for India** (his price set B): one-chat Rs 1,699, ai-product Rs 2,299, reel-factory Rs 1,699, comment-to-customer Rs 1,399, live call Rs 8,999, GST inside. They go on the pages with the checkout.
+- **Refund and terms pages** come from job ff35405b. Link to them, do not rewrite them.
 - **The /one-chat film is not shot.** The page may not say it is ready, and has no play button.
 - **No checkout works yet.** Until `checkoutUrl` is filled in `src/lib/productsForSale.ts`, a page shows the price and a form to be told when it opens.
 

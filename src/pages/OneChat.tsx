@@ -45,7 +45,11 @@ const Day = () => {
   useEffect(() => {
     if (!list.current) return;
     const items = [...list.current.children];
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setNow(items.indexOf(e.target))), { rootMargin: "-48% 0px -48% 0px" });
+    // Fires as a message crosses the middle. The hour is then read from where they all are, so a jump down the page cannot miss one.
+    const io = new IntersectionObserver(() => {
+      const passed = items.filter((el) => el.getBoundingClientRect().top < window.innerHeight / 2).length;
+      setNow(Math.max(0, passed - 1));
+    }, { rootMargin: "99999px 0px -50% 0px" });
     items.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
@@ -100,7 +104,7 @@ const OneChat = () => {
           </picture>
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#141210_50%,rgb(20_18_16/0.5)_60%,transparent_74%)] md:bg-[linear-gradient(to_right,#141210_18%,rgb(20_18_16/0.86)_36%,rgb(20_18_16/0.2)_56%,transparent_70%)]" />
           <div className="mx-auto w-full max-w-[1320px] px-5 pb-7 sm:px-10 md:py-28 lg:px-16">
-            <h1 className="t-hero max-w-[15ch] !text-[clamp(2.45rem,1.4rem+3.9vw,4.9rem)]">
+            <h1 className="t-hero max-w-[15ch] !text-[clamp(2.45rem,1.75rem+2.7vw,4.25rem)]">
               <span className="relative z-10 block">I run my companies from one chat.</span>
               <span className="behind-line block text-brand">Watch it for a day, then copy it.</span>
             </h1>
@@ -178,7 +182,8 @@ const OneChat = () => {
               <p className="mt-2 leading-relaxed text-muted-foreground">
                 {LIVE_CALL.line} The {priceOf(p.id)} product is included.
               </p>
-              <p className="mb-8 mt-4 font-medium leading-relaxed">{LIVE_CALL.done}</p>
+              <p className="mt-4 font-medium leading-relaxed">{LIVE_CALL.done}</p>
+              <p className="mb-8 mt-4 border-t border-border pt-4 leading-relaxed text-muted-foreground">{LIVE_CALL.refund}</p>
               <Link to={LIVE_CALL.path} className="btn btn-line mt-8 self-start md:mt-auto">
                 See the call <BtnArrow />
               </Link>
@@ -195,7 +200,7 @@ const OneChat = () => {
             { q: "Does it work on a phone?", a: "No. You need a Mac or Windows computer. You write no code." },
             { q: "Will mine do everything yours does?", a: "No, yours starts smaller. Mine is connected to my ads, code and email. Yours is connected to nothing: you paste things in, it does the work, and you send it." },
             { q: "How long does the setup take?", a: "About ten minutes. In both timed runs on my own site, the first finished page took about four of them." },
-            { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access ends when you are refunded.` },
+            { q: "How do refunds work?", a: `For the ${priceOf(p.id)} product, ask within 24 hours of paying and I refund it in full. Your access ends when you are refunded. The live call has its own rule: ${LIVE_CALL.refund}` },
           ]}
         />
       </section>

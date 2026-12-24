@@ -119,6 +119,7 @@
     text-wrap: balance;
   }
 
+  .font-display { word-spacing: 0.1em; }
   p { text-wrap: pretty; }
   ::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
@@ -215,12 +216,12 @@
     .lit { view-timeline: --lit block; }
     .lit span { animation: lit linear both; animation-timeline: --lit; animation-range: cover calc(18% + var(--p) * 30%) cover calc(26% + var(--p) * 30%); }
     /* The picture inside a tray drifts a little slower than the page. */
-    .drift { animation: drift linear both; animation-timeline: view(block); }
+    .drift { transform-origin: 0 0; animation: drift linear both; animation-timeline: view(block); }
   }
 }
 @keyframes menu-item { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes lit { from { opacity: 0.32; } to { opacity: 1; } }
-@keyframes drift { from { transform: scale(1.09) translateY(-3%); } to { transform: scale(1.09) translateY(3%); } }
+@keyframes drift { from { transform: scale(1.07) translateY(-6%); } to { transform: scale(1.07); } }
 
 /* The light of the day on /one-chat. */
 .day { transition: background-color 1100ms var(--ease), color 700ms var(--ease); }

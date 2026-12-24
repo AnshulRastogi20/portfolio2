@@ -9,7 +9,7 @@ const PROBLEMS = [
   { said: "It isn't ready to launch.", behind: "Who are you scared to show it to?" },
 ];
 
-const BIG = "px-6 text-center font-display text-[clamp(2.1rem,1.1rem+4.4vw,5rem)] font-semibold leading-[1.02] tracking-[-0.02em]";
+const BIG = "px-6 text-center font-display text-[clamp(2.1rem,1.1rem+4.4vw,5rem)] font-semibold leading-[1.04] tracking-[-0.015em]";
 
 export const Lens = () => {
   const [i, setI] = useState(0);

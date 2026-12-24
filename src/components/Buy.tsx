@@ -32,20 +32,22 @@ export const BuyPoint = ({ product, children }: { product: ProductId; children?:
     <SignupForm context={`product:${product}`} ctaLabel="Tell me when it opens" label="It is not on sale yet. Leave your email:" />
   );
 
-/** Name, price and the button, once the first one has scrolled away. Gone again while the buying point is on screen. */
+/** Name, price and the button, once the first one has scrolled away. Gone again while the buying point or the footer is on screen. */
 export const StickyBuy = ({ product, name, after }: { product: ProductId; name: string; after: string }) => {
   const [show, setShow] = useState(false);
-  const seen = useRef({ first: true, get: false });
+  const seen = useRef({ first: true, get: false, foot: false });
   useEffect(() => {
     const first = document.getElementById(after);
     const get = document.getElementById("get");
+    const foot = document.querySelector("footer");
     if (!first || !get) return;
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) seen.current[e.target === get ? "get" : "first"] = e.isIntersecting;
-      setShow(!seen.current.first && !seen.current.get);
+      for (const e of entries) seen.current[e.target === get ? "get" : e.target === foot ? "foot" : "first"] = e.isIntersecting;
+      setShow(!seen.current.first && !seen.current.get && !seen.current.foot);
     });
     io.observe(first);
     io.observe(get);
+    if (foot) io.observe(foot);
     return () => io.disconnect();
   }, [after]);
   return (

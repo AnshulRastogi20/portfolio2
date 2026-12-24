@@ -53,6 +53,8 @@ export const LIVE_CALL = {
   name: "Live setup call",
   line: "You share your screen. We set it up on your computer, with your company in it.",
   done: "We are done when it writes a reply you would send, and remembers your correction in a new chat.",
+  /** The owner's rule for the call, 24 Dec 2026. It is not the 24-hour rule of the downloads. */
+  refund: "Full refund if your setup isn't working by the end of the call or the free follow-up, or if you cancel at least 24 hours before. No refund for a no-show.",
 };
 
 export const SIGHT_URL = "https://www.upnrunning.in/sight";
