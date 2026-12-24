@@ -110,7 +110,7 @@ const Privacy = () => {
         <Section title="Analytics">
           <p className="mb-4">
             <strong className="text-foreground">My own counts.</strong> I record which pages
-            are opened, which links and buttons are clicked, that a form was sent, and how far
+            are opened, which links and buttons are clicked, that a form was saved, and how far
             a film was watched. Each record carries a random id kept in your browser tab for
             the length of the visit, plus the page, the site you came from and any campaign
             tags in the link. It never holds your name, your email or anything you typed, and
@@ -128,7 +128,8 @@ const Privacy = () => {
             <strong className="text-foreground">When you follow a link to buy.</strong> The
             campaign tags you arrived with go along to the checkout, or to upnrunning.in, so I
             know which ad led to the sale. The ids that Meta or Google use for your click and
-            your browser go along only while analytics is on.
+            your browser go along only while analytics is on. Until analytics is allowed, those
+            tags and ids are held only in the open page and are not stored in your browser.
           </p>
           <p className="mb-4">
             <strong className="text-foreground">Your choice.</strong> In the EU, the EEA, the

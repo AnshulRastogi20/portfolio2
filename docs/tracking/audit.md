@@ -38,7 +38,7 @@ Except `/workbook` and `/unsubscribe`, which have no menu or footer.
 
 | Link, button or form | Event | Destination |
 |---|---|---|
-| Form: signup footer | form_submit | site database |
+| Form: signup footer | form_submit, once saved | site database |
 | Free workbook | link_click | /workbook |
 | The lectures | link_click | https://youtube.com/@sightofanshul |
 | One to one | link_click | /coaching |
@@ -141,7 +141,7 @@ Opening it: `page_view`, sent to the site's analytics and to Meta as PageView.
 |---|---|---|
 | All posts | link_click | /blog |
 | Copy link | button_click | stays on the page |
-| Form: signup newsletter | form_submit | site database |
+| Form: signup newsletter | form_submit, once saved | site database |
 | BuildingMy First Product Failure - A Lesson in DatabasesHow... | link_click | /blog/first-product-failure |
 | TechDiving into Advanced Web DevelopmentStarting my journey... | link_click | /blog/advanced-web-dev |
 | HackathonAqualoop's Hackathon Journey - From Short Notice t... | link_click | /blog/hackathon-journey |
@@ -173,7 +173,7 @@ Opening it: `page_view`, sent to the site's analytics and to Meta as PageView.
 | Link, button or form | Event | Destination |
 |---|---|---|
 | Get the free workbook15 sections · no catch→ | link_click | /workbook |
-| Form: contact | form_submit | site database |
+| Form: contact | form_submit, once saved | site database |
 
 ### `/courses`
 
@@ -190,7 +190,7 @@ Opening it: `page_view`, sent to the site's analytics and to Meta as PageView.
 
 | Link, button or form | Event | Destination |
 |---|---|---|
-| Form: signup newsletter | form_submit | site database |
+| Form: signup newsletter | form_submit, once saved | site database |
 | Get the workbook | link_click | /workbook |
 | 2025-02-02 · 3 minA New Beginning - My Blog JourneyRead → | link_click | /blog/a-new-beginning |
 | 2025-02-10 · 4 minMy First Product Failure - A Lesson in Da... | link_click | /blog/first-product-failure |
@@ -295,7 +295,7 @@ Opening it: `page_view`, sent to the site's analytics and to Meta as PageView.
 | Link, button or form | Event | Destination |
 |---|---|---|
 | Back to shop | link_click | /shop |
-| Form: signup product:oto-engine | form_submit | site database |
+| Form: signup product:oto-engine | form_submit, once saved | site database |
 
 ### `/shop/socioverse`
 
@@ -359,4 +359,4 @@ Opening it: `page_view`, sent to the site's analytics and to Meta as PageView.
 
 - `/skills`: the small code icon on a project card opens GitHub, but it sits inside the card's own link, so the click is filed under the card's address.
 - `/services` and `/reviews/<id>`: plays inside a YouTube or Vimeo frame are not counted. Films hosted on this site can use `trackFilm`.
-- `/workbook`: also keeps its own older count in `workbook_events` (page seen, form seen, sent, checkout loaded). What happens inside the Socioverse frame is Socioverse's.
+- `/workbook`: also keeps its own older count in `workbook_events` (page seen, form seen, sent, checkout loaded). The Socioverse checkout frame, which opens after Continue, gets the visit's ad tags in its address. What happens inside it is Socioverse's.

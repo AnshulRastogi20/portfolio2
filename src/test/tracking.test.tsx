@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Suspense, lazy } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate, type NavigateFunction } from "react-router-dom";
 
@@ -257,6 +258,37 @@ describe("the ad tags", () => {
     expect(Object.fromEntries(follow(screen.getByText("Store")).searchParams)).toEqual(TAGS);
   });
 
+  it("are stored only once tracking is allowed, and removed on a no", async () => {
+    country = "DE";
+    await load(`/${AD}`, {}, () => <Links />);
+    expect(sessionStorage).toHaveLength(0);
+    expect(Object.fromEntries(follow(screen.getByText("Store")).searchParams)).toEqual(TAGS);
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Accept" })));
+    expect(sessionStorage.getItem("soa.tags")).toContain("CLICK.1");
+    cleanup();
+    const m = await load("/about", {}, () => <Links />); // a reload without the tags in the address
+    expect(follow(screen.getByText("Store")).searchParams.get("fbclid")).toBe("CLICK.1");
+    await act(async () => m.askAgain());
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Decline" })));
+    expect(sessionStorage.getItem("soa.tags")).toBeNull();
+    expect(Object.fromEntries(follow(screen.getByText("Store")).searchParams)).toEqual(TAGS);
+  });
+
+  it("survive a reload where the visitor has not answered and tracking is on by default", async () => {
+    await load(`/${AD}`, {}, () => <Links />);
+    cleanup();
+    await load("/about", {}, () => <Links />);
+    const got = follow(screen.getByText("Store")).searchParams;
+    expect(got.get("fbclid")).toBe("CLICK.1");
+    expect(got.get("fbc")).toMatch(/^fb\.1\.\d{13}\.CLICK\.1$/);
+  });
+
+  it("reach a checkout shown inside the page, where there is no click", async () => {
+    const m = await load(`/workbook${AD}`);
+    const got = Object.fromEntries(new URL(m.checkoutAddress(`${STORE}?embed=1`)).searchParams);
+    expect(got).toMatchObject({ ...TAGS, fbclid: "CLICK.1", embed: "1" });
+  });
+
   it("name this site when the visitor came without any, and leave other links alone", async () => {
     await load("/", {}, () => <Links />);
     expect(follow(screen.getByText("SIGHT")).searchParams.get("utm_source")).toBe("sightofanshul");
@@ -321,17 +353,28 @@ describe("clicks, forms and films", () => {
     expect(metaEvents().map((c) => c[1])).toEqual(["PageView"]);
   });
 
-  it("a sent form is one event and never carries what was typed", async () => {
-    await load("/contact", {}, () => (
-      <form data-track="contact" onSubmit={(e) => e.preventDefault()}>
-        <input defaultValue="Priya Secret" />
-        <input type="email" defaultValue="priya@secret.com" />
-        <button type="submit">Send</button>
-      </form>
-    ));
-    fireEvent.click(screen.getByText("Send"));
-    expect(rows("form_submit").map((r) => r.props)).toEqual([{ label: "contact", place: "main" }]);
-    expect(rows("button_click")).toHaveLength(0);
+  it("a form counts once it is saved, not when it is invalid or fails, and never carries what was typed", async () => {
+    const save = vi.fn<() => Promise<{ error: Error | null }>>();
+    vi.doMock("@/integrations/supabase/client", () => ({ supabase: { from: () => ({ insert: save }) } }));
+    // Imported while rendering, so the page and the tracker come from the same fresh set of modules.
+    const Contact = lazy(() => import("@/pages/Contact"));
+    await load("/contact", {}, () => <Suspense><Contact /></Suspense>);
+    await screen.findByRole("button", { name: /send/i }, { timeout: 20_000 });
+    const form = document.querySelector("form")!;
+    const send = () => act(async () => void fireEvent.submit(form));
+    await send(); // empty
+    const [name, email] = [...form.querySelectorAll("input")];
+    fireEvent.change(name, { target: { value: "Priya Secret" } });
+    fireEvent.change(email, { target: { value: "priya@secret.com" } });
+    fireEvent.change(form.querySelector("textarea")!, { target: { value: "a secret question" } });
+    save.mockResolvedValueOnce({ error: new Error("offline") });
+    await send();
+    expect(rows("form_submit")).toHaveLength(0);
+    save.mockResolvedValueOnce({ error: null });
+    await send();
+    vi.doUnmock("@/integrations/supabase/client");
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(rows("form_submit").map((r) => r.props)).toEqual([{ label: "contact" }]);
     expect(JSON.stringify([siteRows, pixelCalls()])).not.toMatch(/secret/i);
   });
 

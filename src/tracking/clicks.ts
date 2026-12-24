@@ -4,7 +4,7 @@ import { isPrivatePath } from "./config";
 import { scrub, track, trackCheckoutOpened, trackingOn } from "./track";
 
 /**
- * One listener for every link, button and form on the site, so no page has to remember to report anything.
+ * One listener for every link and button on the site, so no page has to remember to report anything.
  *
  *  data-checkout="<product id>"  this opens that product's checkout: counted as checkout_opened instead of a click
  *  data-track="<name>"           the name to file it under, when the visible words are not a good one
@@ -47,25 +47,16 @@ function onClick(e: MouseEvent) {
   const product = PRODUCTS_FOR_SALE.find((p) => p.id === el.dataset.checkout);
   if (product) trackCheckoutOpened(product, place);
   else if (el instanceof HTMLAnchorElement) track("link_click", { label: labelOf(el), to: targetOf(el), place });
-  // A submit button is counted by its form, below.
+  // A submit button is not a click worth counting: the form reports itself once it is saved (trackForm).
   else if (!(el instanceof HTMLButtonElement && el.type === "submit" && el.form)) track("button_click", { label: labelOf(el), place });
-}
-
-/** That a form was sent, and which one. Never what was typed in it. */
-function onSubmit(e: SubmitEvent) {
-  const form = e.target as HTMLFormElement;
-  if (form.closest("[data-no-track]")) return;
-  track("form_submit", { label: scrub(form.dataset.track ?? "form"), place: placeOf(form) });
 }
 
 /** Capture phase: a page that stops a click from bubbling is still counted. */
 export function listenForClicks(): () => void {
   document.addEventListener("click", onClick, true);
   document.addEventListener("auxclick", onClick, true);
-  document.addEventListener("submit", onSubmit, true);
   return () => {
     document.removeEventListener("click", onClick, true);
     document.removeEventListener("auxclick", onClick, true);
-    document.removeEventListener("submit", onSubmit, true);
   };
 }

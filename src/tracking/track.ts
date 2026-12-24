@@ -1,5 +1,5 @@
 import { PIXEL_ID, isPrivatePath } from "./config";
-import { keptTags } from "./attribution";
+import { keptTags, persistLanding, withAdTags } from "./attribution";
 import { sendPixel, startPixel, stopPixel, type MetaEvent } from "./pixel";
 import { dropSiteEvents, queueSiteEvent } from "./siteEvents";
 
@@ -38,6 +38,7 @@ export function whenTracking(fn: () => void): () => void {
 export function startTracking(first: () => void) {
   if (on) return;
   on = true;
+  persistLanding();
   if (PIXEL_ID) startPixel(PIXEL_ID);
   first();
   const waiting = listeners;
@@ -106,6 +107,12 @@ const productParams = (p: TrackedProduct) => ({
   value: p.price,
   currency: "USD",
 });
+
+/** A form was saved: call it on success, never on the attempt. Which form, never what was typed. */
+export const trackForm = (name: string) => track("form_submit", { label: scrub(name) });
+
+/** The address for a checkout shown inside a page (an iframe), which no click can tag. Read it once: a changed address reloads the frame. */
+export const checkoutAddress = (href: string): string => withAdTags(href, on);
 
 export const trackPageView = () => track("page_view", {}, { event: "PageView" });
 
