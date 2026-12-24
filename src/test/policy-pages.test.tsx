@@ -45,7 +45,7 @@ describe("the pages a buyer needs", () => {
     expect(config.redirects).toContainEqual({ source: "/shipping", destination: "/delivery", permanent: true });
   });
 
-  it("show all five offers with both prices, and no buy button while there is no checkout", () => {
+  it("show all five offers with both prices, and a buy button only where there is a checkout", () => {
     const text = textOf(Products);
     expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
       [19, "Rs 1,699"], [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [99, "Rs 8,999"],
@@ -55,9 +55,10 @@ describe("the pages a buyer needs", () => {
       expect(text).toContain(`$${p.price} or ${inrPrice(p)} in India`);
     }
     show(Products);
-    expect(PRODUCTS_FOR_SALE.every((p) => p.checkoutUrl === null)).toBe(true);
-    expect(screen.queryByText(/^buy/i)).toBeNull();
-    expect(text).toContain("Payment is not open yet");
+    // What may have a checkout is decided and tested with the catalogue (pay-server.test.ts).
+    const open = PRODUCTS_FOR_SALE.filter((p) => p.checkoutUrl).length;
+    expect(screen.queryAllByText(/^buy/i)).toHaveLength(open);
+    expect(text.includes("Payment is not open yet")).toBe(open === 0);
   });
 
   it("give the owner's refund terms wherever refunds are described", () => {

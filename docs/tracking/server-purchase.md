@@ -1,6 +1,6 @@
 # The server Purchase: plan
 
-**Out of date on one point:** later on 24 December 2026 the owner chose Razorpay checkout on this site, not the Socioverse store. Sections 1 and 2 stand; section 4 changes.
+> **Replaced in part, 24 December 2026.** The checkout is Razorpay on this site, not the Socioverse store. What the CRM receives, and its rules, are in [../checkout.md](../checkout.md). Sections 1 to 3 and 5 still stand, with the Razorpay payment id in `event_id`; section 4 does not.
 
 Written 24 December 2026. **Not built.** It needs a change in the CRM and one in Socioverse, listed below, and neither was touched here. It assumes the checkout is the owner's Socioverse store; if another checkout is chosen, sections 1 and 2 stand and section 4 changes.
 

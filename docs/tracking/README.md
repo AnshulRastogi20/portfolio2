@@ -17,14 +17,14 @@ The first three carry the same id in both places. Every page and link today: [au
 ## Building a page
 
 ```tsx
-import { BuyLink, trackFilm, useProductView } from "@/tracking";
+import { BuyLink, Price, trackFilm, useProductView } from "@/tracking";
 
 useProductView("one-chat");                        // in the product page
-<BuyLink product="one-chat">Get it for $19</BuyLink> // the buy button
+<BuyLink product="one-chat">Get it for <Price product="one-chat" /></BuyLink> // the buy button, in the visitor's currency
 useEffect(() => trackFilm(ref.current!, "one-chat intro"), []);  // a <video> on this site
 ```
 
-- **Products** are in `src/lib/productsForSale.ts`. `BuyLink` renders nothing while a product's `checkoutUrl` is null. Fill it in only when that checkout works.
+- **Products** are in `src/lib/productsForSale.ts`. `BuyLink` renders nothing while a product's `checkoutUrl` is null. Fill it in only when the product can be delivered: [../checkout.md](../checkout.md).
 - **Ordinary links and buttons** need nothing. For a better name add `data-track="..."`; for a place other than nav, footer or the section's id add `data-place="..."`; to leave something out add `data-no-track`.
 - **Forms** call `trackForm("contact")` where the save has succeeded, not on submit.
 - **A checkout shown inside the page** (an iframe) gets its address from `checkoutAddress(url)`, read once. Links need no such thing.

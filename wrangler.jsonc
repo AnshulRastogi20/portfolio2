@@ -1,0 +1,19 @@
+// sightofanshul.com on Cloudflare Workers (owner, 24 Dec 2026: moving from Vercel). Cloudflare builds main itself:
+// install, "bun run build", then "npx wrangler deploy". How to move and what is set where: docs/hosting.md.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "soa",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-09-01",
+  // The payment functions read process.env and node:crypto, as they do on Vercel.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    // Every address that is not a file is a page of the app.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true
+}

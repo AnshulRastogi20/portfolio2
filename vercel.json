@@ -15,6 +15,14 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
+    },
+    {
+      "source": "/order",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "strict-origin" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
     }
   ],
   "redirects": [{ "source": "/shipping", "destination": "/delivery", "permanent": true }],

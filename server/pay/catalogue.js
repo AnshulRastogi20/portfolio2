@@ -1,0 +1,86 @@
+/**
+ * What sightofanshul.com sells, and the only place a price is charged from (owner, 24 Dec 2026: price set "B", GST inside the rupee price).
+ * The CRM's growth-intake holds the same ids and prices: change them together (docs/checkout.md).
+ *
+ * `sellable` turns true only when the owner has accepted the files AND they are in the private bucket. While it is false the order route
+ * refuses the product and the site shows no buy button; src/lib/productsForSale.ts must say the same (tested).
+ *
+ * Files are paths in the private Supabase bucket "paid-products". This repo is public: no paid file is ever committed here.
+ */
+
+const ONE_CHAT_FILES = [{ id: "setup", name: "one-chat.zip", label: "The setup folder", path: "one-chat/v1/one-chat.zip" }];
+
+/**
+ * @typedef {"INR" | "USD"} Currency
+ * @typedef {{ id: string, name: string, label: string, path: string }} PaidFile
+ * @typedef {{ name: string, minor: Record<Currency, number>, sellable: boolean, files: PaidFile[], booking?: string | null }} Product
+ */
+
+/** @type {Record<string, Product>} */
+export const CATALOGUE = {
+  "one-chat": {
+    name: "Run Your Company From One Chat",
+    minor: { USD: 1900, INR: 169900 },
+    sellable: false, // the film and the page are not approved yet
+    files: ONE_CHAT_FILES,
+  },
+  "ai-product": {
+    name: "Build an AI Product Strangers Pay For",
+    minor: { USD: 2500, INR: 229900 },
+    sellable: false, // six points in the book wait for the owner
+    files: [
+      { id: "playbook", name: "Build-an-AI-Product-Strangers-Pay-For.pdf", label: "The playbook (PDF)", path: "ai-product/v1/Build-an-AI-Product-Strangers-Pay-For.pdf" },
+      { id: "files", name: "playbook-files.zip", label: "The sheets and prompts", path: "ai-product/v1/playbook-files.zip" },
+    ],
+  },
+  "reel-factory": {
+    name: "The Reel Factory",
+    minor: { USD: 1900, INR: 169900 },
+    sellable: false, // the kit is still being built
+    files: [{ id: "kit", name: "reel-factory.zip", label: "The kit", path: "reel-factory/v1/reel-factory.zip" }],
+  },
+  "comment-to-customer": {
+    name: "Comment to Customer",
+    minor: { USD: 1500, INR: 139900 },
+    sellable: false, // the owner has not accepted the files yet
+    files: [
+      { id: "playbook", name: "Comment-to-Customer.pdf", label: "The playbook (PDF)", path: "comment-to-customer/v1/1-comment-to-customer-playbook.pdf" },
+      { id: "prompt", name: "rewrite-prompt.md", label: "The rewrite prompt", path: "comment-to-customer/v1/2-rewrite-prompt.md" },
+      { id: "flows", name: "ten-flows.md", label: "The ten flows", path: "comment-to-customer/v1/3-ten-flows.md" },
+      { id: "sources", name: "source-table.csv", label: "The source table", path: "comment-to-customer/v1/4-source-table.csv" },
+    ],
+  },
+  "live-call": {
+    name: "Live setup call",
+    minor: { USD: 9900, INR: 899900 },
+    sellable: false, // needs the hidden booking and the one-chat files
+    files: ONE_CHAT_FILES,
+    // The unlisted "Live setup call" booking in the owner's Socioverse store. Null until it exists.
+    booking: null,
+  },
+};
+
+/** @param {unknown} id @returns {Product | null} */
+export const productOf = (id) => (typeof id === "string" && Object.prototype.hasOwnProperty.call(CATALOGUE, id) ? CATALOGUE[id] : null);
+
+/**
+ * On sale means the buyer gets everything: a call without a booking link is not for sale, whatever the flag says.
+ * @param {Product} p
+ */
+export const onSale = (p) => p.sellable && p.files.length > 0 && p.booking !== null;
+
+/** The order note that names the product, for this site's own checks and the CRM's. @param {string} id */
+export const offerNote = (id) => `soa-${id}`;
+
+/** @param {number} minor @param {Currency} currency */
+export const priceLabel = (minor, currency) => (currency === "INR" ? `Rs ${(minor / 100).toLocaleString("en-IN")}` : `$${minor / 100}`);
+
+/**
+ * India pays in rupees; everyone else, and an unknown country, in dollars. One rule for the price shown and the order made, so the two
+ * cannot disagree. A tester may ask for either currency, but only while the site runs on Razorpay test keys, where no money moves.
+ * @param {string | null | undefined} country @param {unknown} asked @param {boolean} testing @returns {Currency}
+ */
+export function currencyFor(country, asked, testing) {
+  if (testing && (asked === "INR" || asked === "USD")) return asked;
+  return typeof country === "string" && country.toUpperCase() === "IN" ? "INR" : "USD";
+}

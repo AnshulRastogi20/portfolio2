@@ -53,7 +53,7 @@ export function stopTracking() {
   dropSiteEvents();
 }
 
-const newId = (): string =>
+export const newId = (): string =>
   typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ ((Math.random() * 16) >> (+c / 4))).toString(16));

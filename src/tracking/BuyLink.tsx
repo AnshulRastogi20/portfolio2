@@ -1,17 +1,44 @@
-import type { AnchorHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, MouseEvent } from "react";
+import { toast } from "sonner";
+import { buyPath, useCheckout, useOffers } from "@/lib/checkout";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 
 interface Props extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
   product: ProductId;
 }
 
-/** The buy button. Renders nothing until the product has a working checkout. The ad tags are added at the click (clicks.ts). */
-export const BuyLink = ({ product, children, ...rest }: Props) => {
+/**
+ * The buy button: opens the payment window on the page it is on. Renders nothing until the product can be bought. /buy/<id> is the same
+ * checkout as a page of its own: a new tab opens it, and it takes over when a payment is already there or could not be confirmed.
+ */
+export const BuyLink = ({ product, children, onClick, ...rest }: Props) => {
   const { checkoutUrl } = productForSale(product);
+  const { pay, busy, kept } = useCheckout(product, {
+    failed: () => toast.error("The payment did not go through. If money left your account, email me before you try again."),
+    unconfirmed: () => window.location.assign(buyPath(product)),
+  });
   if (!checkoutUrl) return null;
+  const buy = (e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(e);
+    const elsewhere = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !checkoutUrl.startsWith("/");
+    if (e.defaultPrevented || elsewhere || kept) return;
+    e.preventDefault();
+    if (!busy) void pay();
+  };
   return (
-    <a {...rest} href={checkoutUrl} data-checkout={product}>
+    <a {...rest} href={checkoutUrl} data-checkout={product} aria-busy={busy} onClick={buy}>
       {children}
     </a>
+  );
+};
+
+/** The price this visitor pays: rupees in India, dollars elsewhere, the same as in the payment window. Holds its place until it is known. */
+export const Price = ({ product, className }: { product: ProductId; className?: string }) => {
+  const { offers, failed } = useOffers();
+  const known = offers?.[product]?.price;
+  return (
+    <span className={className} style={known || failed ? undefined : { visibility: "hidden" }}>
+      {known ?? `$${productForSale(product).price}`}
+    </span>
   );
 };

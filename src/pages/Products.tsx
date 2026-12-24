@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CALL_REFUND, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { inrPrice, PAYMENT_OPEN, PRODUCTS_FOR_SALE, type ProductId } from "@/lib/productsForSale";
 import { SELLER } from "@/lib/seller";
-import { BuyLink } from "@/tracking";
+import { BuyLink, Price } from "@/tracking";
 
 /** What each product is. Names and prices come from productsForSale.ts. `coming` is for a product whose files are not finished. */
 const ABOUT: Record<ProductId, { line: string; inside: string; coming?: string }> = {
@@ -85,7 +85,7 @@ const Products = () => {
                     <p className="font-medium text-brand">{about.coming}</p>
                   ) : p.checkoutUrl ? (
                     <Button asChild className="rounded-full">
-                      <BuyLink product={p.id}>Buy for ${p.price}</BuyLink>
+                      <BuyLink product={p.id}>Buy for <Price product={p.id} /></BuyLink>
                     </Button>
                   ) : (
                     <p className="font-medium text-brand">Not on sale yet</p>
