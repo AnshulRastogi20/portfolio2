@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Download, Trash2, Mail, Edit, Plus, X, LogOut, Eye, EyeOff, ExternalLink, Star, GripVertical } from "lucide-react";
 import { Reveal } from "@/components/PageTransition";
+import { TrafficTab } from "@/components/TrafficTab";
 
 type Subscriber = { id: string; email: string; source: string; created_at: string };
 type Waitlist = { id: string; email: string; kind: string; slug: string | null; created_at: string };
@@ -76,6 +77,7 @@ const Admin = () => {
           <TabsTrigger value="blog" className="rounded-full">Blog</TabsTrigger>
           <TabsTrigger value="testimonials" className="rounded-full">Testimonials</TabsTrigger>
           <TabsTrigger value="courses" className="rounded-full">Courses</TabsTrigger>
+          <TabsTrigger value="traffic" className="rounded-full">Traffic</TabsTrigger>
         </TabsList>
 
         <TabsContent value="subscribers"><SubscribersTab /></TabsContent>
@@ -84,6 +86,7 @@ const Admin = () => {
         <TabsContent value="blog"><BlogTab /></TabsContent>
         <TabsContent value="testimonials"><TestimonialsTab /></TabsContent>
         <TabsContent value="courses"><CoursesTab /></TabsContent>
+        <TabsContent value="traffic"><TrafficTab /></TabsContent>
       </Tabs>
     </section>
   );

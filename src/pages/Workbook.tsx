@@ -8,6 +8,7 @@ import { EyeMark, Wordmark } from "@/components/Brand";
 import { supabase } from "@/integrations/supabase/client";
 import { track, utmParams } from "@/lib/analytics";
 import { COURSE, WORKBOOK, SITE } from "@/lib/data";
+import { checkoutAddress } from "@/tracking";
 
 /**
  * sightofanshul.com/workbook - the one lead capture in the entire release plan.
@@ -313,6 +314,11 @@ const Checkout = () => {
   const url = WORKBOOK.planetsUrl;
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(720);
+  // The storefront page is what the "new tab" link should open; only the frame
+  // wants ?embed=1, which strips the site chrome and starts the height handshake.
+  // The frame also carries the visit's ad tags. Fixed on mount: a new src would
+  // reload the checkout under somebody typing in it.
+  const [embedUrl] = useState(() => url && checkoutAddress(url.includes("?") ? `${url}&embed=1` : `${url}?embed=1`));
 
   /**
    * Planets posts its rendered height back so the frame is not a fixed box with
@@ -360,10 +366,6 @@ const Checkout = () => {
       </div>
     );
   }
-
-  // The storefront page is what the "new tab" link should open; only the frame
-  // wants ?embed=1, which strips the site chrome and starts the height handshake.
-  const embedUrl = url.includes("?") ? `${url}&embed=1` : `${url}?embed=1`;
 
   return (
     <motion.div

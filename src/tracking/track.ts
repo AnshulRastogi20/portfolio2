@@ -1,0 +1,152 @@
+import { PIXEL_ID, isPrivatePath } from "./config";
+import { keptTags, persistLanding, withAdTags } from "./attribution";
+import { sendPixel, startPixel, stopPixel, type MetaEvent } from "./pixel";
+import { dropSiteEvents, queueSiteEvent } from "./siteEvents";
+
+/**
+ * One moment, one event, one id. Every event goes to the site's own analytics; only page views, product views and checkout openings also
+ * go to Meta, with the same id.
+ *
+ * There is no Purchase here on purpose. A sale is reported by the server, from the verified payment (docs/tracking/server-purchase.md).
+ */
+export interface TrackedProduct {
+  id: string;
+  name: string;
+  /** In US dollars. */
+  price: number;
+}
+
+let on = false;
+let listeners: Array<() => void> = [];
+const checkoutsOpened = new Set<string>();
+
+export const trackingOn = () => on;
+
+/** Runs `fn` as soon as tracking is allowed: now, or when the visitor's country or Accept allows it. */
+export function whenTracking(fn: () => void): () => void {
+  if (on) {
+    fn();
+    return () => undefined;
+  }
+  listeners.push(fn);
+  return () => {
+    listeners = listeners.filter((l) => l !== fn);
+  };
+}
+
+/** `first` runs before anything that was waiting, so the page view always leads. */
+export function startTracking(first: () => void) {
+  if (on) return;
+  on = true;
+  persistLanding();
+  if (PIXEL_ID) startPixel(PIXEL_ID);
+  first();
+  const waiting = listeners;
+  listeners = [];
+  waiting.forEach((fn) => fn());
+}
+
+export function stopTracking() {
+  if (!on) return;
+  on = false;
+  stopPixel();
+  dropSiteEvents();
+}
+
+const newId = (): string =>
+  typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ ((Math.random() * 16) >> (+c / 4))).toString(16));
+
+let memoryVisit: string | null = null;
+/** Random, gone when the tab closes, joined to nothing. */
+function visitId(): string {
+  try {
+    const kept = sessionStorage.getItem("soa.visit");
+    if (kept) return kept;
+    const made = newId();
+    sessionStorage.setItem("soa.visit", made);
+    return made;
+  } catch {
+    return (memoryVisit ??= newId());
+  }
+}
+
+const EMAIL = /[^\s@/?&=#]+(@|%40)[^\s@/?&=#]+/i;
+const EMAILS = new RegExp(EMAIL, "gi");
+/** Email addresses never leave in a label or a link, whatever a page happens to print. */
+export const scrub = (text: string): string => text.replace(EMAILS, "[email]").replace(/\s+/g, " ").trim().slice(0, 120);
+
+function referrer(): string | null {
+  try {
+    const url = new URL(document.referrer);
+    return scrub(url.origin + url.pathname);
+  } catch {
+    return null;
+  }
+}
+
+function campaign(): Record<string, string> {
+  const { fbclid, gclid, ...named } = keptTags();
+  return named as Record<string, string>;
+}
+
+export function track(event: string, props: Record<string, string | number> = {}, meta?: { event: MetaEvent; params?: Record<string, unknown> }) {
+  const { pathname, search, hash } = window.location;
+  if (!on || isPrivatePath(pathname)) return;
+  const id = newId();
+  // Meta's script sends the whole address with every event, so an address that holds an email is not reported to it.
+  if (meta && PIXEL_ID && !EMAIL.test(search + hash)) sendPixel(meta.event, meta.params ?? {}, id);
+  queueSiteEvent({ id, event, visit_id: visitId(), path: scrub(pathname), referrer: referrer(), utm: campaign(), props });
+}
+
+const productParams = (p: TrackedProduct) => ({
+  content_ids: [p.id],
+  content_name: p.name,
+  content_type: "product",
+  value: p.price,
+  currency: "USD",
+});
+
+/** A form was saved: call it on success, never on the attempt. Which form, never what was typed. */
+export const trackForm = (name: string) => track("form_submit", { label: scrub(name) });
+
+/** The address for a checkout shown inside a page (an iframe), which no click can tag. Read it once: a changed address reloads the frame. */
+export const checkoutAddress = (href: string): string => withAdTags(href, on);
+
+export const trackPageView = () => track("page_view", {}, { event: "PageView" });
+
+export const trackProductView = (p: TrackedProduct) =>
+  track("product_view", { product: p.id, value: p.price }, { event: "ViewContent", params: productParams(p) });
+
+/** Once per product per page load: opening the same checkout twice is still one intent to buy. */
+export function trackCheckoutOpened(p: TrackedProduct, place: string) {
+  if (!on || checkoutsOpened.has(p.id)) return;
+  checkoutsOpened.add(p.id);
+  track("checkout_opened", { product: p.id, value: p.price, place }, { event: "InitiateCheckout", params: { ...productParams(p), num_items: 1 } });
+}
+
+/** Play, 25, 50, 75 percent and the end of a <video>, once each. Returns the clean-up. Site analytics only. */
+export function trackFilm(video: HTMLVideoElement, film: string): () => void {
+  const done = new Set<string>();
+  const once = (event: string) => {
+    // A silent loop playing by itself is not somebody watching.
+    if (!on || video.loop || done.has(event)) return;
+    done.add(event);
+    track(event, { film });
+  };
+  const onPlay = () => once("film_play");
+  const onEnd = () => once("film_complete");
+  const onTime = () => {
+    if (!video.duration) return;
+    for (const step of [25, 50, 75]) if (video.currentTime / video.duration >= step / 100) once(`film_${step}`);
+  };
+  video.addEventListener("play", onPlay);
+  video.addEventListener("timeupdate", onTime);
+  video.addEventListener("ended", onEnd);
+  return () => {
+    video.removeEventListener("play", onPlay);
+    video.removeEventListener("timeupdate", onTime);
+    video.removeEventListener("ended", onEnd);
+  };
+}

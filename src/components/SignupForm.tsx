@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ArrowRight, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
+import { trackForm } from "@/tracking";
 
 /**
  * The newsletter box, wherever it appears outside /workbook.
@@ -75,6 +76,7 @@ export const SignupForm = ({ variant = "default", context = "newsletter", ctaLab
           description: "I'll email you when it's live.",
         });
       }
+      trackForm(`signup ${context}`);
       setEmail("");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Something went wrong. Try again?");

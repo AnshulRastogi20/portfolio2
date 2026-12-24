@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/hooks/useAuth";
 import { Layout } from "@/components/Layout";
+import { Tracking } from "@/tracking";
 import { Page } from "@/lib/routes";
 import Home from "./pages/Home";
 
@@ -55,6 +56,7 @@ const App = () => (
           <Toaster />
           <Sonner position="top-center" />
           <BrowserRouter>
+            <Tracking />
             <Routes>
               <Route element={<Layout />}>
                 <Route path="/" element={<Home />} />

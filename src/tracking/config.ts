@@ -1,0 +1,30 @@
+/**
+ * What the tracking module needs to know about this site. Everything here is public: a pixel id is in the page source of every site that
+ * has one. The Conversions API token is a secret and never belongs in this repo.
+ */
+
+/** The Meta dataset "SightOfAnshul" (read from Meta on 24 Dec 2026). VITE_META_PIXEL_ID overrides it; set it empty to switch Meta off. */
+const DEFAULT_PIXEL_ID = "1824206505534137";
+
+/** Digits only, or "" - and "" means the site works and sends nothing to Meta. */
+export const cleanPixelId = (raw: string | undefined): string => (raw && /^\d{5,20}$/.test(raw.trim()) ? raw.trim() : "");
+
+export const PIXEL_ID = cleanPixelId(import.meta.env.VITE_META_PIXEL_ID ?? DEFAULT_PIXEL_ID);
+
+/** Only the real site is counted: never localhost, never a Vercel preview. VITE_TRACK_HOSTS (comma separated) replaces the list for a test build. */
+const LIVE_HOSTS = (
+  import.meta.env.VITE_TRACK_HOSTS ?? "sightofanshul.com,www.sightofanshul.com,anshulrastogi.com,www.anshulrastogi.com"
+).split(",");
+export const isLiveHost = (hostname: string): boolean => LIVE_HOSTS.includes(hostname);
+
+/** The owner's own dashboard. Nothing there is ever tracked. */
+export const isPrivatePath = (path: string): boolean => /^\/admin(\/|$)/.test(path);
+
+/**
+ * Routes that only forward to another page. They are not a page view: the page they land on is. Add a route here when it becomes a
+ * client-side redirect.
+ */
+export const isRedirectPath = (path: string): boolean => /^\/uses\/?$/.test(path) || /^\/courses\/[^/]+/.test(path);
+
+/** "/about/" and "/about" are one page. */
+export const cleanPath = (path: string): string => path.replace(/\/+$/, "") || "/";
