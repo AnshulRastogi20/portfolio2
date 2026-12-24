@@ -29,7 +29,7 @@ describe("App boots", () => {
     await act(async () => {
       render(<App />);
     });
-    expect(await screen.findByText(/Hi, I'm Anshul/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /see the problem behind the problem/i })).toBeInTheDocument();
   });
 
   it("exposes a loader for every non-home route and prefetches without throwing", async () => {

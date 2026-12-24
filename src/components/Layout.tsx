@@ -1,55 +1,34 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
 import { Nav } from "./Nav";
 import { Footer } from "./Footer";
-import { CustomCursor } from "./CustomCursor";
-import { ScrollProgress } from "./ScrollProgress";
-import { SmoothScroll } from "./SmoothScroll";
-import { PageTransition } from "./PageTransition";
-import { BackToTop } from "./BackToTop";
-
-// Sits inside the layout, so a lazy chunk loading never unmounts the nav or
-// footer - only the page area is ever in a pending state.
-const PageFallback = () => <div className="min-h-[60vh]" aria-busy="true" />;
 
 /**
- * Routes that render their own chrome and get none of the site's.
- *
- * /workbook is the important one. Its spec is explicit: "No nav above the fold.
- * No portfolio pieces, no about, no project grid." A capture page whose top bar
- * offers eight other places to go is not a capture page, so the nav, the footer
- * and the page's top padding all come off, and /workbook supplies its own
- * minimal legal footer instead.
- *
- * /unsubscribe is here for a different reason: somebody who arrived to stop
- * getting email should not be shown a signup form on the way out.
+ * Pages that bring their own small header and footer. /workbook is a capture page and part of the free course, which promises no pitch.
+ * /unsubscribe must not show a signup form to somebody on the way out.
  */
 const BARE_ROUTES = new Set(["/workbook", "/unsubscribe"]);
 
 export const Layout = () => {
-  const loc = useLocation();
-  const isAdmin = loc.pathname.startsWith("/admin");
-  const isBare = BARE_ROUTES.has(loc.pathname);
+  const { pathname, hash } = useLocation();
+  const bare = BARE_ROUTES.has(pathname);
+
+  // A new page starts at its top, or at the part the link named.
+  useEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
 
   return (
-    <SmoothScroll>
-      <div className="min-h-screen grain relative overflow-x-hidden">
-        <CustomCursor />
-        <ScrollProgress />
-        {!isBare && <Nav />}
-        <AnimatePresence mode="wait">
-          <PageTransition key={loc.pathname}>
-            <main className={isBare ? "" : "pt-24"}>
-              <Suspense fallback={<PageFallback />}>
-                <Outlet />
-              </Suspense>
-            </main>
-          </PageTransition>
-        </AnimatePresence>
-        {!isAdmin && !isBare && <Footer />}
-        <BackToTop />
-      </div>
-    </SmoothScroll>
+    <div className="flex min-h-screen flex-col">
+      {!bare && <Nav />}
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
+          <Outlet />
+        </Suspense>
+      </main>
+      {!bare && !pathname.startsWith("/admin") && <Footer />}
+    </div>
   );
 };

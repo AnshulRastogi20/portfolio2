@@ -30,7 +30,7 @@ export const SITE = {
   location: "Delhi, India",
   email: "anshulrastogi020@gmail.com",
   calendly: "https://calendly.com/upnrunning0/30min",
-  canonical: "https://sightofanshul.com",
+  canonical: "https://www.sightofanshul.com",
   socials: {
     twitter: "https://x.com/AnshulR20",
     github: "https://github.com/AnshulRastogi20",

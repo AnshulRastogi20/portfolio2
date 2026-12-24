@@ -9,6 +9,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react";
  * bundle for a first-time visitor.
  */
 const loaders = {
+  "/one-chat": () => import("@/pages/OneChat"),
   "/about": () => import("@/pages/About"),
   "/skills": () => import("@/pages/Skills"),
   "/achievements": () => import("@/pages/Achievements"),

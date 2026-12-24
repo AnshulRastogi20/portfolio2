@@ -1,0 +1,62 @@
+# sightofanshul.com overhaul: every route and what happens to it
+
+Audited 24 Dec 2026 against `src/lib/routes.ts` and the live site. No URL is lost: a page is redesigned, kept, or redirected.
+
+## Existing routes (26)
+
+| Route | Decision | Goes to | Why |
+|---|---|---|---|
+| `/` | Redesign | - | Introduces him, what he runs, everything on sale |
+| `/about` | Redesign | - | Takes in the record from /achievements and the note from /now |
+| `/skills` | Merge | `/work` | Same projects as /services and /shop |
+| `/services` | Merge | `/work` | "Not taking new clients" is false now |
+| `/achievements` | Merge | `/about#record` | Nine lines, not a page |
+| `/now` | Merge | `/about#now` | Last updated 4 Sep, out of date |
+| `/uses` | Redirect (was already) | `/about` | - |
+| `/shop` | Replace | `/products` | Said "nothing on this page is for sale" |
+| `/shop/socioverse` | Merge | `/work#socioverse` | Old prices, "nobody pays for it yet", "join thousands of creators" |
+| `/shop/:slug` (5 others) | Merge | `/work` | "Coming soon" forms for client systems |
+| `/courses` | Redesign | - | The free AI Sight course |
+| `/courses/:slug` | Redirect (was already) | `/courses` | - |
+| `/coaching` | Redesign | - | The Rs 799 session is still sold on sightofai.space |
+| `/blog` | Redesign | - | All 4 posts kept |
+| `/blog/:slug` | Redesign | - | Same slugs, same text |
+| `/reviews` | Redesign | - | All 6 reviews, word for word from the database |
+| `/reviews/:id` | Redesign | - | Database ids and old name slugs both keep working |
+| `/newsletter` | Redesign | - | Signup kept |
+| `/contact` | Redesign | - | Form and its table kept |
+| `/resume` | Redesign | - | The PDF has old claims; see "Open" |
+| `/careers` | Redirect | `https://www.upnrunning.in/careers` | Three old roles; the current role is there |
+| `/privacy` | Redesign | - | Text follows docs/tracking |
+| `/workbook` | Redesign, no pitch | - | Consent flow, wording and checkout unchanged |
+| `/unsubscribe` | Redesign, no pitch | - | - |
+| `/admin/login`, `/admin` | Keep | - | Owner's dashboard, not public |
+| anything else | Redesign the 404 | - | - |
+
+## New routes
+
+| Route | Offer | Price |
+|---|---|---|
+| `/products` | Everything on sale, and everything free | - |
+| `/one-chat` | Run Your Company From One Chat | $19 |
+| `/ai-product` | Build an AI Product Strangers Pay For | $25 |
+| `/reel-factory` | The Reel Factory | $19 |
+| `/comment-to-customer` | Comment to Customer | $15 |
+| `/live-call` | Live setup call | $99 |
+| `/work` | What he runs and has built | - |
+
+SIGHT links to `https://www.upnrunning.in/sight`.
+
+## Sitemap
+
+Live `/sitemap.xml` answers with the app's HTML, so search engines get nothing. The build will write a real one: every public page above, each blog post and each review, without `/admin`, `/unsubscribe` or any redirect.
+
+## Facts that override the brief
+
+- **Refund: 24 hours from payment, and access ends.** The owner decided this on 24 Dec 2026 for all four products and the $99 call. It replaces the 30 days in the brief.
+- **The /one-chat film is not shot.** The page may not say it is ready, and has no play button.
+- **No checkout works yet.** Until `checkoutUrl` is filled in `src/lib/productsForSale.ts`, a page shows the price and a form to be told when it opens.
+
+## Open
+
+- `public/resume.pdf` says "recurring", "100% client retention" and "7,000+ students". These need a corrected PDF before /resume goes live again.
