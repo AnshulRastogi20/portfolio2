@@ -117,7 +117,7 @@ export const RECEIPTS = [
   {
     date: "Jun 2025 - Jun 2026",
     title: "Up N Running delivered client systems",
-    text: "An AI automation agency, run solo. It had paying retainers, and that income ended in June 2026. It is not taking new clients right now.",
+    text: "An AI automation agency, run solo. It had paying retainers, and that income ended in June 2026. It now installs one system for companies, called SIGHT.",
   },
   {
     date: "Jan 2026",
@@ -168,7 +168,7 @@ export const VENTURES = [
   },
   {
     name: "Up N Running",
-    desc: "Founder. An AI automation agency. It delivered client systems through to June 2026. Not taking new clients right now.",
+    desc: "Founder. An AI automation agency. It delivered client systems through to June 2026, and now installs one system for companies, called SIGHT.",
     tag: "Agency",
     url: "https://www.upnrunning.in",
   },
@@ -181,8 +181,8 @@ export const VENTURES = [
 ];
 
 /**
- * What Up N Running built. Present as WHAT WAS BUILT, not as a menu - the
- * agency is not taking new clients, and this site is not an agency site.
+ * What Up N Running built. Present as WHAT WAS BUILT, not as a menu - these are
+ * no longer on offer, and this site is not an agency site.
  */
 export const SERVICES = [
   {
@@ -258,7 +258,7 @@ export const PROJECT_CATEGORIES = [
 
 export const PROJECTS: { slug: string; title: string; category: string; desc: string; stack: string[]; cover: string; coverUrl?: string; demoUrl?: string; githubUrl?: string }[] = [
   { slug: "socioverse", title: "Socioverse", category: "web", desc: "Instagram AI SaaS: script generation, DM automation and a lead CRM. Built solo, live, with real users and no paying subscribers yet.", stack: ["React", "TypeScript", "Supabase", "Gemini", "Meta API"], cover: "social", coverUrl: "/covers/socioverse.webp", demoUrl: "https://www.socioverse.io" },
-  { slug: "upnrunning", title: "Up N Running", category: "web", desc: "The AI automation agency: OTO Engine, Voice AI, LinkedIn Agent and the rest. Delivered client systems through to June 2026, not taking new clients now.", stack: ["Next.js", "TypeScript", "Tailwind", "Supabase"], cover: "rocket", coverUrl: "/covers/upnrunning.webp", demoUrl: "https://www.upnrunning.in" },
+  { slug: "upnrunning", title: "Up N Running", category: "web", desc: "The AI automation agency: OTO Engine, Voice AI, LinkedIn Agent and the rest. Delivered client systems through to June 2026. It now installs SIGHT.", stack: ["Next.js", "TypeScript", "Tailwind", "Supabase"], cover: "rocket", coverUrl: "/covers/upnrunning.webp", demoUrl: "https://www.upnrunning.in" },
   { slug: "shopify-tryon", title: "Shopify Virtual Try-On", category: "web", desc: "A virtual garment try-on that shipped and reached real users. The market rejected it on garment accuracy, and I parked it rather than keep polishing it.", stack: ["React", "Shopify App", "Diffusion models", "Supabase"], cover: "ai" },
   { slug: "bunktobrains", title: "BunkToBrains", category: "web", desc: "EdTech platform, co-founded at roughly 40%. Courses and study resources. Postponed - not enough students were interested.", stack: ["Next.js", "Supabase", "Bunny.net"], cover: "edu", coverUrl: "/covers/bunktobrains.webp", demoUrl: "https://www.bunktobrains.com" },
   { slug: "klipma", title: "Klipma", category: "web", desc: "Video clipping SaaS for Akima Films that turns podcasts and long-form video into campaign-ready clips.", stack: ["React", "TypeScript", "Supabase", "FFmpeg"], cover: "ai", coverUrl: "/covers/klipma.webp", demoUrl: "https://www.klipma.com" },
@@ -283,7 +283,7 @@ export const PROJECTS: { slug: string; title: string; category: string; desc: st
 ];
 
 export const ACHIEVEMENTS: { title: string; category: string; issuer: string; date: string; featured: boolean; description?: string; link?: string; tags?: string[]; imageUrl?: string }[] = [
-  { title: "Founded Up N Running", category: "Ventures", issuer: "AI automation agency", date: "Jun 2025", featured: true, description: "A productized AI automation agency, run solo. It delivered client systems through to June 2026 and is not taking new clients right now.", link: "https://www.upnrunning.in" },
+  { title: "Founded Up N Running", category: "Ventures", issuer: "AI automation agency", date: "Jun 2025", featured: true, description: "A productized AI automation agency, run solo. It delivered client systems through to June 2026 and now installs one system for companies, called SIGHT.", link: "https://www.upnrunning.in" },
   { title: "Launched Socioverse", category: "Ventures", issuer: "Instagram AI SaaS", date: "Jan 2026", featured: true, description: "Built solo. Live with real users. No paying subscribers yet.", link: "https://www.socioverse.io" },
   { title: "Co-Founded BunkToBrains", category: "Ventures", issuer: "EdTech · roughly 40%", date: "Feb 2025", featured: true, description: "Student-led platform for practical skills. Postponed because not enough students were interested.", link: "https://www.bunktobrains.com" },
   { title: "Second prize, Hack-KRMU 4.0", category: "Awards", issuer: "KRM University", date: "Feb 2025", featured: true, description: "Built a waste segregator web app in two days. Took second prize.", tags: ["Hackathon", "Accessibility"] },
@@ -426,8 +426,9 @@ export const TIMELINE = [
   { year: "Late 2025", title: "Started Socioverse", text: "Built it alone. Instagram AI SaaS." },
   { year: "Jan 2026", title: "Socioverse went live", text: "Real users on it. Still no paying subscribers - the product works, the willingness to pay is the open question." },
   { year: "2026", title: "The Shopify try-on, shipped and parked", text: "It reached users and the market turned it down on garment accuracy. I parked it rather than keep working on something people had already told me was not good enough." },
-  { year: "Jun 2026", title: "Agency income ended", text: "Up N Running stopped taking new clients. There is no revenue coming in from it now, and I would rather say that than imply otherwise." },
+  { year: "Jun 2026", title: "Agency income ended", text: "The client work that paid every month came to an end. I would rather say that than imply otherwise." },
   { year: "Sep 2026", title: "AI Sight goes free", text: "Fifteen lectures I could not sell at Rs 999, going out on YouTube for nothing from the 15th." },
+  { year: "Nov 2026", title: "Up N Running came back with one offer", text: "SIGHT: the system I run my own companies on, installed for yours." },
 ];
 
 // Product facts for the Socioverse page. Socioverse is on this site as evidence
@@ -436,7 +437,7 @@ export const SOCIOVERSE_FAQ = [
   { q: "What is Socioverse?", a: "An Instagram AI system: it reads what performed, drafts scripts in your voice, runs DM sequences and keeps the leads in one place." },
   { q: "How does competitor analysis work?", a: "You add competitor handles. It pulls their top-performing reels, extracts the hooks and patterns, and writes scripts against your brand voice instead of theirs." },
   { q: "Is it safe to connect my Instagram account?", a: "It uses the official Meta APIs for DMs, comments and publishing rather than working around them." },
-  { q: "What does the free tier include?", a: "Thirty days, no card required." },
+  { q: "What does the free tier include?", a: "The free plan needs no card. What is in it today is on the Socioverse pricing page." },
   { q: "How does DM automation work?", a: "Keyword triggers on comments and stories, an optional follow gate, then multi-step sequences with delays and branching." },
   { q: "Can it generate content?", a: "Yes - ideas, hooks and full scripts, built from your brand voice and what the competitor analysis found." },
   { q: "What does it cost?", a: "Free, $18 Starter, $48 Creator and $88 Agency." },

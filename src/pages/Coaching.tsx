@@ -53,6 +53,11 @@ const Coaching = () => {
           <Button asChild size="lg" className="rounded-full gap-2 w-full sm:w-auto">
             <a href={offer.url}>Book a session <ArrowRight className="w-4 h-4" /></a>
           </Button>
+          <p className="text-sm text-muted-foreground mt-5">
+            Booked and paid on sightofai.space. The live setup call on the{" "}
+            <Link to="/products" className="text-brand underline underline-offset-2">products page</Link> is a different thing: it
+            sets up Run Your Company From One Chat, with your company in it.
+          </p>
         </div>
       </Reveal>
 

@@ -17,5 +17,6 @@
       ]
     }
   ],
+  "redirects": [{ "source": "/shipping", "destination": "/delivery", "permanent": true }],
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }

@@ -20,7 +20,7 @@ const About = () => (
           <p className="text-lg text-muted-foreground max-w-xl mb-8">
             I'm Anshul Rastogi, 20, based in {SITE.location}. I built <a href="https://www.socioverse.io" className="text-foreground underline decoration-primary/50 underline-offset-4 hover:text-brand">Socioverse</a> on
             my own and it is live with real users on it. I founded <a href="https://www.upnrunning.in" className="text-foreground underline decoration-primary/50 underline-offset-4 hover:text-brand">Up N Running</a>, which
-            delivered client systems through to June 2026 and is not taking new clients right now. I
+            delivered client systems through to June 2026 and now installs one system for companies, called SIGHT. I
             co-founded <a href="https://www.bunktobrains.com" className="text-foreground underline decoration-primary/50 underline-offset-4 hover:text-brand">BunkToBrains</a>, which got postponed because not enough
             students were interested. I am doing B.Tech AIML at VIPS Delhi.
             What I am mostly trying to do is build things I would use, and then explain them

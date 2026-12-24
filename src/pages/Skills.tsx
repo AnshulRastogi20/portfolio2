@@ -122,7 +122,8 @@ const Skills = () => {
             <h2 className="font-display text-3xl md:text-5xl font-semibold mb-4">Want to see how any of it works?</h2>
             <p className="text-muted-foreground mb-8">
               The whole AI Sight course is free on YouTube, and the workbook that goes
-              with it is one email away. Up N Running is not taking new clients right now.
+              with it is one email away. Want a system installed for your company? That is{" "}
+              <a href="https://www.upnrunning.in/sight" className="text-brand underline underline-offset-2">SIGHT, by Up N Running</a>.
             </p>
             <Link to="/workbook" className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-medium px-7 h-12 rounded-full hover:opacity-90 transition">
               Get the workbook <ArrowRight className="w-4 h-4" />

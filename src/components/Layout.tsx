@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { Nav } from "./Nav";
@@ -27,8 +27,22 @@ const PageFallback = () => <div className="min-h-[60vh]" aria-busy="true" />;
  */
 const BARE_ROUTES = new Set(["/workbook", "/unsubscribe"]);
 
+/** One canonical address per page, on www, where the site is served. */
+const useCanonical = (path: string) => {
+  useEffect(() => {
+    let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.append(link);
+    }
+    link.href = `https://www.sightofanshul.com${path.replace(/\/+$/, "") || "/"}`;
+  }, [path]);
+};
+
 export const Layout = () => {
   const loc = useLocation();
+  useCanonical(loc.pathname);
   const isAdmin = loc.pathname.startsWith("/admin");
   const isBare = BARE_ROUTES.has(loc.pathname);
 

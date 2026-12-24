@@ -88,7 +88,7 @@ The header stat strip is now four countables that are all checkable: **20** (his
 strongest built-in hook the brand has, so it leads), **15** lectures, **3** things shipped,
 **2** the market turned down.
 
-Also settled per §12: Up N Running is "not taking new clients right now", not dead and not
+(Out of date since November 2026: Up N Running takes clients for SIGHT again.) Also settled per §12: Up N Running is "not taking new clients right now", not dead and not
 dormant. Socioverse is "live, real users, no paying subscribers yet - product risk retired,
 willingness to pay untested". BunkToBrains is a demand failure, not an unfinished build.
 Claude, not ChatGPT, is in the tool marquee.

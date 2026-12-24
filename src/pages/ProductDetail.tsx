@@ -39,7 +39,7 @@ const SOCIOVERSE_STATE = [
   { title: "It is live", desc: "Built solo, shipped, running today with real users on it." },
   { title: "Nobody pays for it yet", desc: "Zero paying subscribers. The product risk is retired; the willingness to pay is not." },
   { title: "Official Meta APIs", desc: "DMs, comments and publishing go through the documented APIs, not around them." },
-  { title: "Free for 30 days", desc: "No card. That is the current way in, and it is the honest one." },
+  { title: "There is a free plan", desc: "No card. That is the current way in, and it is the honest one." },
 ];
 
 const SOCIOVERSE_AUDIENCE = [
@@ -63,7 +63,7 @@ const SocioverseShowcase = () => (
       <Reveal>
         <span className="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 mb-6 font-mono text-xs">
           <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-          Limited Launch Pack, 30 days free
+          Free plan, no card
         </span>
         <h1 className="font-display text-5xl md:text-7xl font-bold leading-[0.95] mb-6 max-w-4xl">
           AI-Powered Instagram <br />
@@ -224,7 +224,7 @@ const SocioverseShowcase = () => (
         <h2 className="font-display text-4xl md:text-6xl font-bold mb-3 leading-[0.95] text-center">
           Choose your <span className="text-gradient">plan.</span>
         </h2>
-        <p className="text-muted-foreground text-center mb-14">Launch Pack: everything free for 30 days. No credit card needed.</p>
+        <p className="text-muted-foreground text-center mb-14">Start on the free plan. No credit card needed.</p>
       </Reveal>
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
         {SOCIOVERSE_PRICING.map((p, i) => (
@@ -335,7 +335,7 @@ const ProductDetail = () => {
             </div>
           </div>
           <div className="flex flex-col justify-center">
-            <span className="font-mono text-xs uppercase tracking-wider text-gold mb-3">{product.type === "digital" ? "Digital Product" : product.type === "saas" ? "SaaS" : "Merch"}</span>
+            <span className="font-mono text-xs uppercase tracking-wider text-gold mb-3">{product.type === "saas" ? "SaaS" : "Client system"}</span>
             <h1 className="font-display text-4xl md:text-6xl font-bold leading-[0.95] mb-5">{product.title}</h1>
             <p className="text-lg text-muted-foreground mb-8">{product.desc}</p>
             <div className="font-display text-5xl font-bold text-gradient-gold mb-8">{product.price}</div>

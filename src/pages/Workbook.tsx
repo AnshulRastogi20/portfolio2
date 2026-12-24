@@ -264,8 +264,7 @@ const Workbook = () => {
             <p>
               I'm Anshul Rastogi. I'm 20, I'm in Delhi, and I build AI systems - a SaaS
               called Socioverse that is live with real users on it, and an automation
-              agency that delivered client systems through to June 2026 and is not taking
-              new clients right now.
+              agency, Up N Running, that now installs one system for companies, called SIGHT.
             </p>
             <p>
               I put a price of Rs 999 on this course and sold zero copies of it. So it is

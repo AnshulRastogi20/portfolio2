@@ -10,8 +10,8 @@ import { Lockup } from "./Brand";
 /**
  * The site's single job is the newsletter, and the workbook is what gets people
  * to it (BRAND-BRIEF §8). So the bar carries five things and a button, and the
- * button is the workbook - not "Let's talk", which pointed at an agency that is
- * not taking new clients.
+ * button is the workbook - not "Let's talk", which pointed at an agency
+ * rather than at him.
  *
  * Everything else still exists and is still reachable, it just does not get to
  * compete with the one thing this page is for.
@@ -25,6 +25,7 @@ const mainLinks = [
 ];
 
 const moreLinks = [
+  { to: "/products", label: "Products" },
   { to: "/achievements", label: "Awards" },
   { to: "/reviews", label: "Reviews" },
   { to: "/services", label: "What I built" },

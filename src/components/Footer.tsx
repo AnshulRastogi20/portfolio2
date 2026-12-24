@@ -6,9 +6,18 @@ import { SITE } from "@/lib/data";
 
 const cols: { title: string; links: [string, string][] }[] = [
   { title: "The course", links: [["/workbook", "Free workbook"], [SITE.socials.youtube, "The lectures"], ["/coaching", "One to one"], ["/newsletter", "Newsletter"]] },
-  { title: "Site", links: [["/", "Home"], ["/about", "About"], ["/skills", "Work"], ["/blog", "Blog"]] },
+  { title: "Site", links: [["/products", "Products and prices"], ["/", "Home"], ["/about", "About"], ["/skills", "Work"], ["/blog", "Blog"]] },
   { title: "More", links: [["/achievements", "Awards"], ["/reviews", "Reviews"], ["/now", "Now"], ["/resume", "Resume"]] },
   { title: "Built", links: [[SITE.socials.socioverse, "Socioverse"], [SITE.socials.upnrunning, "Up N Running"], ["/services", "The systems"], ["/contact", "Contact"]] },
+];
+
+const legal: [string, string][] = [
+  ["/terms", "Terms"],
+  ["/refund-policy", "Refunds and cancellation"],
+  ["/delivery", "Delivery"],
+  ["/privacy", "Privacy"],
+  ["/contact", "Contact"],
+  ["/unsubscribe", "Unsubscribe"],
 ];
 
 const socials = [
@@ -74,12 +83,11 @@ export const Footer = () => {
         </div>
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pt-8 border-t border-border/50">
-          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
             <span className="font-mono text-xs">© {new Date().getFullYear()} {SITE.fullName}</span>
-            <span className="opacity-50">·</span>
-            <Link to="/privacy" className="text-sm hover:text-brand transition-colors">Privacy</Link>
-            <span className="opacity-50">·</span>
-            <Link to="/unsubscribe" className="text-sm hover:text-brand transition-colors">Unsubscribe</Link>
+            {legal.map(([to, label]) => (
+              <Link key={to} to={to} className="text-sm hover:text-brand transition-colors">{label}</Link>
+            ))}
           </div>
           <div className="flex gap-2">
             {socials.map((s, i) => {

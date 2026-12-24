@@ -22,8 +22,8 @@ const Shop = () => {
               and the systems built at Up N Running, so that is what it says. */}
           <p className="text-lg text-muted-foreground max-w-2xl mb-10">
             One SaaS that is live, and the systems Up N Running built for clients between
-            June 2025 and June 2026. There is no store here and nothing on this page is for
-            sale - the agency is not taking new clients right now.
+            June 2025 and June 2026. What you can buy from me, with prices, is on the{" "}
+            <Link to="/products" className="text-brand underline underline-offset-2">products page</Link>.
           </p>
 
           <div className="inline-flex glass rounded-full p-1.5 gap-1">
@@ -52,7 +52,7 @@ const Shop = () => {
                       <ShoppingBag className="w-20 h-20 text-primary/30" />
                     </div>
                     <span className="absolute top-4 left-4 glass rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider">
-                      {p.type === "digital" ? "Digital" : "Merch"}
+                      {p.type === "saas" ? "SaaS" : "Client system"}
                     </span>
                     <span className="absolute top-4 right-4 glass rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-gold">Soon</span>
                   </div>

@@ -8,7 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { z } from "zod";
+import { PageLink, SellerDetails, SellerEmail } from "@/components/PolicyPage";
 import { SITE } from "@/lib/data";
+import { SELLER } from "@/lib/seller";
 import { supabase } from "@/integrations/supabase/client";
 import { trackForm } from "@/tracking";
 
@@ -64,9 +66,8 @@ const Contact = () => {
             </h1>
             <p className="text-lg text-muted-foreground mb-10">
               A question about the course, something in the workbook that did not work, or
-              just hello - this reaches me. Fair warning on one thing: Up N Running is not
-              taking new clients right now, so if you are here about agency work, I am
-              probably not the answer this month.
+              just hello - this reaches me. For a system installed at your company, apply for{" "}
+              <a href="https://www.upnrunning.in/sight" className="text-brand underline underline-offset-2">SIGHT</a> instead.
             </p>
 
             <Link
@@ -86,7 +87,24 @@ const Contact = () => {
             <div className="space-y-5">
               <InfoRow icon={Mail} label="Email" value={SITE.email} />
               <InfoRow icon={MapPin} label="Based in" value={SITE.location} />
-              <InfoRow icon={Clock} label="Usually replies in" value="A couple of days" />
+              <InfoRow icon={Clock} label="Usually replies in" value="Within 48 hours" />
+            </div>
+
+            <div id="orders" className="mt-10 space-y-4 text-muted-foreground">
+              <h2 className="font-display text-2xl font-semibold text-foreground">Orders, refunds and complaints</h2>
+              <p>
+                For anything about the <PageLink to="/products">products</PageLink>, write to <SellerEmail />. It helps to add
+                the payment id from your Razorpay receipt.
+              </p>
+              <SellerDetails />
+              <p>
+                Complaints and grievance officer: {SELLER.legalName}, at the same email and phone. A complaint is acknowledged
+                within 48 hours and resolved within one month.
+              </p>
+              <p>
+                <PageLink to="/refund-policy">Refunds and cancellation</PageLink> · <PageLink to="/delivery">Delivery</PageLink> ·{" "}
+                <PageLink to="/terms">Terms</PageLink>
+              </p>
             </div>
           </Reveal>
         </div>
@@ -122,7 +140,7 @@ const Contact = () => {
                   onChange={(e) => setForm({ ...form, topic: e.target.value })}
                   className="w-full h-12 rounded-2xl bg-card/60 border border-input px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  {["General", "Project / Hire", "Coaching / Services", "Speaking", "Press"].map((t) => (
+                  {["General", "Order or refund", "Project / Hire", "Coaching / Services", "Speaking", "Press"].map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
                 </select>

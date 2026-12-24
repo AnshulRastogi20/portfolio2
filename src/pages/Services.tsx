@@ -9,9 +9,9 @@ import { SERVICES } from "@/lib/data";
  *
  * This page used to sell: a stat strip led by "50K MRR", a "book a free
  * strategy call" button, and a banner reading "implementation slots open this
- * week". All three had to go. The revenue ended in June 2026 and the agency is
- * not taking new clients, so a page inviting bookings was advertising something
- * that is not on offer, and the slot count was never real in the first place.
+ * week". All three had to go: that revenue ended in June 2026, these systems are
+ * no longer on offer, and the slot count was never real in the first place. What
+ * the agency takes clients for now is SIGHT, so the page links to that.
  *
  * The systems themselves are still worth showing. They are evidence that he
  * ships, which is the whole reason anything on this site is believable, and
@@ -28,13 +28,16 @@ const Services = () => (
         </h1>
         <div className="max-w-2xl space-y-4 text-lg text-muted-foreground mb-10">
           <p>
-            Up N Running was an AI automation agency I ran on my own. These are the things it
-            actually delivered, between June 2025 and June 2026.
+            Up N Running is the agency I run on my own. These are the things it
+            delivered between June 2025 and June 2026.
           </p>
           <p className="text-base">
-            <strong className="text-foreground">It is not taking new clients right now</strong>,
-            so this is here as a record of what was built rather than as a list of what you can
-            buy. If you want to understand how any of it works, the course covers the
+            This is a record of what was built, not a list of what you can buy.{" "}
+            <strong className="text-foreground">What Up N Running takes on clients for now is SIGHT</strong>, one
+            system installed for your company:{" "}
+            <a href="https://www.upnrunning.in/sight" className="text-brand underline underline-offset-2">see how it works</a>.
+            Smaller things I sell are on the{" "}
+            <Link to="/products" className="text-brand underline underline-offset-2">products page</Link>. If you want to understand how any of it works, the course covers the
             fundamentals for free.
           </p>
         </div>
@@ -104,8 +107,7 @@ const Services = () => (
             </h2>
             <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
               That is what the course is. Fifteen lectures on YouTube, free, plus a workbook
-              with every prompt and command in it. No agency retainer required, which is
-              lucky, because there is not one available.
+              with every prompt and command in it.
             </p>
             <Button asChild size="lg" className="rounded-full h-12 px-7 gap-2 shadow-glow">
               <Link to="/workbook"><Download className="w-4 h-4" /> Get the workbook</Link>
