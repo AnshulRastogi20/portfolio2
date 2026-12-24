@@ -6,6 +6,8 @@ import { MemoryRouter } from "react-router-dom";
 import type { ComponentType } from "react";
 import config from "../../vercel.json";
 import { Footer } from "@/components/Footer";
+import { Layout } from "@/components/Layout";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { BLOG_POSTS } from "@/lib/data";
 import { inrPrice, PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
 import { ROUTE_PATHS } from "@/lib/routes";
@@ -68,6 +70,7 @@ describe("the pages a buyer needs", () => {
       expect(text).toMatch(/no refund if you don't turn up/i);
     }
     expect(textOf(RefundPolicy)).toContain("the correction held");
+    expect(textOf(Terms)).toContain("cover everything on the products page, wherever the payment or booking step opens");
   });
 
   it("name the seller and how to reach him", () => {
@@ -76,6 +79,12 @@ describe("the pages a buyer needs", () => {
       for (const part of [SELLER.legalName, SELLER.tradeName, ...SELLER.addressLines, SELLER.phone, SELLER.email]) expect(text).toContain(part);
     }
   });
+});
+
+it("every page names its own address as the canonical one", () => {
+  expect(readFileSync("index.html", "utf8")).not.toContain('rel="canonical"');
+  render(<MemoryRouter initialEntries={["/terms"]}><ThemeProvider><Layout /></ThemeProvider></MemoryRouter>);
+  expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://www.sightofanshul.com/terms");
 });
 
 it("no page carries an old promise, a gap or an em dash", () => {

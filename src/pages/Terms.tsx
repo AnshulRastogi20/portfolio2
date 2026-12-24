@@ -18,8 +18,9 @@ const Terms = () => (
         <PageLink to="/products">products page</PageLink>. Nothing physical is sold or posted.
       </p>
       <p>
-        If a link here takes you to another site, such as Socioverse, sightofai.space or upnrunning.in, what you buy there
-        is covered by the terms on that site.
+        These terms and the <PageLink to="/refund-policy">refund policy</PageLink> cover everything on the products page,
+        wherever the payment or booking step opens. Other things you find through links here, such as a Socioverse plan, a
+        session on sightofai.space or SIGHT on upnrunning.in, are covered by the terms on those sites.
       </p>
     </PolicySection>
 

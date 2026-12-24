@@ -5,8 +5,8 @@ export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to
 /**
  * What is sold on this site. Ids are the product routes; the server Purchase uses the same ids (docs/tracking/server-purchase.md).
  *
- * `checkoutUrl` is the product's page in the owner's Socioverse store. It stays null until that checkout works, and while it is null
- * <BuyLink> renders nothing: there is never a buy button that cannot finish a sale.
+ * `checkoutUrl` is where the product's Razorpay checkout opens (the owner chose Razorpay on this site on 24 December 2026, not the
+ * Socioverse store). It stays null until that checkout works, and while it is null <BuyLink> renders nothing: there is never a buy button that cannot finish a sale.
  */
 export interface ProductForSale extends TrackedProduct {
   id: ProductId;

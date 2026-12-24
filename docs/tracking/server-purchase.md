@@ -1,5 +1,7 @@
 # The server Purchase: plan
 
+**Out of date on one point:** later on 24 December 2026 the owner chose Razorpay checkout on this site, not the Socioverse store. Sections 1 and 2 stand; section 4 changes.
+
 Written 24 December 2026. **Not built.** It needs a change in the CRM and one in Socioverse, listed below, and neither was touched here. It assumes the checkout is the owner's Socioverse store; if another checkout is chosen, sections 1 and 2 stand and section 4 changes.
 
 The browser never reports a sale. A test in this repo fails if anyone adds one.

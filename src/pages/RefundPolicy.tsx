@@ -1,5 +1,5 @@
 import { PageLink, PolicyPage, PolicySection, SellerDetails, SellerEmail } from "@/components/PolicyPage";
-import { CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
+import { CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
 
 const RefundPolicy = () => (
   <PolicyPage name="Refunds and cancellation" title={<>Refunds and <br /><span className="text-gradient">cancellation.</span></>}>
@@ -16,12 +16,11 @@ const RefundPolicy = () => (
     </PolicySection>
 
     <PolicySection title="The live setup call">
-      <p>You get a full refund if:</p>
+      <p>You get a full refund in either of these cases:</p>
       <ul className="list-disc pl-5 space-y-2">
-        <li>your setup isn't working by the end of the call, or by the end of the free follow-up call, or</li>
-        <li>you cancel at least 24 hours before the call.</li>
+        {CALL_REFUND_IF.map((line) => <li key={line}>{line}</li>)}
       </ul>
-      <p>There is no refund if you don't turn up.</p>
+      <p>{CALL_NO_REFUND}</p>
       <p>"Working" means both of these are true on your own computer:</p>
       <ol className="list-decimal pl-5 space-y-2">
         {CALL_WORKING.map((line) => <li key={line}>{line}</li>)}

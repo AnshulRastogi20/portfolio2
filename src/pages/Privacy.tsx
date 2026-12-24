@@ -166,11 +166,11 @@ const Privacy = () => {
             <li>What you bought, the amount, the currency, the time and the payment id, and any refund.</li>
             <li>Your country, which decides the currency and the tax.</li>
             <li>The campaign tags you arrived with, so I know which ad or video led to the sale.</li>
-            <li>For the live call, the time you picked.</li>
+            <li>For the live call, the time you picked. The booking runs on Socioverse, which I built and run.</li>
           </ul>
           <p className="mb-4">
-            I use this to send your files or booking link, answer you, make refunds, issue invoices and keep my accounts. It
-            sits in my own customer system, on Supabase. My accountant sees the invoices. Paying does not put you on the
+            I use this to send your files or booking link, answer you, make refunds, issue invoices and keep my accounts. Orders
+            sit in my own customer system, on Supabase, and call bookings sit in Socioverse. My accountant sees the invoices. Paying does not put you on the
             newsletter.
           </p>
           <p className="mb-4">
@@ -193,10 +193,10 @@ const Privacy = () => {
 
         <Section title="Where it lives">
           <p>
-            The site is hosted on Vercel. The consent records sit in Supabase and your
-            email address sits in Socioverse - all three under my own account, and
+            The site is hosted on Vercel. The workbook consent records sit in Supabase and
+            the email address you gave for it sits in Socioverse - all three under my own account, and
             Socioverse is a product I built. Nobody else has access to those records, and
-            none of them are sold, rented or shared. What the Meta pixel collects goes to Meta
+            none of them are sold, rented or shared. Who sees order details is under "When you buy something". What the Meta pixel collects goes to Meta
             and is held by Meta. Payments are handled and recorded by Razorpay.
           </p>
         </Section>

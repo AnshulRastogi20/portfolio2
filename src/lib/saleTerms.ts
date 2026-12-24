@@ -1,13 +1,19 @@
 /**
- * The refund and call terms, once. The owner's decisions of 24 December 2026: 24 hours for the four downloads, access ends with the
- * refund, and the call has its own rule. Never say a refunded buyer keeps the files.
+ * The refund and call terms, once. The owner's decisions of 24 December 2026: 24 hours for the four downloads ("make it 24hrs for
+ * all the products"), access ends with the refund, and the call has its own rule. They replace every earlier refund rule. Never say a
+ * refunded buyer keeps the files.
  */
 export const REFUND_WINDOW = "24 hours";
 
 export const DOWNLOAD_REFUND = `Full refund if you ask within ${REFUND_WINDOW} of paying. Your access ends when you are refunded.`;
 
-export const CALL_REFUND =
-  "Full refund if your setup isn't working by the end of the call or the free follow-up call, or if you cancel at least 24 hours before the call. No refund if you don't turn up.";
+/** Either one gives a full refund. */
+export const CALL_REFUND_IF = [
+  "your setup isn't working by the end of the call or the free follow-up call",
+  "you cancel at least 24 hours before the call",
+];
+export const CALL_NO_REFUND = "No refund if you don't turn up.";
+export const CALL_REFUND = `Full refund if ${CALL_REFUND_IF.join(", or if ")}. ${CALL_NO_REFUND}`;
 
 /** The finish line of the call. "Working" means both. */
 export const CALL_WORKING = [
