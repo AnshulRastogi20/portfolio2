@@ -1,6 +1,7 @@
 import * as region from "../api/region.js";
 import * as access from "../api/pay/access.js";
 import * as download from "../api/pay/download.js";
+import * as health from "../api/pay/health.js";
 import * as offers from "../api/pay/offers.js";
 import * as order from "../api/pay/order.js";
 import * as testRefund from "../api/pay/test-refund.js";
@@ -14,6 +15,7 @@ export const ROUTES = {
   "/api/region": region,
   "/api/pay/access": access,
   "/api/pay/download": download,
+  "/api/pay/health": health,
   "/api/pay/offers": offers,
   "/api/pay/order": order,
   "/api/pay/test-refund": testRefund,
