@@ -180,7 +180,7 @@ const Privacy = () => (
 
     <Section title="Where it lives">
       <p>
-        The site is hosted on Vercel. The workbook consent records sit in Supabase and
+        The site is hosted on Cloudflare, which also forwards email sent to addresses at sightofanshul.com. The workbook consent records sit in Supabase and
         the email address you gave for it sits in Socioverse - all three under my own account, and
         Socioverse is a product I built. Nobody else has access to those records, and
         none of them are sold, rented or shared. Who sees order details is under "When you buy something". What the Meta pixel collects goes to Meta

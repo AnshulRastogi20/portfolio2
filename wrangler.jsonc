@@ -1,5 +1,5 @@
-// sightofanshul.com on Cloudflare Workers (owner, 24 Dec 2026: moving from Vercel). Cloudflare builds every branch itself.
-// Visitors still come through Vercel (vercel.json). How to move, and what is set where: docs/hosting.md.
+// sightofanshul.com on Cloudflare Workers, live since 25 Dec 2026. Cloudflare builds every branch itself.
+// The www route is set in Cloudflare, not here. What is set where, and the way back to Vercel: docs/hosting.md.
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "soa",
