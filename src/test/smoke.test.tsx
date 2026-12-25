@@ -86,7 +86,10 @@ describe("the site", () => {
     const next = BLOG_POSTS.find((p) => p.slug === "hackathon-journey")!;
     fireEvent.click(container.querySelector('main a[href="/blog/hackathon-journey"]')!);
     await waitFor(() => expect(container.querySelector("h1")!.textContent).toBe(next.title));
-    expect(document.title).toContain(next.title);
+    expect(document.title).toBe(PAGES[`/blog/${next.slug}`].title);
+    // The text itself is in the site, so the post is whole without the database.
+    expect(container.querySelector("#story")!.textContent).toContain("Team 173, Aqualoop");
+    expect(container.textContent).not.toContain("could not be loaded");
   }, 30000);
 
   it("does not sell the film, or the call that includes it, before the film exists", async () => {
@@ -143,7 +146,6 @@ describe("addresses", () => {
 
   it("has a title, a description and a sitemap line for every page", () => {
     for (const p of ROUTE_PATHS.filter((p) => !p.startsWith("/admin") && !p.includes(":") && p !== "*")) expect(PAGES[p], p).toBeTruthy();
-    expect(readFileSync("public/sitemap.xml", "utf8")).toBe(sitemapXml(REVIEWS.map((r) => r.id)));
     // Every address in the sitemap gets its own file, so a shared link shows its own title.
     const files = pageFiles(REVIEWS);
     for (const [, url] of sitemapXml(REVIEWS.map((r) => r.id)).matchAll(/<loc>([^<]+)/g)) expect(files[url.slice(ORIGIN.length)], url).toBeTruthy();

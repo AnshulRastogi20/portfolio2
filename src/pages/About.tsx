@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
+import { Answer } from "@/components/Answer";
 import { BtnArrow, Rise, Words } from "@/components/motion";
 import { SITE, TIMELINE, VALUES, VENTURES } from "@/lib/data";
 import { usePage } from "@/lib/usePage";
@@ -91,6 +92,8 @@ const About = () => {
           </div>
         </div>
       </section>
+
+      <Answer path="/about" />
 
       <section className="wrap band">
         <p className="lit max-w-[22ch] font-display text-[clamp(2rem,1.2rem+3.6vw,4.4rem)] font-semibold leading-[1.05]">

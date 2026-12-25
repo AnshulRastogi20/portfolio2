@@ -23,7 +23,7 @@ const ReviewDetail = () => {
   const { id = "" } = useParams();
   const reviews = useReviews();
   const review = reviews.find((r) => r.id === id || nameSlug(r.author) === id);
-  usePage(`/reviews/${id}`, review && reviewMeta(review));
+  usePage(`/reviews/${review?.id ?? id}`, review && reviewMeta(review));
   if (!review) return <NotFound />;
 
   const film = review.video_url ? toEmbed(review.video_url) : null;

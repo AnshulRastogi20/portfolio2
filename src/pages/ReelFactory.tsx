@@ -2,6 +2,7 @@ import { CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { trackFilm, useProductView } from "@/tracking";
 import { useEffect, useRef } from "react";
+import { Answer } from "@/components/Answer";
 import { priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
@@ -44,6 +45,8 @@ const ReelFactory = () => {
       >
         <FirstBuy id={p.id} />
       </PageTop>
+
+      <Answer path={p.path} />
 
       <section className="wrap band">
         <h2 className="t-title max-w-[20ch]">You say it. The kit makes it.</h2>
@@ -93,7 +96,7 @@ const ReelFactory = () => {
         </ul>
       </section>
 
-      <section className="bg-paper">
+      <section id="needs" className="bg-paper">
         <div className="wrap band grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14">
           <h2 className="t-title">What you need</h2>
           <dl className="space-y-8">

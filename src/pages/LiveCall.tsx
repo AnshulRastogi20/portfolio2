@@ -3,6 +3,7 @@ import { CATALOG, LIVE_CALL } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { CALL_CREDIT, CALL_CREDIT_REFUNDED, CALL_REFUND, CALL_WORKING } from "@/lib/saleTerms";
 import { useProductView } from "@/tracking";
+import { Answer } from "@/components/Answer";
 import { BuyPoint, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { FilmNote, FirstBuy, PageTop, Price, SetupOrSight } from "@/components/PageParts";
@@ -48,6 +49,8 @@ const LiveCall = () => {
         <FilmNote id={id} />
       </PageTop>
 
+      <Answer path={LIVE_CALL.path} />
+
       <section className="wrap band">
         <h2 className="t-title max-w-[18ch]">We hang up when both of these are true.</h2>
         <ol className="mt-10 grid gap-4 md:mt-14 md:grid-cols-2">
@@ -60,7 +63,7 @@ const LiveCall = () => {
         <p className="t-lead mt-8">If we don't get there on the call, the follow-up call to finish it is free.</p>
       </section>
 
-      <section className="bg-paper">
+      <section id="hour" className="bg-paper">
         <div className="wrap band grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14">
           <h2 className="t-title">How the hour goes</h2>
           <ol>

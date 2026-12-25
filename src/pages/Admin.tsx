@@ -274,6 +274,7 @@ const BlogTab = () => {
 
   const save = async () => {
     if (!editing?.title || !editing?.slug) return toast.error("Title and slug required");
+    if (!/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/i.test(editing.slug)) return toast.error("The slug is the address: letters, numbers and dashes only, like my-post");
     const payload: any = {
       slug: editing.slug, title: editing.title, excerpt: editing.excerpt ?? "",
       content: editing.content ?? "", category: editing.category ?? null,

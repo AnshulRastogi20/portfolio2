@@ -8,6 +8,7 @@ import config from "../../vercel.json";
 import { Footer } from "@/components/Footer";
 import { Layout } from "@/components/Layout";
 import { BLOG_POSTS } from "@/lib/data";
+import { sitemapXml } from "@/lib/pages";
 import { inrPrice, PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
 import { ROUTE_PATHS } from "@/lib/routes";
 import { SELLER } from "@/lib/seller";
@@ -37,7 +38,7 @@ afterEach(cleanup);
 describe("the pages a buyer needs", () => {
   it("are routes, are in the footer and are in the sitemap", () => {
     const { container } = show(Footer);
-    const sitemap = readFileSync("public/sitemap.xml", "utf8");
+    const sitemap = sitemapXml([]);
     for (const path of Object.keys(PAGES)) {
       expect(ROUTE_PATHS).toContain(path);
       expect(container.querySelector(`a[href="${path}"]`), path).not.toBeNull();

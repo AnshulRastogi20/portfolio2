@@ -1,21 +1,6 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Search engines and AI assistants are welcome on every page. The dashboard has nothing to read.
 User-agent: *
 Allow: /
-
-# Admin is behind auth anyway, but there is no reason to spend crawl budget on it.
 Disallow: /admin
-
-Host: www.sightofanshul.com
 
 Sitemap: https://www.sightofanshul.com/sitemap.xml
