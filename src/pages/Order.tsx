@@ -102,7 +102,7 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         ))}
       </ul>
 
-      {isCall && <p className="mt-6">If you later buy SIGHT, what you paid for this call comes off the install price. A refunded call gives no credit.</p>}
+      {isCall && <p className="mt-6">If you later buy SIGHT, what you paid for this call comes off its price. A refunded call gives no credit.</p>}
       <p className="mt-6 text-muted-foreground">Bookmark this page. It opens your order again on any device, so keep the link to yourself.</p>
       <p className="mt-3 text-muted-foreground">
         {refundLine(order.product)} Write to <SellerEmail />.
@@ -112,7 +112,7 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         <div className="panel on-amber mt-16 p-7 sm:p-10">
           <h2 className="t-name mb-3">Want us to do the first job together?</h2>
           <p className="mb-6 text-muted-foreground">
-            The First Job Call: one hour, one to one. You share your screen and we get one job working in your own Claude, with your company in it. If you later buy SIGHT, what you paid for the call comes off the install price.
+            The First Job Call: one hour, one to one. You share your screen and we get one job working in your own Claude, with your company in it. If you later buy SIGHT, what you paid for the call comes off its price.
           </p>
           {/* A plain link, so a full page load: Razorpay's script must never run on this page, whose address opens the files. */}
           <a href={productForSale("live-call").checkoutUrl!} className="btn btn-main">

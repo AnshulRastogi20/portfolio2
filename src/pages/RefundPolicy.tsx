@@ -28,7 +28,7 @@ const RefundPolicy = () => (
       <p>If we don't get there on the call, the follow-up call to finish it is free.</p>
       <p>
         The call includes Run Your Company From One Chat. If the call is refunded, your access to that ends too, and it
-        no longer counts towards the install price of SIGHT.
+        no longer counts towards the price of SIGHT.
       </p>
     </PolicySection>
 

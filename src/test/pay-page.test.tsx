@@ -152,7 +152,7 @@ describe("the buyer's page", () => {
     await open("/order?o=live-call&p=pay_1&k=abc", ["live-call"]);
     expect((await screen.findByRole("link", { name: "Pick a time" })).getAttribute("href")).toContain("payment_id=pay_1");
     expect(screen.queryByText(/Book the call/)).toBeNull();
-    expect(screen.getByText(/If you later buy SIGHT, what you paid for this call comes off the install price/)).toBeVisible();
+    expect(screen.getByText("If you later buy SIGHT, what you paid for this call comes off its price. A refunded call gives no credit.")).toBeVisible();
   });
 
   it("is closed after a refund and for a broken link", async () => {

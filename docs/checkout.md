@@ -44,7 +44,7 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **Tell products apart by the order's `offer` note, never by price.** `one-chat`, `reel-factory` and the agency's `copy-my-ai-setup` all cost 1900 USD cents on the same account. The hourly catch-up's `listCapturedPayments` picks the offer by price today, so it must be changed for these.
 - **Meta:** the Purchase goes to dataset 1824206505534137, only when the order carries `fbp`, `fbc` or `fbclid`. The site adds those only while the visitor's tracking is on.
 - **The link in the email:** `https://www.sightofanshul.com/order?o=<product>&p=<payment id>&k=<key>`, where the key is the hex HMAC-SHA256 of `soa-order|<product>|<payment id>` under the Razorpay key secret.
-- **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off the install price if they later buy SIGHT. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
+- **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off SIGHT's price if they later buy it. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
 - A payment made with Razorpay test keys is not sent.
 
 ## Settings (on the host, never in this repo: [hosting.md](hosting.md))
