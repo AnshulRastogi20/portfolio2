@@ -5,13 +5,13 @@ Socioverse's search methods, applied here (owner, 25 December 2026). Every page 
 ## How a page gets into search
 
 1. `src/lib/pages.ts` holds its title and description, `src/lib/routes.ts` its route. The page itself is the React page. There is no second copy of the text.
-2. `vite build` reads the blog posts from the database (`scripts/pull-posts.mjs`, kept in `src/content`), draws every page into its own file with head and schema (`scripts/prerender.mjs`, `src/seo/head.ts`), and writes `sitemap.xml`, `llms.txt` and `404.html`.
-3. `scripts/audit-pages.mjs` reads the files as a crawler would. Any fault stops the build.
+2. `vite build` reads the blog posts and the reviews from the database (`scripts/pull-content.mjs`, kept in `src/content`), draws every page into its own file with head and schema (`scripts/prerender.mjs`, `src/seo/head.ts`), and writes `sitemap.xml`, `llms.txt` and `404.html`.
+3. `scripts/audit-pages.mjs` reads the files as a crawler would. Any fault stops the build, except in the words of a post or a review: those are printed as notes, so an edit in /admin can never hold up a fix to the site.
 
 Things to know:
 
 - **A new address needs a line in `pages.ts`.** Without one it has no file, and an address without a file answers 404.
-- **A post published in /admin opens for readers at once, but answers 404 to search engines until the next deploy.** Deploy after publishing.
+- **A post or a review added in /admin opens for readers at once, but its own address answers 404 to search engines and link previews until the next deploy.** Deploy after publishing. One taken down disappears for readers at once, and from its file at the next deploy.
 - **A page may not use `window` or `localStorage` while it is drawn**, only in effects and clicks. The build fails on it.
 - **Nothing around the whole site may change state on load.** React then throws the finished page away and draws it again. That is why sign-in wraps only /admin.
 - **Prices and "can it be bought" in the schema come from `productsForSale.ts`.** They change with the checkout, by themselves.
@@ -39,8 +39,8 @@ node scripts/indexnow.mjs /about ...    # the pages that changed; --all only whe
 | A build that cannot lose posts | Applied | Socioverse once shipped 13 posts as copies of its front page |
 | llms.txt | Applied | Costs nothing; Google does not use it |
 | One main heading per page | Was there, now checked | |
-| Free tools | One sample, waiting for the owner | They earned Socioverse's clicks |
-| Search Console | Needs the owner once | Below |
+| Free tools | Not built. A sample (what can you pay for one customer) was shown to the owner on 25 December 2026, in Sight job e18f4c34. It is not in this repo until he says yes | They earned Socioverse's clicks |
+| Search Console | Open: needs the owner once | Below |
 | Glossary, compare, alternative and industry pages | Skipped | They earned almost nothing there, and he has nothing to compare |
 | Minimum of 15 links on every page | Skipped | The footer links every page, and /workbook must stay free of links that sell |
 | Preferred Sources button | Skipped | It is for news readers, not a ranking factor, and one more button on his pages |

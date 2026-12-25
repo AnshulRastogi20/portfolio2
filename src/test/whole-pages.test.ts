@@ -3,10 +3,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { auditSite, ORIGIN } from "../../scripts/audit-pages.mjs";
-import { pullPosts } from "../../scripts/pull-posts.mjs";
+import { pullContent } from "../../scripts/pull-content.mjs";
 import { ANSWERS } from "@/lib/answers";
 import { canonicalPath, PAGES, SHARE_IMAGE, sitemapXml } from "@/lib/pages";
 import { BLOG_POSTS } from "@/lib/posts";
+import { productForSale } from "@/lib/productsForSale";
 import { REVIEWS } from "@/lib/reviews";
 import { headFor, llmsTxt } from "@/seo/head";
 
@@ -48,7 +49,7 @@ describe("the build stops", () => {
   const changed = (from: string | RegExp, to: string) => put("about/index.html", page("/about", about).replace(from, to));
 
   it("on nothing when the pages are whole", () => {
-    expect(auditSite(dir)).toEqual({ faults: [], pages: 2 });
+    expect(auditSite(dir)).toEqual({ faults: [], notes: [], pages: 2 });
   });
 
   it.each<[string, () => void, RegExp]>([
@@ -72,18 +73,34 @@ describe("the build stops", () => {
     ["a forwarding address in the sitemap", () => put("sitemap.xml", map("/", "/about", "/uses")), /sitemap lists \/uses, which only forwards/],
     ["a missing 404 page", () => rmSync(path.join(dir, "404.html")), /404.html is missing/],
     ["something for sale on the workbook page", () => put("workbook/index.html", page("/workbook", `<h1>Workbook</h1><p>${filler}</p><a href="/products">Products</a>`)), /\/workbook: sells something/],
+    ["the checkout frame drawn before the visitor's ad tags are known", () => put("workbook/index.html", page("/workbook", `<h1>Workbook</h1><p>${filler}</p><iframe src="https://www.socioverse.io/d/x"></iframe>`)), /\/workbook: has the checkout frame in the built file/],
   ])("on %s", (_, break_, expected) => {
     break_();
     expect(faults()).toMatch(expected);
+  });
+
+  it("not on the words of a post: those are a note", () => {
+    put("index.html", page("/", `${home}<a href="/blog/x">Post</a>`));
+    put("blog/x/index.html", page("/blog/x", '<h1>Post</h1><p>Short.</p><a href="/nowhere">gone</a>', meta("/")));
+    put("sitemap.xml", map("/", "/about", "/blog/x"));
+    const { faults: stop, notes } = auditSite(dir);
+    expect(stop).toEqual([]);
+    expect(notes.join("\n")).toMatch(/words without JavaScript[\s\S]*same title[\s\S]*\/nowhere, which does not exist/);
+    // A post made wrong by the site itself still stops it.
+    put("blog/x/index.html", page("/blog/x", "<p>No heading</p>"));
+    expect(faults()).toMatch(/\/blog\/x: has 0 main headings/);
   });
 });
 
 describe("schema", () => {
   const own = (p: string) => schemaOf(headFor(template, p, PAGES[p], []));
 
-  it("gives a product its real prices, and says it cannot be bought while it cannot", () => {
+  it("gives a product its real prices, and says it can be bought only when it can", () => {
+    const p = productForSale("ai-product");
+    const can = `https://schema.org/${p.checkoutUrl ? "InStock" : "OutOfStock"}`;
     const { offers } = own("/ai-product").find((n) => n["@type"] === "Product")!;
-    expect((offers as Offer[]).map((o) => [o.price, o.priceCurrency, o.availability])).toEqual([[25, "USD", "https://schema.org/OutOfStock"], [2299, "INR", "https://schema.org/OutOfStock"]]);
+    expect((offers as Offer[]).map((o) => [o.price, o.priceCurrency, o.availability])).toEqual([[p.price, "USD", can], [p.priceInr, "INR", can]]);
+    expect(own("/business-pack").some((n) => n["@type"] === "Product")).toBe(true);
   });
 
   it("names the course as free and a post with its own dates", () => {
@@ -120,20 +137,33 @@ it("answers stand on real pages, stay short and keep clear of the workbook", () 
   }
 });
 
-describe("reading the posts", () => {
-  const row = { slug: "x", title: "T", excerpt: "E", content: "C", published_at: "2026-01-02T00:00:00", updated_at: "2026-01-03T00:00:00", read_time: "1 min", category: "Tech", tags: ["a"], cover_url: null, images: [] };
-  const run = (answer: () => Promise<Response>) => pullPosts({ url: "https://db", key: "k", root: dir, fetcher: answer as never, warn: () => {} });
-  const saved = () => JSON.parse(readFileSync(path.join(dir, "src/content/posts.json"), "utf8"));
+describe("reading what /admin holds", () => {
+  const post = { slug: "x", title: "T", excerpt: null, content: "C", published_at: "2026-01-02T00:00:00", updated_at: "2026-01-03T00:00:00", read_time: "1 min", category: "Tech", tags: ["a"], cover_url: null, images: [] };
+  const review = { id: "1", quote: "Good.", author: "A", role: null, link: null, photo_url: null, video_url: null, featured: true };
+  const warn = vi.fn();
+  const run = (answer: (address: string) => Promise<Response>) => pullContent({ url: "https://db", key: "k", root: dir, fetcher: answer as never, warn });
+  const both = (posts: unknown[], reviews: unknown[]) => run(async (address) => Response.json(address.includes("testimonials") ? reviews : posts));
+  const saved = (file: string) => JSON.parse(readFileSync(path.join(dir, "src/content", file), "utf8"));
 
   // The test browser has no AbortSignal.timeout. Node, where the build runs, does.
-  beforeEach(() => void vi.stubGlobal("AbortSignal", { timeout: () => undefined }));
+  beforeEach(() => {
+    vi.stubGlobal("AbortSignal", { timeout: () => undefined });
+    mkdirSync(path.join(dir, "src/content"), { recursive: true });
+  });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("saves what the database says, and keeps the last copy when it is silent or empty", async () => {
-    mkdirSync(path.join(dir, "src/content"), { recursive: true });
-    expect(await run(async () => Response.json([row]))).toBe(true);
-    expect(saved()).toEqual([{ slug: "x", title: "T", excerpt: "E", date: "2026-01-02", updated: "2026-01-03", readTime: "1 min", category: "Tech", tags: ["a"] }]);
-    for (const silent of [async () => Promise.reject(new Error("offline")), async () => new Response("", { status: 503 }), async () => Response.json([])]) expect(await run(silent as never)).toBe(false);
-    expect(saved()).toHaveLength(1);
+  it("saves posts and reviews, and keeps the last copy when the database is silent or empty", async () => {
+    expect(await both([post], [review])).toEqual({ posts: true, reviews: true });
+    expect(saved("posts.json")).toEqual([{ slug: "x", title: "T", excerpt: "", date: "2026-01-02", updated: "2026-01-03", readTime: "1 min", category: "Tech", tags: ["a"] }]);
+    expect(saved("reviews.json")).toEqual([review]);
+    for (const silent of [async () => Promise.reject(new Error("offline")), async () => new Response("", { status: 503 }), async () => Response.json([])]) expect(await run(silent)).toEqual({ posts: false, reviews: false });
+    expect(saved("posts.json")).toHaveLength(1);
+    expect(saved("reviews.json")).toHaveLength(1);
+  });
+
+  it("leaves out a post whose address would not work, and says so", async () => {
+    await both([post, { ...post, slug: "../my post" }], [review]);
+    expect(saved("posts.json")).toHaveLength(1);
+    expect(warn).toHaveBeenLastCalledWith(expect.stringContaining("../my post"));
   });
 });

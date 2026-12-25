@@ -13,5 +13,5 @@ export interface PostLine {
   tags: string[];
 }
 
-/** The posts that were in the database when the site was built (scripts/pull-posts.mjs). Their text is in content/post-bodies.json. */
+/** The posts that were in the database when the site was built (scripts/pull-content.mjs). Their text is in content/post-bodies.json. */
 export const BLOG_POSTS: PostLine[] = (list as PostLine[]).map((p) => ({ ...p, title: plain(p.title), excerpt: plain(p.excerpt) }));

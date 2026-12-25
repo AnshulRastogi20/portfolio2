@@ -1,6 +1,6 @@
 import type { TrackedProduct } from "@/tracking/track";
 
-export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to-customer" | "live-call";
+export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to-customer" | "business-pack" | "live-call";
 
 /**
  * What is sold on this site. Ids are the product routes; the server Purchase uses the same ids (docs/tracking/server-purchase.md).
@@ -29,6 +29,7 @@ export const PRODUCTS_FOR_SALE: ProductForSale[] = withoutUnfinished([
   { id: "ai-product", name: "Build an AI Product Strangers Pay For", price: 25, priceInr: 2299, checkoutUrl: null },
   { id: "reel-factory", name: "The Reel Factory", price: 19, priceInr: 1699, checkoutUrl: null },
   { id: "comment-to-customer", name: "Comment to Customer", price: 15, priceInr: 1399, checkoutUrl: null },
+  { id: "business-pack", name: "The All-in-One Business Pack", price: 59, priceInr: 5299, checkoutUrl: null },
   { id: "live-call", name: "First Job Call", price: 99, priceInr: 8999, checkoutUrl: null, waitsForFilm: true },
 ]);
 
@@ -37,4 +38,5 @@ export const productForSale = (id: ProductId): ProductForSale => PRODUCTS_FOR_SA
 /** True once anything can really be bought. The pages that say "payment is not open yet" read this, so they cannot go stale. */
 export const PAYMENT_OPEN = PRODUCTS_FOR_SALE.some((p) => p.checkoutUrl);
 
-export const inrPrice = (p: ProductForSale): string => `Rs ${p.priceInr.toLocaleString("en-IN")}`;
+export const rupees = (amount: number): string => `Rs ${amount.toLocaleString("en-IN")}`;
+export const inrPrice = (p: ProductForSale): string => rupees(p.priceInr);

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
 import { PageTop, Price } from "@/components/PageParts";
 import { BtnArrow, Rise } from "@/components/motion";
-import { CATALOG, LIVE_CALL, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
+import { BUSINESS_PACK, CATALOG, LIVE_CALL, PACK_NO_FILM, PACK_SAVING, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
 import { inrPrice, PAYMENT_OPEN, productForSale, type ProductId } from "@/lib/productsForSale";
 import { CALL_CREDIT, CALL_REFUND, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { SELLER } from "@/lib/seller";
@@ -13,6 +13,7 @@ const CHOOSE: [string, ProductId][] = [
   ["I can build with AI, but I have never sold what I built", "ai-product"],
   ["I should be posting, but I don't film or edit", "reel-factory"],
   ["My reels get comments, not customers", "comment-to-customer"],
+  ["I want all four, and the steps in between", "business-pack"],
   ["I want us to set it up together", "live-call"],
 ];
 
@@ -24,7 +25,7 @@ const Products = () => {
     <>
       <PageTop
         tone="on-amber"
-        title="Four downloads,"
+        title="Four downloads, one pack,"
         behind="and one live call."
         lead={<p>One payment each, no subscription. Buyers in India pay the rupee price, with GST included. Everyone else pays in US dollars.</p>}
       >
@@ -71,8 +72,30 @@ const Products = () => {
             </div>
           </article>
         ))}
+        <article id={BUSINESS_PACK.id} className="panel on-amber grid md:grid-cols-2">
+          <div className="flex flex-col items-start p-7 sm:p-10 lg:p-14">
+            <h2 className="t-title">{BUSINESS_PACK.name}</h2>
+            <p className="mt-4 text-lg leading-relaxed">{BUSINESS_PACK.line}</p>
+            <p className="mt-3 leading-relaxed text-muted-foreground">
+              {BUSINESS_PACK.inside}. {PACK_NO_FILM}
+            </p>
+            <p className="mt-7">
+              <span className="font-display text-4xl font-semibold tabular-nums">${productForSale(BUSINESS_PACK.id).price}</span>
+              <span className="text-muted-foreground"> or {inrPrice(productForSale(BUSINESS_PACK.id))} in India</span>
+            </p>
+            <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">{PACK_SAVING}</p>
+            <Link to={BUSINESS_PACK.path} className="btn btn-main mt-auto">
+              See what's inside <BtnArrow />
+            </Link>
+          </div>
+          <div className="grid min-h-[16rem] place-items-center p-7 pt-0 sm:p-10 md:pt-10">
+            <Rise className="w-full">
+              <img src={BUSINESS_PACK.image.src} alt={BUSINESS_PACK.image.alt} width={BUSINESS_PACK.image.width} height={BUSINESS_PACK.image.height} loading="lazy" decoding="async" className="mx-auto w-[62%] max-w-[300px] rounded-xl shadow-[0_30px_60px_-24px_rgb(0_0_0/0.55)]" />
+            </Rise>
+          </div>
+        </article>
         <p className="py-4 text-lg leading-relaxed">
-          For all four downloads: {DOWNLOAD_REFUND}
+          For every download, the pack included: {DOWNLOAD_REFUND}
         </p>
       </section>
 

@@ -16,6 +16,7 @@ One event per paid order, to dataset **1824206505534137** (SightOfAnshul).
 | `ai-product` | Build an AI Product Strangers Pay For | 25 | USD | https://www.sightofanshul.com/ai-product |
 | `reel-factory` | The Reel Factory | 19 | USD | https://www.sightofanshul.com/reel-factory |
 | `comment-to-customer` | Comment to Customer | 15 | USD | https://www.sightofanshul.com/comment-to-customer |
+| `business-pack` | The All-in-One Business Pack | 59 | USD | https://www.sightofanshul.com/business-pack |
 | `live-call` | First Job Call | 99 | USD | https://www.sightofanshul.com/products (until the call has its own page) |
 
 The value and currency in the table are the list prices. **The event sends what was actually paid**: `amount_cents / 100` and `currency` from the order, so a discount or a rupee price is reported as it happened.
@@ -37,7 +38,7 @@ Send only when **all** of these hold:
 
 1. The webhook's signature is valid and the event is `planet.order.paid` (Socioverse sends it only after payment **and** delivery).
 2. `status` is `paid`, `amount_cents` is a whole number above 0, and `provider` is not `free`. A complimentary order is not a sale.
-3. The order's `product_id` is one of the five above. Anything else is ignored.
+3. The order's `product_id` is one of those above. Anything else is ignored.
 4. The order carries `fbp`, `fbc` or `fbclid`. This site adds those only while the visitor's tracking is on, so their absence means the visitor declined, never answered where the law asks first, or did not come through this site. The sale is still recorded in the CRM; only Meta is not told.
 
 A repeat delivery sends the same `event_id`, so Meta counts the order once. A refund sends nothing to Meta: judge ads on the business's own orders with refunds taken out, never on Meta's count.
@@ -60,10 +61,10 @@ A token value is never printed, copied into a file or put in this repo.
    | Site | Dataset | Used by |
    |---|---|---|
    | `upnrunning` (the default; keeps today's setting names) | 1752106079190414 | every event sent today: Lead, Schedule, Purchase |
-   | `sightofanshul` | 1824206505534137 | only the five products above |
+   | `sightofanshul` | 1824206505534137 | only the products above |
 
    The existing names must keep their meaning, so SIGHT's events do not move. Test it: a Lunch, a free call and an AI setup sale still go to 1752106079190414, and none of them to the new dataset.
-2. **A product map**, a setting `growth_soa_products`: `{ "<Socioverse product id>": "one-chat", ... }`. The Socioverse ids exist once the five products are created in the store.
+2. **A product map**, a setting `growth_soa_products`: `{ "<Socioverse product id>": "one-chat", ... }`, with one entry for every product in the table of section 1, `business-pack` included. The Socioverse ids exist once the products are created in the store.
 3. **`onOrderPaid`** answers "other product" to everything except Lunch 1 today. Add a branch for the mapped products: record the buyer and the order once per order id, then send the event from section 1 if section 2 allows it. A buyer of these products is a contact with a tag, **not** a deal, or it would count as a SIGHT sale.
 4. **Consent.** The existing `consented()` looks for a context row that only upnrunning.in writes. For these products use rule 4 of section 2 instead.
 5. **`fbc`:** use the order's `fbc`; only when it is missing, build it from `fbclid`.
@@ -72,7 +73,7 @@ A token value is never printed, copied into a file or put in this repo.
 
 ### Socioverse
 
-1. **Create the five products** in the owner's store, with the prices above, and give their ids to the CRM. The $99 call is a paid booking.
+1. **Create the products of section 1, `business-pack` included,** in the owner's store, with the prices above, and give their ids to the CRM. The $99 call is a paid booking.
 2. **The buyer's browser.** Meta's reference lists `client_user_agent` as required for website events. The checkout does not record it, and `planet.order.paid` does not carry it. Save the user agent and IP address of the `create-checkout` request on the order, and add them to the paid webhook as `client_user_agent` and `client_ip_address` for the owner's own store only.
 3. **Nothing else.** The checkout already accepts all the tags this site adds (`utm_*`, `ad_id`, `adset_id`, `campaign_id`, `fbclid`, `gclid`, `fbp`, `fbc`), stores them on the order and returns them as `data.attribution`. Values are cut at 200 characters; this site leaves out a click id longer than that instead of sending a broken one.
 4. **A webhook subscription** to `planet.order.paid` from that store to `growth-intake`, signed with the secret the CRM already checks. Confirm it covers the store's workspace.

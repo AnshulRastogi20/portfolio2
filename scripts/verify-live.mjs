@@ -5,7 +5,7 @@
  *   node scripts/verify-live.mjs https://...      another copy of it (a preview, the Worker's own address)
  */
 import { readFileSync } from "node:fs";
-import { ORIGIN, pageFaults, readPage } from "./audit-pages.mjs";
+import { ORIGIN, pageFaults, readPage, wordFaults } from "./audit-pages.mjs";
 
 const at = (process.argv[2] ?? ORIGIN).replace(/\/$/, "");
 const get = (p) => fetch(at + p, { redirect: "manual", signal: AbortSignal.timeout(20_000), headers: { "user-agent": "Mozilla/5.0 (compatible; site-check)" } });
@@ -26,7 +26,8 @@ if (map.status !== 200 || !/xml/.test(map.headers.get("content-type") ?? "") || 
 await each(paths, async (p) => {
   const res = await get(p);
   if (res.status !== 200) return faults.push(`${p}: answers ${res.status}`);
-  faults.push(...pageFaults(readPage(await res.text(), p)));
+  const page = readPage(await res.text(), p);
+  faults.push(...pageFaults(page), ...wordFaults(page));
 });
 await each(["/no-such-page", "/blog/no-such-post", "/reviews/no-such-review"], async (p) => {
   const { status } = await get(p);

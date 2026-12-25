@@ -2,7 +2,8 @@
  * The question a page can honestly win in search, answered in its first lines (the way Socioverse's searchAnswers.ts does it). The answer
  * is true and useful on its own, and names the part only the page has: a complete yes or no ends the visit on Google.
  *
- * Every fact here is already on the page it stands on. Searches a month, from SE Ranking, 25 Dec 2026 (US / India, difficulty):
+ * Every fact here is already on the page it stands on, but one: that several people share his name is what Google showed for "anshul
+ * rastogi" on 25 Dec 2026 (a student in Connecticut, a CIO in Illinois, a YouTuber with the same name). Searches a month, from SE Ranking, 25 Dec 2026 (US / India, difficulty):
  *   anshul rastogi 20 / none (7), how to win a hackathon 140 / 260 (6 to 10), my startup failed 10 (7), instagram dm sales script 10 (6),
  *   free ai course for beginners 70 / 110 (53 to 90, hard). The other questions have no measured volume.
  * No answer on /workbook: it is part of the free course and stays free of anything else.

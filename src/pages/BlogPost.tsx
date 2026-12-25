@@ -56,7 +56,8 @@ const Post = ({ slug }: { slug: string }) => {
         const { data, error } = await supabase.from("blog_posts").select("*").eq("slug", slug).eq("published", true).maybeSingle();
         if (!isActive()) return;
         if (error) throw error;
-        if (!data) return setState(known ? "failed" : "missing");
+        // Taken down in /admin: the built copy goes too. It only stands in while the database cannot answer.
+        if (!data) return setState("missing");
         setPost({ slug: data.slug, title: plain(data.title), excerpt: plain(data.excerpt ?? ""), content: plain(data.content ?? ""), date: data.published_at ?? "", readTime: data.read_time ?? "", category: data.category ?? "", tags: data.tags ?? [], cover: data.cover_url, images: data.images ?? [] });
         setState("ready");
         const { data: others } = await supabase.from("blog_posts").select("slug,title,excerpt,published_at,read_time,category").eq("published", true).neq("slug", slug).limit(3);

@@ -10,6 +10,8 @@ export const ORIGIN = "https://www.sightofanshul.com";
 /** The course's own page: nothing to buy on it, and none of the site's links. */
 const NO_PITCH = "/workbook";
 const SELLS = /^\/(products|one-chat|ai-product|reel-factory|comment-to-customer|live-call|business-pack|buy)(\/|$)/;
+/** Posts and reviews are written in /admin. What is wrong with their words is a note, so it can never hold up a fix to the site. */
+const fromAdmin = (address) => /^\/(blog|reviews)\/./.test(address);
 /** Words a page's own part must have. A review page holds one quote. */
 const enough = (p) => (p.startsWith("/reviews/") ? 8 : 60);
 
@@ -49,13 +51,22 @@ export function readPage(html, address) {
     ids: new Set([...document.querySelectorAll("[id]")].map((e) => e.id)),
     links: [...document.querySelectorAll("#root a[href]")].map((a) => a.getAttribute("href")).filter((h) => !/^(mailto|tel):/.test(h)),
     files: [...document.querySelectorAll("#root img[src], #root source[srcset], head script[src], head link[rel=stylesheet]")].map((e) => e.getAttribute("src") ?? e.getAttribute("srcset") ?? e.getAttribute("href")),
+    frames: document.querySelectorAll("#root iframe").length,
     questions: [...document.querySelectorAll("[data-faq] > details > summary")].map(clean),
     schema,
     brokenSchema,
   };
 }
 
-/** Faults that show on the page alone. */
+/** Faults in the words of one page. */
+export function wordFaults(p) {
+  const out = [];
+  if (p.words < enough(p.address)) out.push(`${p.address}: has ${p.words} words without JavaScript`);
+  if (p.waiting) out.push(`${p.address}: is still loading or shows an error in the built file`);
+  return out;
+}
+
+/** Faults in how one page is made. */
 export function pageFaults(p) {
   const out = [];
   const bad = (what) => out.push(`${p.address}: ${what}`);
@@ -65,8 +76,6 @@ export function pageFaults(p) {
   if (p.canonicals !== 1 || p.canonical !== ORIGIN + p.address) bad(`names ${p.canonical || "no address"} as its own`);
   if (p.share.url !== p.canonical || p.share.title !== p.title || p.share.description !== p.description || !p.share.image || !p.card) bad("its share tags are missing or say something else");
   if (p.h1.length !== 1 || !p.h1[0]) bad(`has ${p.h1.length} main headings`);
-  if (p.words < enough(p.address)) bad(`has ${p.words} words without JavaScript`);
-  if (p.waiting) bad("is still loading or shows an error in the built file");
   if (p.hidden) bad(`hides ${p.hidden} parts until JavaScript runs`);
 
   if (p.brokenSchema) bad("has schema that does not parse");
@@ -86,15 +95,19 @@ export function pageFaults(p) {
   const asked = p.schema.filter((n) => n["@type"] === "FAQPage").flatMap((n) => n.mainEntity.map((q) => q.name));
   if (asked.join("|") !== p.questions.join("|")) bad("its FAQPage schema and the questions on the page differ");
   if (p.address === NO_PITCH && (/\$\d/.test(p.text) || p.links.some((h) => SELLS.test(h)))) bad("sells something");
+  // Its checkout frame gets the visit's ad tags from the browser, so it may only be made there, after Continue.
+  if (p.address === NO_PITCH && p.frames) bad("has the checkout frame in the built file, where the visitor's ad tags are not known");
   return out;
 }
 
 const filesIn = (dir, at = "") =>
   readdirSync(path.join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesIn(dir, `${at}/${e.name}`) : [`${at}/${e.name}`]));
 
-/** Every fault in a built site. An empty list means it can ship. */
+/** Every fault in a built site; none means it can ship. `notes` are for whoever wrote the post or the review. */
 export function auditSite(dist) {
   const out = [];
+  const notes = [];
+  const say = (address, what) => (fromAdmin(address) ? notes : out).push(`${address}: ${what}`);
   const read = (f) => readFileSync(path.join(dist, f), "utf8");
   const files = new Set(filesIn(dist));
   const pages = new Map();
@@ -112,12 +125,15 @@ export function auditSite(dist) {
     return p.address.startsWith("/reviews/") && !!real && real.h1[0] === p.h1[0];
   };
   const open = [...pages.values()].filter((p) => !p.noindex && !isCopy(p));
-  for (const p of open) out.push(...pageFaults(p));
+  for (const p of open) {
+    out.push(...pageFaults(p));
+    (fromAdmin(p.address) ? notes : out).push(...wordFaults(p));
+  }
 
   for (const what of ["title", "description"]) {
     const seen = new Map();
     for (const p of open) seen.set(p[what], [...(seen.get(p[what]) ?? []), p.address]);
-    for (const on of seen.values()) if (on.length > 1) out.push(`${on.join(", ")}: the same ${what}`);
+    for (const on of seen.values()) if (on.length > 1) (on.some(fromAdmin) ? notes : out).push(`${on.join(", ")}: the same ${what}`);
   }
 
   const linked = new Set();
@@ -126,12 +142,12 @@ export function auditSite(dist) {
       const to = new URL(href, ORIGIN + p.address);
       if (to.origin !== ORIGIN) continue;
       const at = to.pathname;
-      if (forwards(at)) out.push(`${p.address}: links to ${at}, which only forwards`);
-      else if (!pages.has(at) && !files.has(at)) out.push(`${p.address}: links to ${at}, which does not exist`);
-      else if (to.hash && !pages.get(at)?.ids.has(decodeURIComponent(to.hash.slice(1)))) out.push(`${p.address}: links to ${at}${to.hash}, and that part does not exist`);
+      if (forwards(at)) say(p.address, `links to ${at}, which only forwards`);
+      else if (!pages.has(at) && !files.has(at)) say(p.address, `links to ${at}, which does not exist`);
+      else if (to.hash && !pages.get(at)?.ids.has(decodeURIComponent(to.hash.slice(1)))) say(p.address, `links to ${at}${to.hash}, and that part does not exist`);
       if (at !== p.address && !p.noindex) linked.add(at);
     }
-    for (const src of p.files) if (src.startsWith("/") && !files.has(src)) out.push(`${p.address}: uses ${src}, which does not exist`);
+    for (const src of p.files) if (src.startsWith("/") && !files.has(src)) say(p.address, `uses ${src}, which does not exist`);
     if (p.share.image.startsWith(ORIGIN) && !files.has(p.share.image.slice(ORIGIN.length))) out.push(`${p.address}: its share picture does not exist`);
   }
   for (const p of open) if (!linked.has(p.address)) out.push(`${p.address}: no other page links to it`);
@@ -143,5 +159,5 @@ export function auditSite(dist) {
     else if (!open.some((p) => p.address === at)) out.push(`the sitemap lists ${at}, which is not a page for search`);
   }
   if (!files.has("/404.html") || !readPage(read("404.html"), "/404").noindex) out.push("404.html is missing or open to search");
-  return { faults: out, pages: open.length };
+  return { faults: out, notes, pages: open.length };
 }

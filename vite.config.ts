@@ -4,9 +4,12 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { auditSite } from "./scripts/audit-pages.mjs";
 import { prerender } from "./scripts/prerender.mjs";
-import { pullPosts } from "./scripts/pull-posts.mjs";
+import { pullContent } from "./scripts/pull-content.mjs";
 
-/** The posts are read first, then every page is written whole into its own file, then the files are checked. A fault stops the build. */
+/**
+ * The posts and reviews are read first, then every page is written whole into its own file, then the files are checked. A fault stops the
+ * build. Something in the words of a post or a review does not: it is printed, and the rest of the site still ships.
+ */
 function wholePages(): Plugin {
   let root = "";
   let out = "";
@@ -20,11 +23,12 @@ function wholePages(): Plugin {
       site = c.env;
     },
     buildStart: async () => {
-      await pullPosts({ url: site.VITE_SUPABASE_URL, key: site.VITE_SUPABASE_PUBLISHABLE_KEY, root });
+      await pullContent({ url: site.VITE_SUPABASE_URL, key: site.VITE_SUPABASE_PUBLISHABLE_KEY, root });
     },
     closeBundle: async () => {
       await prerender({ root, out });
-      const { faults, pages } = auditSite(out);
+      const { faults, notes, pages } = auditSite(out);
+      if (notes.length) console.warn(`To fix in /admin:\n${notes.join("\n")}`);
       if (faults.length) throw new Error(`The built pages have ${faults.length} faults:\n${faults.join("\n")}`);
       console.log(`${pages} pages written whole and checked`);
     },
