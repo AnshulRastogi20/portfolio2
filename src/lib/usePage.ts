@@ -12,6 +12,6 @@ export function usePage(path: string, own?: PageMeta | null) {
     setMeta('meta[property="og:title"]', title);
     setMeta('meta[property="og:description"]', description);
     setMeta('meta[property="og:url"]', ORIGIN + path);
-    setMeta('meta[property="og:image"]', ORIGIN + (image ?? "/og-image.jpg"));
+    setMeta('meta[property="og:image"]', ORIGIN + (image ?? "/og/home-hand.jpg"));
   }, [path, title, description, image]);
 }

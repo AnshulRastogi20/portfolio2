@@ -20,7 +20,7 @@ export const CATALOG: Record<Exclude<ProductId, "live-call">, CatalogEntry> = {
     name: "Run Your Company From One Chat",
     line: "I run my companies from one chat. Watch it for a day, then copy it.",
     inside: "The film of one real day, and a small starter setup for your own Claude app",
-    image: { src: "/media/anshul-still.webp", alt: "Anshul at his desk, looking at the camera", width: 1600, height: 900 },
+    image: { src: "/media/anshul-still.webp", alt: "Anshul at his desk, making a point with one hand", width: 1600, height: 900 },
   },
   "ai-product": {
     id: "ai-product",

@@ -70,7 +70,7 @@ const Resume = () => {
       <PageTop
         tone="on-amber"
         title="The resume."
-        aside={<img src="/media/anshul-square.webp" alt="Anshul Rastogi" width={800} height={800} fetchPriority="high" className="no-print mx-auto w-full max-w-[320px] rounded-[1.75rem]" />}
+        aside={<img src="/media/anshul-square.webp" alt="Anshul Rastogi" width={1080} height={1080} fetchPriority="high" className="no-print mx-auto w-full max-w-[320px] rounded-[1.75rem]" />}
         lead={<p>Founder and AI engineer who builds, ships and sells products end to end: engineering, pricing, SEO, paid ads and operations.</p>}>
         <div className="no-print mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
           <button type="button" onClick={() => window.print()} className="btn btn-main">

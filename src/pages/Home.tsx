@@ -111,18 +111,18 @@ const Home = () => {
   return (
     <>
       <section className="p-2 sm:p-3">
-        <div className="panel on-night relative isolate flex min-h-[calc(100svh-1rem)] flex-col justify-end !bg-[#1d0807] md:min-h-[min(calc(100svh-1.5rem),54rem)] md:justify-center">
-          <picture className="eye-open absolute inset-x-0 top-0 -z-10 block h-[64%] overflow-hidden md:left-auto md:h-full md:w-[80%]" style={{ "--ex": "58%" } as CSSProperties}>
-            <source media="(min-width: 768px)" srcSet="/media/anshul-wide.webp" />
-            <img src="/media/anshul-phone.webp" alt="Anshul Rastogi at his desk, looking at the camera" width={960} height={1047} fetchPriority="high" className="settle h-full w-full object-cover object-[50%_20%] md:object-[0%_30%]" />
+        <div className="panel on-night relative isolate flex min-h-[calc(100svh-1rem)] flex-col justify-end !bg-[#1d0807] lg:min-h-[min(calc(100svh-1.5rem),54rem)] lg:justify-center">
+          <picture className="eye-open absolute inset-x-0 top-0 -z-10 block aspect-square max-h-[100svh] w-full overflow-hidden lg:left-auto lg:aspect-auto lg:h-full lg:max-h-none lg:w-[80%]" style={{ "--ex": "58%" } as CSSProperties}>
+            <source media="(min-width: 1024px)" srcSet="/media/anshul-wide.webp" />
+            <img src="/media/anshul-square.webp" alt="Anshul Rastogi at his desk, making a point with one hand" width={1080} height={1080} fetchPriority="high" className="settle h-full w-full object-cover lg:object-[85%_30%] xl:object-[100%_30%]" />
           </picture>
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#1d0807_36%,rgb(29_8_7/0.55)_50%,transparent_66%)] md:bg-[linear-gradient(to_right,#1d0807_20%,rgb(29_8_7/0.86)_36%,rgb(29_8_7/0.25)_56%,transparent_70%)]" />
-          <div className="mx-auto w-full max-w-[1320px] px-5 pb-8 sm:px-10 md:py-28 lg:px-16">
-            <h1 className="t-hero max-w-[12ch] md:!text-[clamp(3.4rem,6.1vw,5.9rem)]">
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 aspect-square max-h-[100svh] w-full bg-[linear-gradient(to_top,#1d0807,rgb(29_8_7/0.5)_20%,transparent_42%)] lg:inset-0 lg:aspect-auto lg:max-h-none lg:bg-[linear-gradient(to_right,#1d0807_20%,rgb(29_8_7/0.8)_30%,rgb(29_8_7/0.25)_42%,transparent_52%)]" />
+          <div className="mx-auto w-full max-w-[1320px] px-5 pb-8 pt-[min(calc(100vw-7rem),60svh)] sm:px-10 lg:px-16 lg:py-28">
+            <h1 className="t-hero max-w-[9ch] md:!text-[clamp(3.4rem,6.1vw,5.9rem)]">
               <span className="relative z-10 block">See the problem</span>
               <span className="behind-line block text-brand">behind the problem.</span>
             </h1>
-            <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-muted-foreground md:mt-8 md:text-xl md:leading-relaxed">
+            <p className="mt-5 max-w-[40ch] lg:max-w-[32ch] text-lg leading-relaxed text-muted-foreground md:mt-8 md:text-xl md:leading-relaxed">
               I'm Anshul. I run several businesses on my own, and I sell founders the systems I run them with. From {priceOf("comment-to-customer")}.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 md:mt-10">

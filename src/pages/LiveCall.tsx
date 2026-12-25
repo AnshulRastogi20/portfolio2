@@ -38,7 +38,7 @@ const LiveCall = () => {
           <Rise>
             <div className="tray">
               <div className="shot aspect-[4/3]">
-                <img src="/media/anshul-still.webp" alt="Anshul at his desk, looking at the camera" width={1600} height={900} fetchPriority="high" />
+                <img src="/media/anshul-still.webp" alt="Anshul at his desk, making a point with one hand" width={1600} height={900} fetchPriority="high" />
               </div>
             </div>
           </Rise>

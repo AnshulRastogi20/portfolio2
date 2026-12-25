@@ -21,7 +21,7 @@ function pageHeads(): Plugin {
     content('property="og:title"', p.title);
     content('property="og:description"', p.description);
     content('property="og:url"', ORIGIN + route);
-    content('property="og:image"', ORIGIN + (p.image ?? "/og-image.jpg"));
+    content('property="og:image"', ORIGIN + (p.image ?? "/og/home-hand.jpg"));
     return html.replace("</head>", `  <link rel="canonical" href="${ORIGIN}${route}" />\n${p.hidden ? '    <meta name="robots" content="noindex" />\n' : ""}  </head>`);
   };
   let out = "dist";
