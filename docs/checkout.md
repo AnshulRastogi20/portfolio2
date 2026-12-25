@@ -61,7 +61,7 @@ While one is missing, every product reads as not on sale and the order route ans
 
 All of these, then one change that sets both switches:
 
-1. The owner has accepted the files. **This repo is public: files go to the private bucket `paid-products`**, at the paths in the catalogue, never into git. A new version gets a new folder (`v2`), so old links keep working through the catalogue.
+1. The owner has accepted the files. **This repo is public: files go to the private bucket `paid-products`**, at the paths in the catalogue, never into git. A new version gets a new folder (`v2`), so old links keep working through the catalogue. Where the catalogue has `claudePrompt`, open the final file and see that `PASTE-INTO-CLAUDE-CODE.md` is in it: the page lists it.
 2. The CRM half is live, so the buyer gets the email that `/delivery` promises.
 3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
 4. For `business-pack`: the owner has accepted the guide and all four products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.

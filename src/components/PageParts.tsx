@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CATALOG, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
 import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
@@ -49,14 +50,28 @@ export const FirstBuy = ({ id }: { id: ProductId }) => (
   </div>
 );
 
+/**
+ * The extra in every download: PASTE-INTO-CLAUDE-CODE.md. A page shows this only while its product has `claudePrompt` in
+ * server/pay/catalogue.js (tested). Who can use Claude Code: code.claude.com/docs/en/setup, read 25 December 2026.
+ */
+export const ClaudePrompt = ({ does, className = "" }: { does: string; className?: string }) => (
+  <p className={`flex max-w-[54ch] gap-3 leading-relaxed ${className}`}>
+    <Check aria-hidden="true" strokeWidth={2.5} className="mt-1 h-5 w-5 shrink-0" />
+    <span>
+      <b className="font-semibold">Extra: a copy-paste Claude Code prompt I made for you.</b> {does} Claude Code needs a paid Claude plan or API credit.
+    </span>
+  </p>
+);
+
 /** The buying point of a download. */
-export const GetIt = ({ id, title, text }: { id: ProductId; title: string; text: ReactNode }) => (
+export const GetIt = ({ id, title, text, children }: { id: ProductId; title: string; text: ReactNode; children?: ReactNode }) => (
   <section className="wrap pb-24 md:pb-36">
     <div id="get" className="panel on-amber grid gap-8 p-7 sm:p-12 md:grid-cols-2 md:gap-14 lg:p-16">
       <div>
         <Price id={id} className="text-7xl md:text-8xl" />
         <h2 className="t-title mt-8">{title}</h2>
         <p className="mt-4 max-w-[44ch] leading-relaxed text-muted-foreground md:text-lg">{text}</p>
+        {children}
       </div>
       <div className="self-end">
         <BuyPoint product={id} />

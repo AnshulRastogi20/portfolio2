@@ -5,7 +5,7 @@ import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
 import { priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
-import { FirstBuy, GetIt, PageTop } from "@/components/PageParts";
+import { ClaudePrompt, FirstBuy, GetIt, PageTop } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
 
 /** The steps and who covers them are the guide's own gap map, pages 4 and 5 (Sight job fce1dfc3). */
@@ -176,7 +176,9 @@ const BusinessPack = () => {
         </dl>
       </section>
 
-      <GetIt id={p.id} title="The guide, its five files and the four products" text={`One zip folder. Open the guide first: it tells you which file to use at each step. ${PACK_NO_FILM}`} />
+      <GetIt id={p.id} title="The guide, its five files and the four products" text={`One zip folder. Open the guide first: it tells you which file to use at each step. ${PACK_NO_FILM}`}>
+        <ClaudePrompt does="It finds the next step you are missing and does it with you." className="mt-6" />
+      </GetIt>
 
       <section className="wrap grid gap-8 pb-24 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14 md:pb-36">
         <h2 className="t-title">Before you pay</h2>

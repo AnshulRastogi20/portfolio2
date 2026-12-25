@@ -8,7 +8,7 @@ import { Answer } from "@/components/Answer";
 import { BuyButton, BuyPoint, priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { BtnArrow, Rise, useWait, Words } from "@/components/motion";
-import { FilmNote, Price, SetupOrSight } from "@/components/PageParts";
+import { ClaudePrompt, FilmNote, Price, SetupOrSight } from "@/components/PageParts";
 
 /**
  * /one-chat. Every time and message is from the records of Tuesday 22 December 2026; the sources are in the product's test record
@@ -148,6 +148,7 @@ const OneChat = () => {
                   </div>
                 ))}
               </dl>
+              <ClaudePrompt does="It sets up the folder with you and answers one real customer message." className="mt-7" />
             </div>
           </div>
           <figure>

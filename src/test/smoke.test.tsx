@@ -9,6 +9,7 @@ import { MOVED, ORIGIN, pageFiles, PAGES, sitemapXml } from "@/lib/pages";
 import { BLOG_POSTS } from "@/lib/posts";
 import { PRODUCTS_FOR_SALE, withoutUnfinished } from "@/lib/productsForSale";
 import { REVIEWS } from "@/lib/reviews";
+import { CATALOGUE } from "../../server/pay/catalogue.js";
 import { prefetchRoute, ROUTE_PATHS } from "@/lib/routes";
 
 // The database is unreachable in tests. Every page has to stand without it.
@@ -48,6 +49,15 @@ afterEach(cleanup);
 window.scrollTo = (() => Promise.resolve()) as never;
 
 describe("the site", () => {
+  it("lists the Claude Code prompt once on the page of each product that has it in its files, and nowhere else", async () => {
+    for (const p of PRODUCTS_FOR_SALE) {
+      const { container } = await open(`/${p.id}`);
+      const said = container.textContent!.match(/copy-paste Claude Code prompt/g)?.length ?? 0;
+      expect(said, p.id).toBe(CATALOGUE[p.id].claudePrompt ? 1 : 0);
+      cleanup();
+    }
+  }, 60000);
+
   it("opens every public page with one main heading, and every link inside the site leads to a real page", async () => {
     for (const path of PUBLIC) {
       const { container } = await open(path);

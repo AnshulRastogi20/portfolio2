@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { Answer } from "@/components/Answer";
 import { priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
-import { FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
+import { ClaudePrompt, FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
 import { ReelLoop } from "@/components/ReelLoop";
 import { Rise } from "@/components/motion";
 
@@ -111,7 +111,9 @@ const ReelFactory = () => {
       </section>
 
       <div className="pt-24 md:pt-36">
-        <GetIt id={p.id} title="The kit" text="A zip folder with the engine, three looks, two example reels and the guide. Yours to use for your own business." />
+        <GetIt id={p.id} title="The kit" text="A zip folder with the engine, three looks, two example reels and the guide. Yours to use for your own business.">
+        <ClaudePrompt does="It makes your first reel with you." className="mt-6" />
+      </GetIt>
       </div>
 
       <section className="wrap grid gap-8 pb-24 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14 md:pb-36">
