@@ -71,7 +71,7 @@ All of these, then one change that sets both switches:
 3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
 4. For `business-pack`: the owner has accepted the guide and all six products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
 5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout.
-6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. It refuses a payment it does not know.
+6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. It refuses a payment it does not know. Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
 7. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
 
 ## Trying it without money
