@@ -101,6 +101,21 @@ describe("the site", () => {
     }
   }, 30000);
 
+  // The owner, 25 December 2026: "1 triple 9 plus 400 monthly until we get the first 3 to 5 clients everywhere."
+  it("shows SIGHT at $1,999 plus $400 a month with its terms, and $4,999 only as the price after the founding clients", async () => {
+    for (const path of ["/", "/products", "/one-chat"]) {
+      const { container } = await open(path);
+      const text = container.textContent!;
+      expect(text, path).toContain("$1,999 for the install, plus $400 a month for support. The support runs for at least three months, and your own server, database and AI bills go to you directly.");
+      expect(text.split("$4,999").length, path).toBe(text.split("After them the install is $4,999, one time.").length);
+      expect(text, path).not.toMatch(/places? (is|are) left|first (three|four|five|\d) (companies|clients)/i);
+      expect(container.querySelector("s, del, .line-through"), path).toBeNull();
+      cleanup();
+    }
+    // Typed once: the pages read SIGHT_PRICE.
+    for (const file of ["src/pages/Home.tsx", "src/pages/Products.tsx", "src/components/PageParts.tsx"]) expect(readFileSync(file, "utf8"), file).not.toMatch(/[14],999|\$400/);
+  }, 30000);
+
   it("warms a page's code without throwing", () => {
     for (const p of ["/about", "/does-not-exist", "/"]) expect(() => prefetchRoute(p)).not.toThrow();
   });
