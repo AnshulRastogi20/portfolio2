@@ -100,8 +100,8 @@ const OneChat = () => {
       <section className="p-2 sm:p-3">
         <div className="panel on-night relative isolate flex min-h-[calc(100svh-1rem)] flex-col justify-end md:min-h-[min(calc(100svh-1.5rem),54rem)] md:justify-center">
           <picture className="eye-open absolute inset-x-0 top-0 -z-10 block h-[52%] overflow-hidden md:left-auto md:h-full md:w-[78%]" style={{ "--ex": "56%" } as CSSProperties}>
-            <source media="(min-width: 768px)" srcSet="/media/one-chat-hero.webp" />
-            <img src="/media/one-chat-hero-phone.webp" alt="Anshul at his desk, explaining with his hands" width={960} height={964} fetchPriority="high" className="settle h-full w-full object-cover object-[50%_10%] md:object-[0%_30%]" />
+            <source media="(min-width: 768px)" srcSet="/media/anshul-wide.webp" />
+            <img src="/media/anshul-one-chat-phone.webp" alt="Anshul at his desk, looking at the camera" width={960} height={964} fetchPriority="high" className="settle h-full w-full object-cover object-[50%_10%] md:object-[0%_30%]" />
           </picture>
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#141210_50%,rgb(20_18_16/0.5)_60%,transparent_74%)] md:bg-[linear-gradient(to_right,#141210_18%,rgb(20_18_16/0.86)_36%,rgb(20_18_16/0.2)_56%,transparent_70%)]" />
           <div className="mx-auto w-full max-w-[1320px] px-5 pb-7 sm:px-10 md:py-28 lg:px-16">

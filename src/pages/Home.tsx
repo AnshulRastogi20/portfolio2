@@ -113,8 +113,8 @@ const Home = () => {
       <section className="p-2 sm:p-3">
         <div className="panel on-night relative isolate flex min-h-[calc(100svh-1rem)] flex-col justify-end !bg-[#1d0807] md:min-h-[min(calc(100svh-1.5rem),54rem)] md:justify-center">
           <picture className="eye-open absolute inset-x-0 top-0 -z-10 block h-[64%] overflow-hidden md:left-auto md:h-full md:w-[80%]" style={{ "--ex": "58%" } as CSSProperties}>
-            <source media="(min-width: 768px)" srcSet="/media/hero.webp" />
-            <img src="/media/hero-phone.webp" alt="Anshul Rastogi at his desk, mid-sentence, looking at the camera" width={960} height={1047} fetchPriority="high" className="settle h-full w-full object-cover object-[50%_20%] md:object-[0%_30%]" />
+            <source media="(min-width: 768px)" srcSet="/media/anshul-wide.webp" />
+            <img src="/media/anshul-phone.webp" alt="Anshul Rastogi at his desk, looking at the camera" width={960} height={1047} fetchPriority="high" className="settle h-full w-full object-cover object-[50%_20%] md:object-[0%_30%]" />
           </picture>
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#1d0807_36%,rgb(29_8_7/0.55)_50%,transparent_66%)] md:bg-[linear-gradient(to_right,#1d0807_20%,rgb(29_8_7/0.86)_36%,rgb(29_8_7/0.25)_56%,transparent_70%)]" />
           <div className="mx-auto w-full max-w-[1320px] px-5 pb-8 sm:px-10 md:py-28 lg:px-16">
