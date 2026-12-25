@@ -1,5 +1,5 @@
 -- The Traffic tab's view leaves test visits out: rows from the test shop (props.test, src/tracking/track.ts) and visits a tester opened with
--- utm_source=sight-test. Same columns; replacing a view keeps its grants. Undo: supabase/rollbacks, same file name.
+-- utm_source=sight-test. Same columns, same grants. Undo: supabase/rollbacks, same file name.
 create or replace view public.site_events_30d with (security_invoker = on) as
   select event,
          path,
@@ -11,3 +11,6 @@ create or replace view public.site_events_30d with (security_invoker = on) as
      and not (props ? 'test')
      and coalesce(utm ->> 'utm_source', '') <> 'sight-test'
    group by 1, 2, 3;
+
+revoke all on public.site_events_30d from anon, authenticated;
+grant select on public.site_events_30d to authenticated, service_role;
