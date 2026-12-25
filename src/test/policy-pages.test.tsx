@@ -7,7 +7,6 @@ import type { ComponentType } from "react";
 import config from "../../vercel.json";
 import { Footer } from "@/components/Footer";
 import { Layout } from "@/components/Layout";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import { BLOG_POSTS } from "@/lib/data";
 import { inrPrice, PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
 import { ROUTE_PATHS } from "@/lib/routes";
@@ -83,7 +82,7 @@ describe("the pages a buyer needs", () => {
 
 it("every page names its own address as the canonical one", () => {
   expect(readFileSync("index.html", "utf8")).not.toContain('rel="canonical"');
-  render(<MemoryRouter initialEntries={["/terms"]}><ThemeProvider><Layout /></ThemeProvider></MemoryRouter>);
+  render(<MemoryRouter initialEntries={["/terms"]}><Layout /></MemoryRouter>);
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://www.sightofanshul.com/terms");
 });
 

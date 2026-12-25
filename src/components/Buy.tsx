@@ -1,0 +1,68 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BuyLink } from "@/tracking";
+import { productForSale, type ProductId } from "@/lib/productsForSale";
+import { SignupForm } from "./SignupForm";
+import { BtnArrow } from "./motion";
+
+export const priceOf = (id: ProductId) => `$${productForSale(id).price}`;
+export const isOpen = (id: ProductId) => productForSale(id).checkoutUrl !== null;
+
+/**
+ * The one action of a product page. With a working checkout it buys. Without one it goes to the "tell me" form at #get, so there is
+ * never a button that promises a purchase and cannot make it.
+ */
+export const BuyButton = ({ product, className = "", arrow = false, children }: { product: ProductId; className?: string; arrow?: boolean; children?: ReactNode }) =>
+  isOpen(product) ? (
+    <BuyLink product={product} className={`btn btn-main ${className}`}>
+      {children ?? `Get it for ${priceOf(product)}`} {arrow && <BtnArrow />}
+    </BuyLink>
+  ) : (
+    <a href="#get" className={`btn btn-main ${className}`}>
+      Tell me when it opens {arrow && <BtnArrow />}
+    </a>
+  );
+
+/** The buying point itself: the button, or the form that stands in for it. */
+export const BuyPoint = ({ product, children }: { product: ProductId; children?: ReactNode }) =>
+  isOpen(product) ? (
+    <BuyLink product={product} className="btn btn-main w-full">
+      {children ?? `Get it for ${priceOf(product)}`}
+    </BuyLink>
+  ) : (
+    <SignupForm context={`product:${product}`} ctaLabel="Tell me when it opens" label="It is not on sale yet. Leave your email:" />
+  );
+
+/** Name, price and the button, once the first one has scrolled away. Gone again while the buying point or the footer is on screen. */
+export const StickyBuy = ({ product, name, after }: { product: ProductId; name: string; after: string }) => {
+  const [show, setShow] = useState(false);
+  const seen = useRef({ first: true, get: false, foot: false });
+  useEffect(() => {
+    const first = document.getElementById(after);
+    const get = document.getElementById("get");
+    const foot = document.querySelector("footer");
+    if (!first || !get) return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) seen.current[e.target === get ? "get" : e.target === foot ? "foot" : "first"] = e.isIntersecting;
+      setShow(!seen.current.first && !seen.current.get && !seen.current.foot);
+    });
+    io.observe(first);
+    io.observe(get);
+    if (foot) io.observe(foot);
+    return () => io.disconnect();
+  }, [after]);
+  return (
+    <div
+      data-place="buy bar"
+      // Hidden from the keyboard and screen readers as well while it is off screen.
+      className={`fixed inset-x-3 bottom-3 z-30 mx-auto max-w-[720px] rounded-full bg-background shadow-[0_16px_48px_-12px_hsl(30_30%_8%/0.5)] transition-[transform,visibility] duration-500 [transition-timing-function:var(--ease)] ${show ? "visible translate-y-0" : "invisible translate-y-[150%]"}`}
+    >
+      <div className="flex items-center justify-between gap-4 py-2 pl-6 pr-2">
+        <p className="min-w-0 leading-tight">
+          <span className="hidden font-medium sm:block">{name}</span>
+          <span className="font-display text-xl font-semibold">{priceOf(product)}</span>
+        </p>
+        <BuyButton product={product} className="btn-sm" />
+      </div>
+    </div>
+  );
+};

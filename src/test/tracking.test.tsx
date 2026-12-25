@@ -59,6 +59,11 @@ const sent = () => {
   window.dispatchEvent(new Event("pagehide"));
   return siteRows;
 };
+/** Closes the page as a browser does. Without the pagehide its queue stays, and its timer delivers into a later test. */
+const leave = () => {
+  window.dispatchEvent(new Event("pagehide"));
+  cleanup();
+};
 const rows = (event: string) => sent().filter((r) => r.event === event);
 /** Clicks, and returns the address the browser would have followed. */
 const follow = (el: HTMLElement) => {
@@ -83,9 +88,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  // Empty this page's queue now, or its timer delivers into the next test.
-  window.dispatchEvent(new Event("pagehide"));
-  cleanup();
+  leave();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -184,7 +187,7 @@ describe("consent", () => {
     expect(sent()).toHaveLength(0);
     expect(metaEvents()).toHaveLength(1); // the landing, before the choice
 
-    cleanup();
+    leave();
     await load("/");
     expect(sent()).toHaveLength(0);
     expect(pixelCalls()).toHaveLength(0);
@@ -192,7 +195,7 @@ describe("consent", () => {
 
   it("?notrack=1 switches the browser off for good and never shows the question", async () => {
     await load("/?notrack=1");
-    cleanup();
+    leave();
     await load("/about");
     expect(sent()).toHaveLength(0);
     expect(pixelCalls()).toHaveLength(0);
@@ -265,7 +268,7 @@ describe("the ad tags", () => {
     expect(Object.fromEntries(follow(screen.getByText("Store")).searchParams)).toEqual(TAGS);
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Accept" })));
     expect(sessionStorage.getItem("soa.tags")).toContain("CLICK.1");
-    cleanup();
+    leave();
     const m = await load("/about", {}, () => <Links />); // a reload without the tags in the address
     expect(follow(screen.getByText("Store")).searchParams.get("fbclid")).toBe("CLICK.1");
     await act(async () => m.askAgain());
@@ -276,7 +279,7 @@ describe("the ad tags", () => {
 
   it("survive a reload where the visitor has not answered and tracking is on by default", async () => {
     await load(`/${AD}`, {}, () => <Links />);
-    cleanup();
+    leave();
     await load("/about", {}, () => <Links />);
     const got = follow(screen.getByText("Store")).searchParams;
     expect(got.get("fbclid")).toBe("CLICK.1");

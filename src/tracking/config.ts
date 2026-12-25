@@ -24,7 +24,7 @@ export const isPrivatePath = (path: string): boolean => /^\/admin(\/|$)/.test(pa
  * Routes that only forward to another page. They are not a page view: the page they land on is. Add a route here when it becomes a
  * client-side redirect.
  */
-export const isRedirectPath = (path: string): boolean => /^\/uses\/?$/.test(path) || /^\/courses\/[^/]+/.test(path);
+export const isRedirectPath = (path: string): boolean => /^\/(uses|shop|resume\.pdf)(\/|$)/.test(path) || /^\/courses\/[^/]+/.test(path);
 
 /** "/about/" and "/about" are one page. */
 export const cleanPath = (path: string): string => path.replace(/\/+$/, "") || "/";

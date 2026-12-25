@@ -1,280 +1,251 @@
-/* Font <link>s live in index.html - @import here blocked rendering on a
-   request the browser could not discover until this file had downloaded. */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------------------------------------------------------------------------
-   Sight of Anshul - the amber system.
-   Settled 2026-08-17, recorded in Assets/brand/sightofanshul/BRAND-BRIEF.md §10.
-   Do not reopen it.
-
-     Ink         #16181C   ->  220 12% 10%
-     Amber       #F5B642   ->   39 90% 61%
-     Deep amber  #8A5A00   ->   39 100% 27%
-     Paper       #F6F7F5   ->   90 11% 96%
-     Border      #DCDFD9   ->   90  9% 86%
-
-   The palette is deliberately shared with the AI Sight course, so the personal
-   brand and the course read as one system.
-
-   Amber at 61% lightness is a surface and a button colour, not body text: on
-   paper it clears about 1.9:1, which fails everything. So `--brand-text` is a
-   separate token - deep amber on paper, full amber on plate - and every piece
-   of amber *type* goes through it. The PorcelainBlue / Anton system is retired.
+   Sight of Anshul, brand v7 (owner, 15 Dec 2026).
+   White page, ink type, amber leads. Teal and plum support it (owner, 24 Dec 2026: "some little bit more colors"); both are taken from
+   the framed prints on his own wall, the ones behind him in the photos. They fill whole panels, never buttons or links.
+   Amber is a fill, never small
+   type on white: type goes through --brand-text (deep amber).
+   There is no dark mode. `.cinema` turns one chosen section into the dark
+   cinematic palette by swapping the same tokens.
 --------------------------------------------------------------------------- */
-
 @layer base {
   :root {
-    /* Paper */
-    --background: 90 11% 96%;
+    --background: 0 0% 100%;
     --foreground: 220 12% 10%;
-
-    --card: 90 14% 98%;
+    --paper: 90 11% 96%;
+    --card: 0 0% 100%;
     --card-foreground: 220 12% 10%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 220 12% 10%;
-
-    /* Amber. Ink sits on top of it, which is the high-contrast pairing. */
     --primary: 39 90% 61%;
     --primary-foreground: 220 12% 10%;
     --primary-glow: 39 95% 72%;
-
-    --secondary: 90 10% 91%;
+    --secondary: 90 11% 96%;
     --secondary-foreground: 220 12% 10%;
-
-    --muted: 90 10% 92%;
-    --muted-foreground: 220 8% 38%;
-
-    /* Deep amber - the readable amber, for type and rules on paper. */
+    --muted: 90 10% 93%;
+    --muted-foreground: 220 8% 34%;
     --accent: 39 100% 27%;
     --accent-foreground: 90 11% 96%;
-
-    --gold: 39 100% 30%;
+    --gold: 39 100% 27%;
     --gold-foreground: 90 11% 96%;
-
-    /* Amber that is safe to set type in, on this surface. */
-    --brand-text: 39 100% 30%;
-    --brand-text-2: 39 82% 42%;
-
-    --destructive: 0 65% 44%;
-    --destructive-foreground: 90 11% 96%;
-
-    --border: 90 9% 86%;
-    --input: 90 9% 84%;
-    --ring: 39 90% 61%;
-
+    --brand-text: 39 100% 27%;
+    --brand-text-2: 39 100% 27%;
+    --destructive: 0 65% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 90 7% 86%;
+    --input: 220 6% 55%;
+    --ring: 39 100% 27%;
     --radius: 1rem;
-
-    --gradient-hero:
-      radial-gradient(ellipse 80% 60% at 50% 0%, hsl(39 90% 61% / 0.20), transparent 62%),
-      radial-gradient(ellipse 60% 50% at 82% 100%, hsl(39 100% 27% / 0.08), transparent 60%);
-    --gradient-mesh: linear-gradient(135deg, hsl(39 90% 61% / 0.12), hsl(39 100% 27% / 0.06));
-    --gradient-gold: linear-gradient(135deg, hsl(39 100% 30%), hsl(39 82% 45%));
-    --shadow-elegant: 0 20px 60px -20px hsl(220 12% 10% / 0.16);
-    --shadow-glow: 0 0 80px hsl(39 90% 61% / 0.35);
+    --gradient-hero: none;
+    --gradient-mesh: none;
+    --gradient-gold: none;
+    --shadow-elegant: 0 18px 48px -24px hsl(220 12% 10% / 0.28);
+    --shadow-glow: none;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .dark {
-    /* Plate. Ink, pushed a little further down so cards can sit at ink. */
-    --background: 220 13% 7%;
-    --foreground: 90 11% 96%;
+  .cinema {
+    --background: 30 11% 7%;
+    --foreground: 38 37% 90%;
+    --paper: 30 8% 12%;
+    --card: 34 8% 11%;
+    --primary: 32 78% 60%;
+    --primary-foreground: 30 11% 7%;
+    --muted-foreground: 36 12% 68%;
+    --brand-text: 32 78% 60%;
+    --border: 32 8% 22%;
+    --input: 32 8% 45%;
+    --ring: 32 78% 60%;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    color-scheme: dark;
+  }
 
-    --card: 220 12% 11%;
-    --card-foreground: 90 11% 96%;
-
-    --popover: 220 13% 9%;
-    --popover-foreground: 90 11% 96%;
-
+  /* Whole-panel colours. Each remaps the same tokens, so any part of the site works on any of them. */
+  .on-amber {
+    --background: 39 90% 61%;
+    --foreground: 220 12% 10%;
+    --primary: 220 12% 10%;
+    --primary-foreground: 0 0% 100%;
+    --muted-foreground: 34 45% 16%;
+    --brand-text: 220 12% 10%;
+    --border: 36 60% 44%;
+    --ring: 220 12% 10%;
+  }
+  .on-teal, .on-plum, .on-night {
+    --foreground: 38 37% 93%;
     --primary: 39 90% 61%;
     --primary-foreground: 220 12% 10%;
-    --primary-glow: 39 95% 74%;
-
-    --secondary: 220 11% 14%;
-    --secondary-foreground: 90 11% 96%;
-
-    --muted: 220 10% 15%;
-    --muted-foreground: 90 6% 64%;
-
-    --accent: 39 90% 61%;
-    --accent-foreground: 220 12% 10%;
-
-    --gold: 39 90% 61%;
-    --gold-foreground: 220 12% 10%;
-
-    --brand-text: 39 90% 61%;
-    --brand-text-2: 39 95% 76%;
-
-    --destructive: 0 70% 55%;
-    --destructive-foreground: 90 11% 96%;
-
-    --border: 220 10% 18%;
-    --input: 220 10% 17%;
+    --brand-text: 39 90% 66%;
     --ring: 39 90% 61%;
-
-    --gradient-hero:
-      radial-gradient(ellipse 80% 60% at 50% 0%, hsl(39 90% 55% / 0.18), transparent 62%),
-      radial-gradient(ellipse 60% 50% at 82% 100%, hsl(39 80% 40% / 0.10), transparent 60%);
-    --gradient-mesh: linear-gradient(135deg, hsl(39 80% 45% / 0.14), hsl(39 60% 30% / 0.10));
-    --gradient-gold: linear-gradient(135deg, hsl(39 90% 61%), hsl(39 95% 76%));
-    --shadow-elegant: 0 20px 60px -20px hsl(0 0% 0% / 0.55);
-    --shadow-glow: 0 0 80px hsl(39 90% 55% / 0.22);
+    color-scheme: dark;
   }
-}
+  .on-teal { --background: 178 72% 17%; --muted-foreground: 170 22% 78%; --border: 178 45% 28%; --input: 175 25% 55%; }
+  .on-plum { --background: 330 52% 19%; --muted-foreground: 335 24% 80%; --border: 330 34% 31%; --input: 332 22% 58%; }
+  .on-night { --background: 30 11% 7%; --muted-foreground: 36 12% 70%; --border: 32 8% 22%; --input: 32 8% 45%; }
+  .on-morning { --background: 42 92% 86%; --muted-foreground: 34 30% 24%; --border: 40 50% 70%; }
+  /* White card, also inside a dark panel: takes every light value back. */
+  .on-noon {
+    --background: 0 0% 100%;
+    --foreground: 220 12% 10%;
+    --primary: 39 90% 61%;
+    --primary-foreground: 220 12% 10%;
+    --muted-foreground: 220 8% 34%;
+    --brand-text: 39 100% 27%;
+    --border: 90 7% 86%;
+    --input: 220 6% 55%;
+    --ring: 39 100% 27%;
+    color-scheme: light;
+  }
+  .on-amber, .on-teal, .on-plum, .on-night, .on-morning, .on-noon { background-color: hsl(var(--background)); color: hsl(var(--foreground)); }
 
-@layer base {
   * {
     @apply border-border;
   }
 
-  /* No scroll-behavior here: Lenis drives scrolling, and native smooth
-     scrolling fights it for control of the same scroll position. */
-  html {
-    scroll-behavior: auto;
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, sans-serif;
-    font-feature-settings: 'cv11', 'ss01', 'ss03';
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Clash Display', 'Satoshi', system-ui, sans-serif;
+    font-family: 'Clash Display', 'Arial Narrow', system-ui, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+    word-spacing: 0.1em;
+    text-wrap: balance;
   }
 
-  .font-display {
-    font-family: 'Clash Display', 'Satoshi', system-ui, sans-serif;
-  }
-
-  .font-mono {
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  /* Grain texture overlay. Promoted to its own layer so the compositor
-     never has to repaint it while the page scrolls underneath. */
-  .grain::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.04;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    transform: translateZ(0);
-    will-change: transform;
-  }
+  .font-display { word-spacing: 0.1em; }
+  p { text-wrap: pretty; }
+  ::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
+  /* Room for the sticky header when a link jumps down the page. */
+  [id] { scroll-margin-top: 6rem; }
 }
 
+/* The parts every page is built from. */
 @layer components {
-  /* backdrop-filter is the single most expensive thing you can put on a
-     scrolling element - the blur is recomputed every frame the backdrop
-     moves. There were 15+ blurred cards on the homepage alone, so the cards
-     now use an opaque-enough card colour that reads the same, and the blur
-     is reserved for the handful of elements that actually float over moving
-     content (nav, overlays) via .glass-blur. */
-  .glass {
-    @apply bg-card/80 border border-border/50;
-  }
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
+  .band { @apply py-24 md:py-36; }
 
-  .glass-strong {
-    @apply bg-card/90 border border-border;
-  }
+  .t-hero { font-size: clamp(2.75rem, 1.7rem + 4vw, 4.75rem); line-height: 1; letter-spacing: -0.025em; }
+  .t-title { font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.4rem); line-height: 1.04; }
+  .t-name { font-size: clamp(1.3rem, 1.2rem + 0.5vw, 1.6rem); line-height: 1.2; }
+  .t-lead { @apply text-lg leading-relaxed text-muted-foreground; max-width: 58ch; }
+  .t-small { @apply text-sm leading-normal text-muted-foreground; }
+  .text-brand { color: hsl(var(--brand-text)); }
 
-  .glass-blur {
-    @apply backdrop-blur-xl;
+  .btn {
+    @apply inline-flex min-h-[56px] items-center justify-center gap-4 whitespace-nowrap rounded-full px-7 text-base font-semibold;
+    transition: background-color 300ms var(--ease), box-shadow 300ms var(--ease), transform 300ms var(--ease);
   }
+  .btn:active { transform: scale(0.98); }
+  .btn-main { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+  .btn-line { box-shadow: inset 0 0 0 1.5px hsl(var(--foreground) / 0.3); color: hsl(var(--foreground)); }
+  .btn-line:hover { box-shadow: inset 0 0 0 1.5px hsl(var(--foreground)); }
+  .btn-sm { @apply min-h-[44px] px-5 text-[0.95rem]; }
+  /* The arrow has its own seat inside the button and moves in it. */
+  .btn:has(.btn-arrow) { @apply pr-2; }
+  .btn-arrow { @apply grid h-10 w-10 shrink-0 place-items-center rounded-full; background: hsl(var(--primary-foreground) / 0.12); transition: transform 500ms var(--ease), background-color 300ms; }
+  .btn-line .btn-arrow { background: hsl(var(--foreground) / 0.1); }
+  .btn-arrow svg { @apply h-[18px] w-[18px]; transition: transform 500ms var(--ease); }
+  :is(.btn, .group):hover .btn-arrow svg { transform: translateX(3px); }
+  :is(.btn, .group):hover .btn-arrow { transform: scale(1.06); }
 
-  /* Goes through --brand-text, not --primary: raw amber type on paper is
-     unreadable, and "nobody leaves this site feeling stupid" starts with
-     being able to read it. */
-  .text-gradient {
-    background: linear-gradient(135deg, hsl(var(--brand-text)), hsl(var(--brand-text-2)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
+  /* A picture set in a tray: tinted shell, tighter inner radius. */
+  .tray { @apply rounded-[1.75rem] p-2; background: hsl(var(--foreground) / 0.07); box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.06); }
+  .tray > .shot { border-radius: 1.3rem; }
+  .panel { @apply overflow-hidden rounded-[1.75rem] md:rounded-[2.25rem]; }
 
-  .text-gradient-gold {
-    background: var(--gradient-gold);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+  .link {
+    text-decoration: underline;
+    text-decoration-color: hsl(var(--primary));
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 180ms;
   }
+  .link:hover { text-decoration-color: currentColor; }
 
-  /* Amber type, flat. Same readability contract as .text-gradient. */
-  .text-brand {
-    color: hsl(var(--brand-text));
-  }
+  .shot { @apply overflow-hidden rounded-2xl bg-secondary; }
+  .shot img { @apply block h-full w-full object-cover; }
 
-  .grid-bg {
-    background-image:
-      linear-gradient(hsl(var(--border) / 0.5) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--border) / 0.5) 1px, transparent 1px);
-    background-size: 60px 60px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent);
-  }
-
-  /* transition-all re-animated every property on the card, blur included.
-     Only the transform actually moves. */
-  .hover-lift {
-    @apply hover:-translate-y-1;
-    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .magnetic-btn {
-    @apply relative overflow-hidden transition-all duration-300;
-  }
-
-  .scroll-progress {
-    transform-origin: 0%;
-  }
-
-  .marquee {
-    animation: marquee 40s linear infinite;
-    will-change: transform;
-  }
+  /* Used by /admin only. */
+  .glass { @apply border border-border bg-card; }
+  .glass-strong { @apply border border-border bg-card; }
+  .text-gradient { color: hsl(var(--brand-text)); }
+  .hover-lift { transition: transform 200ms; }
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
+/* ---- Motion. Everything is readable without it: nothing starts hidden unless the script that shows it is already running. ---- */
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+/* Opening: the photo is seen through an eye that opens, and the second line steps out from behind the first. */
+@media (prefers-reduced-motion: no-preference) {
+  .eye-open { animation: eye-open 1500ms cubic-bezier(0.7, 0, 0.15, 1) backwards; }
+  .settle { animation: settle 2400ms var(--ease) backwards; }
+  .arrive { animation: arrive 700ms var(--ease) backwards; }
+  .behind-line { animation: behind-line 1200ms var(--ease) 350ms backwards; }
 }
+@keyframes eye-open {
+  from { clip-path: ellipse(34% 0.6% at var(--ex, 62%) 38%); }
+  35% { clip-path: ellipse(40% 9% at var(--ex, 62%) 38%); }
+  to { clip-path: ellipse(150% 150% at var(--ex, 62%) 38%); }
+}
+@keyframes arrive { from { transform: translateY(14px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes settle { from { transform: scale(1.12); } to { transform: none; } }
+@keyframes behind-line { from { transform: translateY(-0.92em) scale(0.94); filter: blur(10px); opacity: 0.25; } to { transform: none; filter: none; opacity: 1; } }
 
-.animate-float { animation: float 6s ease-in-out infinite; }
+/* The lens: what is behind shows only through it. */
+.lens { clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); }
+.lens-open { transition: clip-path 1000ms cubic-bezier(0.7, 0, 0.15, 1); }
+.lens-follow { transition: clip-path 260ms var(--ease); }
 
-/* Custom cursor */
-/* No mix-blend-mode: a blended full-viewport layer at z-index 9999 forces the
-   whole page to re-composite on every cursor move, which is every frame. */
-.cursor-dot, .cursor-ring {
-  position: fixed;
-  top: 0; left: 0;
-  pointer-events: none;
-  z-index: 9999;
-  border-radius: 9999px;
-  transform: translate(-50%, -50%);
-  will-change: transform;
+/* Pictures rise into place once. .wait is added by script only when the picture is still below the screen. */
+.rise { transition: transform 1000ms var(--ease), opacity 700ms var(--ease); }
+.rise.wait { transform: translateY(56px) rotate(var(--tilt, 0deg)) scale(0.96); opacity: 0; }
+
+/* Words that arrive as if typed. */
+.typed span { transition: opacity 120ms linear; transition-delay: calc(var(--i) * 55ms); }
+.typed.wait span { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item { animation: menu-item 600ms var(--ease) backwards; animation-delay: calc(var(--i) * 45ms); }
+  @supports (animation-timeline: view()) {
+    /* A sentence lights up word by word as it is read down the page. */
+    .lit { view-timeline: --lit block; }
+    .lit span { animation: lit linear both; animation-timeline: --lit; animation-range: cover calc(18% + var(--p) * 30%) cover calc(26% + var(--p) * 30%); }
+    /* The picture inside a tray drifts a little slower than the page. */
+    .drift { transform-origin: 0 0; animation: drift linear both; animation-timeline: view(block); }
+  }
 }
-.cursor-dot {
-  width: 6px; height: 6px;
-  background: hsl(var(--primary));
-}
-.cursor-ring {
-  width: 36px; height: 36px;
-  border: 1.5px solid hsl(var(--primary) / 0.7);
-}
-/* Pointer-less devices never see it, so never run it. */
-@media (max-width: 768px), (hover: none), (pointer: coarse) {
-  .cursor-dot, .cursor-ring { display: none; }
+@keyframes menu-item { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lit { from { opacity: 0.32; } to { opacity: 1; } }
+@keyframes drift { from { transform: scale(1.07) translateY(-6%); } to { transform: scale(1.07); } }
+
+/* The light of the day on /one-chat. */
+.day { transition: background-color 1100ms var(--ease), color 700ms var(--ease); }
+.day .soft { transition: color 700ms var(--ease); }
+.tick { animation: tick 700ms var(--ease); }
+@keyframes tick { from { transform: translateY(0.35em); opacity: 0; filter: blur(8px); } to { transform: none; opacity: 1; filter: none; } }
+
+/* Panels that stack as you scroll. Only where a whole panel fits on the screen. */
+@media (min-height: 700px) {
+  .stack > li { position: sticky; top: calc(5.5rem + var(--i) * 0.7rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -282,4 +253,12 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* "Save as PDF" on /resume prints the page as a plain document. */
+@media print {
+  header, footer, .no-print { display: none !important; }
+  .panel { background: none !important; color: #000 !important; border-radius: 0; }
+  .band, .panel > div { padding-block: 0.5rem !important; }
+  article { break-inside: avoid; }
 }

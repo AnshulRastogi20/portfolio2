@@ -12,15 +12,16 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['Clash Display', 'Satoshi', 'system-ui', 'sans-serif'],
+        display: ['Clash Display', 'Arial Narrow', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        mono: ['ui-monospace', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
+        paper: "hsl(var(--paper))",
         foreground: "hsl(var(--foreground))",
         primary: {
           DEFAULT: "hsl(var(--primary))",

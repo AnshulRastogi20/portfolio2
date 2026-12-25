@@ -1,120 +1,100 @@
 import { useState } from "react";
-import { Award, Star, ExternalLink } from "lucide-react";
-import { Reveal } from "@/components/PageTransition";
-import { Counter } from "@/components/Counter";
-import { ACHIEVEMENTS } from "@/lib/data";
+import { PageTop } from "@/components/PageParts";
+import { Rise } from "@/components/motion";
+import { ACHIEVEMENTS, RECEIPTS } from "@/lib/data";
+import { usePage } from "@/lib/usePage";
 
 const FILTERS = ["All", "Ventures", "Awards", "Certifications", "Recognition"];
 
 const Achievements = () => {
+  usePage("/achievements");
   const [filter, setFilter] = useState("All");
-  const visible = filter === "All" ? ACHIEVEMENTS : ACHIEVEMENTS.filter((a) => a.category === filter);
-  const featured = ACHIEVEMENTS.filter((a) => a.featured);
+  const certificates = ACHIEVEMENTS.filter((a) => a.imageUrl);
+  const visible = ACHIEVEMENTS.filter((a) => filter === "All" || a.category === filter);
 
   return (
     <>
-      <section className="container py-20">
-        <Reveal>
-          <p className="font-mono text-xs uppercase tracking-widest text-brand mb-4">// Achievements</p>
-          <h1 className="font-display text-5xl md:text-7xl font-bold leading-[0.95] mb-6 max-w-4xl">
-            Certificates, awards, <br />
-            <span className="text-gradient">and proof of work.</span>
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl">
-            Receipts of curiosity. Each one represents real hours of focus.
-          </p>
-        </Reveal>
+      <PageTop tone="on-amber" title="Certificates, awards," behind="and proof of work." lead={<p>Receipts of curiosity. Each one represents real hours of focus.</p>} />
 
-        {/* Counters */}
-        <div className="grid grid-cols-3 gap-4 mt-14 max-w-2xl">
-          {[
-            { v: ACHIEVEMENTS.filter(a => a.category === "Certifications").length, l: "Certifications" },
-            { v: ACHIEVEMENTS.filter(a => a.category === "Awards").length, l: "Awards" },
-            { v: ACHIEVEMENTS.filter(a => a.category === "Recognition").length, l: "Recognition" },
-          ].map((s) => (
-            <div key={s.l} className="glass rounded-2xl p-5">
-              <div className="font-display text-4xl font-bold text-gradient">
-                <Counter to={s.v} />
-              </div>
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mt-1">{s.l}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* FEATURED CAROUSEL */}
-      <section className="container py-12">
-        <Reveal>
-          <h2 className="font-display text-2xl font-bold mb-6 flex items-center gap-3">
-            <Star className="w-5 h-5 text-gold fill-gold" /> Featured
-          </h2>
-        </Reveal>
-        <div className="flex gap-5 overflow-x-auto pb-6 snap-x snap-mandatory" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-          {featured.map((a, i) => (
-            <Reveal key={a.title} delay={i * 0.08}>
-              <a href={a.link || undefined} className={`snap-start shrink-0 w-[320px] md:w-[420px] glass-strong rounded-3xl p-8 hover-lift hover:border-gold/50 transition-colors block ${a.link ? "cursor-pointer" : ""}`}>
-              <div className="aspect-[4/3] rounded-2xl bg-gradient-to-br from-primary/20 to-gold/20 mb-6 flex items-center justify-center relative overflow-hidden">
-                  {a.imageUrl ? (
-                    <img loading="lazy" decoding="async" src={a.imageUrl} alt={a.title} className="absolute inset-0 w-full h-full object-contain bg-white" />
-                  ) : (
-                    <>
-                      <div className="absolute inset-0 grid-bg opacity-40" />
-                      <Award className="w-20 h-20 text-gold relative" />
-                    </>
-                  )}
-                </div>
-                <span className="font-mono text-xs uppercase tracking-wider text-gold">{a.category}</span>
-                <h3 className="font-display text-xl font-bold mt-2 mb-1">{a.title}</h3>
-                <p className="text-sm text-muted-foreground">{a.issuer} · {a.date}</p>
-                {a.description && <p className="text-xs text-muted-foreground mt-2">{a.description}</p>}
-                {a.link && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-brand mt-3">
-                    <ExternalLink className="w-3 h-3" /> View
-                  </span>
-                )}
-              </a>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* FILTER + GRID */}
-      <section className="container py-20">
-        <div className="flex flex-wrap gap-2 mb-10">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-5 h-10 rounded-full text-sm font-medium transition-colors ${filter === f ? "bg-primary text-primary-foreground" : "glass hover:border-primary/40"}`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visible.map((a, i) => (
-            <Reveal key={a.title + i} delay={i * 0.04}>
-              <a href={a.link || undefined} className={`glass rounded-3xl p-7 h-full hover-lift hover:border-primary/40 transition-colors block ${a.link ? "cursor-pointer" : ""}`}>
-                {a.imageUrl && (
-                  <div className="aspect-[16/10] rounded-2xl mb-5 overflow-hidden bg-white">
-                    <img loading="lazy" decoding="async" src={a.imageUrl} alt={a.title} className="w-full h-full object-contain" />
+      <section className="wrap band">
+        <h2 className="sr-only">Certificates</h2>
+        <ul className="grid gap-5 md:grid-cols-3">
+          {certificates.map((a, i) => (
+            <li key={a.title}>
+              <Rise delay={i * 90}>
+                <figure>
+                  <div className="tray">
+                    <div className="shot aspect-[4/3] !bg-white p-3">
+                      <img src={a.imageUrl} alt={`Certificate: ${a.title}`} loading={i ? "lazy" : undefined} decoding="async" className="!object-contain" />
+                    </div>
                   </div>
-                )}
-                <div className="flex items-start justify-between mb-5">
-                  <span className="font-mono text-xs uppercase tracking-wider text-brand">{a.category}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{a.date}</span>
-                </div>
-                <h3 className="font-display text-lg font-bold mb-2 leading-tight">{a.title}</h3>
-                <p className="text-sm text-muted-foreground">{a.issuer}</p>
-                {a.description && <p className="text-xs text-muted-foreground mt-2">{a.description}</p>}
-                {a.link && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-brand mt-3">
-                    <ExternalLink className="w-3 h-3" /> View
-                  </span>
-                )}
-              </a>
-            </Reveal>
+                  <figcaption className="mt-4">
+                    <span className="block font-display text-xl font-semibold leading-snug">{a.title}</span>
+                    <span className="mt-1 block text-muted-foreground">
+                      {a.issuer}, {a.date}
+                    </span>
+                  </figcaption>
+                </figure>
+              </Rise>
+            </li>
           ))}
+        </ul>
+      </section>
+
+      <section className="bg-paper">
+        <div className="wrap band">
+          <h2 className="t-title">Everything on the list</h2>
+          <div role="group" aria-label="Show" className="mt-8 flex flex-wrap gap-2">
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={filter === f}
+                onClick={() => setFilter(f)}
+                className={`min-h-[48px] rounded-full px-5 font-medium transition-colors duration-300 ${filter === f ? "bg-foreground text-background" : "bg-background hover:bg-muted"}`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+          <ul className="mt-10 grid gap-4 md:grid-cols-2" aria-live="polite">
+            {visible.map((a) => (
+              <li key={a.title} className="panel bg-background p-7 sm:p-8">
+                <p className="flex justify-between gap-4 text-sm text-muted-foreground">
+                  <span>{a.category}</span>
+                  <span>{a.date}</span>
+                </p>
+                <h3 className="t-name mt-4">{a.title}</h3>
+                <p className="mt-1 text-muted-foreground">{a.issuer}</p>
+                {a.description && <p className="mt-3 break-words leading-relaxed">{a.description}</p>}
+                {a.link && (
+                  <a href={a.link} className="link mt-4 inline-block py-1 font-semibold">
+                    View <span className="sr-only">{a.title}</span>
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="px-2 py-2 sm:px-3 sm:py-3">
+        <div className="panel on-night">
+          <div className="wrap band">
+            <h2 className="t-title max-w-[16ch]">What I've actually done.</h2>
+            <p className="t-lead mt-5">Dated, and the ones that did not work are in here too. I think the wins only mean anything if the losses are on the same page.</p>
+            <ol className="mt-12 md:mt-16">
+              {RECEIPTS.map((r) => (
+                <li key={r.title} className="grid gap-2 border-t border-border py-8 md:grid-cols-[minmax(0,3fr)_minmax(0,8fr)] md:gap-10">
+                  <p className="font-display text-xl font-semibold text-brand">{r.date}</p>
+                  <div>
+                    <h3 className="t-name">{r.title}</h3>
+                    <p className="mt-2 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">{r.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
     </>

@@ -1,359 +1,245 @@
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowRight, Quote, Play, ExternalLink, Youtube, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Reveal } from "@/components/PageTransition";
-import { TextScramble } from "@/components/TextScramble";
-import { Counter } from "@/components/Counter";
-import { Marquee } from "@/components/Marquee";
-import { EyeMark } from "@/components/Brand";
-import { COURSE, STATS, RECEIPTS, BLOG_POSTS, PROJECT_CATEGORIES, TESTIMONIALS, SITE } from "@/lib/data";
-import { supabase } from "@/integrations/supabase/client";
-import { useLiveFetch } from "@/hooks/useLiveFetch";
-import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { CATALOG, LIVE_CALL, SIGHT_URL, type CatalogEntry } from "@/lib/catalog";
+import { SITE } from "@/lib/data";
+import { useReviews } from "@/lib/reviews";
+import { usePage } from "@/lib/usePage";
+import { priceOf } from "@/components/Buy";
+import { Lens } from "@/components/Lens";
+import { ReelLoop } from "@/components/ReelLoop";
+import { BLOG_POSTS } from "@/lib/posts";
+import { BtnArrow, Rise, Words } from "@/components/motion";
 
-/**
- * The site sits in the middle of one funnel: YouTube -> the workbook -> here ->
- * the newsletter. Its single job is the newsletter, and the workbook is the
- * reason anyone arrives (BRAND-BRIEF §8). So the top of this page points at
- * /workbook and everything else is proof, arranged in the order the brief's
- * §9 table asks for: do not waste my time -> he is twenty? -> these are real ->
- * genuinely free -> obviously, I want the next one.
- */
+const RUNS = [
+  { name: "Socioverse", href: SITE.socials.socioverse, logo: "/media/logo-socioverse.png", shot: "/media/run-socioverse.webp", tray: "bg-[#F1DCE7]", span: "md:col-span-7", line: "Takes a stranger from a reel, to a DM, to a sale." },
+  { name: "Trikaal", href: "https://www.mytrikaal.in", logo: "/media/logo-trikaal.svg", shot: "/media/run-trikaal.webp", tray: "bg-[#FBE7B8]", span: "md:col-span-5", line: "Birth chart readings. Code does the maths, AI does the writing." },
+  { name: "Zotoloop", href: "https://www.zotoloop.com", logo: "/media/logo-zotoloop.svg", shot: "/media/run-zotoloop.webp", tray: "bg-[#CFE6E2]", span: "md:col-span-5", line: "Finds the leads, writes the first email, follows up." },
+  { name: "Lockmeter", href: "https://lockmeter.com", logo: "/media/logo-lockmeter.svg", shot: "/media/run-lockmeter.webp", tray: "bg-[#E4E7E1]", span: "md:col-span-7", line: "Shows where your working hours go." },
+];
+
+const Pages = ({ p, page, alt }: { p: CatalogEntry; page: string; alt: string }) => (
+  <div className="relative mx-auto h-full min-h-[17rem] w-full max-w-[460px]">
+    <Rise tilt="14deg" className="absolute right-[4%] top-[9%] w-[54%]">
+      <img src={page} alt={alt} width={700} height={950} loading="lazy" decoding="async" className="w-full rotate-[7deg] rounded-lg shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] transition-transform duration-700 [transition-timing-function:var(--ease)] group-hover:translate-x-3 group-hover:rotate-[10deg]" />
+    </Rise>
+    <Rise tilt="-14deg" delay={90} className="absolute left-[4%] top-[4%] w-[56%]">
+      <img src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} loading="lazy" decoding="async" className="w-full -rotate-[5deg] rounded-lg shadow-[0_30px_60px_-18px_rgb(0_0_0/0.65)] ring-1 ring-white/10 transition-transform duration-700 [transition-timing-function:var(--ease)] group-hover:-translate-x-2 group-hover:-rotate-[8deg]" />
+    </Rise>
+  </div>
+);
+
+const Panel = ({ i, p, tone, children }: { i: number; p: CatalogEntry; tone: string; children: ReactNode }) => (
+  <li style={{ "--i": i } as CSSProperties} className="pb-4 md:pb-6">
+    <Link to={p.path} className={`panel group grid min-h-[34rem] shadow-[0_-14px_40px_-24px_rgb(0_0_0/0.55)] md:min-h-[33rem] md:grid-cols-2 ${tone}`}>
+      <div className="flex flex-col items-start p-7 sm:p-10 lg:p-14">
+        <p className="font-display text-5xl font-semibold tabular-nums md:text-7xl">{priceOf(p.id)}</p>
+        <h3 className="t-title mt-4 md:mt-auto md:pt-10">{p.name}</h3>
+        <p className="mt-3 max-w-[40ch] leading-relaxed text-muted-foreground md:mt-4 md:text-lg">{p.line}</p>
+        <span className="btn btn-main mt-6 md:mt-8">
+          See what's inside <BtnArrow />
+        </span>
+      </div>
+      <div className="relative min-h-0 overflow-hidden p-5 pt-0 md:p-10">{children}</div>
+    </Link>
+  </li>
+);
+
+const Offers = () => {
+  const { "one-chat": lead, "ai-product": ai, "reel-factory": reel, "comment-to-customer": comment } = CATALOG;
+  return (
+    <section id="products" className="wrap pb-24 md:pb-36">
+      <h2 className="t-title max-w-[16ch]">Take the part you need.</h2>
+      <p className="t-lead mt-5">Each one comes from something I built or run. One price, paid once.</p>
+      <ul className="stack mt-10 md:mt-14">
+        <Panel i={0} p={lead} tone="on-amber">
+          <Rise className="h-full">
+            <div className="tray h-full">
+              <div className="shot h-full min-h-[14rem]">
+                <img src={lead.image.src} alt={lead.image.alt} width={1600} height={900} loading="lazy" decoding="async" className="transition-transform duration-1000 [transition-timing-function:var(--ease)] group-hover:scale-105" />
+              </div>
+            </div>
+          </Rise>
+        </Panel>
+        <Panel i={1} p={ai} tone="on-plum">
+          <Pages p={ai} page="/media/page-ai-product.webp" alt="Page 24: write one message, and make three ads of it" />
+        </Panel>
+        <Panel i={2} p={comment} tone="on-teal">
+          <Pages p={comment} page="/media/page-comment.webp" alt="Page 18: the finished messages for a hair salon" />
+        </Panel>
+        <Panel i={3} p={reel} tone="on-night">
+          <ReelLoop className="w-[46%] max-w-[250px] sm:w-[250px] sm:max-w-none" />
+        </Panel>
+      </ul>
+
+      <p className="t-lead mt-16 md:mt-24">Two ways to have me set something up for you. They are different things: a small starter setup, or the full system.</p>
+      <div className="mt-7 grid gap-5 md:grid-cols-12">
+        <Link to={LIVE_CALL.path} className="panel group flex flex-col items-start bg-[#FBE7B8] p-7 sm:p-10 md:col-span-5">
+          <p className="font-display text-4xl font-semibold tabular-nums">{priceOf("live-call")}</p>
+          <h3 className="t-name mt-5">Do it with me, live</h3>
+          <p className="mb-8 mt-3 leading-relaxed text-foreground/80">
+            One hour by video. We put a small starter setup in your own Claude app, with your company in it. It works whenever you open it and ask. Run Your Company From One Chat is included.
+          </p>
+          <span className="btn btn-line mt-auto">
+            See the call <BtnArrow />
+          </span>
+        </Link>
+        <a href={SIGHT_URL} className="panel on-night group flex flex-col md:col-span-7">
+          <div className="flex flex-col items-start p-7 sm:p-10">
+            <p className="font-display text-4xl font-semibold tabular-nums">$4,999</p>
+            <h3 className="t-name mt-5">Have it installed in your company</h3>
+            <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">This one is SIGHT, the full system I run my own companies on. It lives on your company's own server and also works on its own. $4,999, one time.</p>
+            <span className="btn btn-line mt-auto">
+              See SIGHT <BtnArrow />
+            </span>
+          </div>
+          <div className="mt-auto px-7 pb-7 sm:px-10 sm:pb-10">
+            <img src="/media/sight-job.webp" alt="A finished job in my own SIGHT: email this week's summary to my inbox" width={848} height={308} loading="lazy" decoding="async" className="w-full max-w-[30rem] rounded-2xl ring-1 ring-border" />
+          </div>
+        </a>
+      </div>
+    </section>
+  );
+};
+
 const Home = () => {
-  const [dbTestimonials, setDbTestimonials] = useState<{ id: string; quote: string; author: string; role: string | null; link: string | null; photo_url: string | null; video_url: string | null }[]>([]);
-
-  useLiveFetch(async (isActive) => {
-    const { data } = await supabase
-      .from("testimonials")
-      .select("id, quote, author, role, link, photo_url, video_url")
-      .order("display_order");
-    if (isActive() && data && data.length > 0) setDbTestimonials(data);
-  });
-
-  const testimonials = dbTestimonials.length > 0
-    ? dbTestimonials
-    : TESTIMONIALS.map(t => ({ id: t.slug, quote: t.quote, author: t.author, role: t.role, link: null, photo_url: null, video_url: null }));
+  usePage("/");
+  const reviews = useReviews();
+  const lead = reviews.find((r) => r.author === "Norton Wong") ?? reviews[0];
+  const others = reviews.filter((r) => ["Ankur Warikoo", "Mradul Sharma", "Utkarsh Bhatia"].includes(r.author));
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative min-h-[86vh] flex items-center">
-        <div className="absolute inset-0 bg-gradient-hero" />
-        <div className="absolute inset-0 grid-bg opacity-60" />
-        <div className="container relative z-10 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 mb-8 font-mono text-xs"
-          >
-            <EyeMark className="h-3.5 w-auto" />
-            Perspective is everything.
-          </motion.div>
-
-          <h1 className="font-display text-[clamp(2.75rem,9vw,7.5rem)] font-semibold leading-[0.92] tracking-tighter mb-6">
-            <motion.span
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="block"
-            >
-              Hi, I'm Anshul.
-            </motion.span>
-            <motion.span
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.25 }}
-              className="block"
-            >
-              I <span className="text-gradient">
-                <TextScramble phrases={["build AI systems.", "show how they work.", "ship, and break things.", "am twenty years old."]} />
-              </span>
-            </motion.span>
-          </h1>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.6 }}
-            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
-          >
-            I build AI systems and then show people exactly how they work. I am 20,
-            I am in Delhi, and my whole course is going out free on YouTube. If you
-            have not started with AI yet, this is a fine place to start - you are not
-            behind, and nothing here is written to make you feel like you are.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.65, duration: 0.6 }}
-            className="flex flex-wrap items-center justify-center gap-3 mb-14"
-          >
-            <Button asChild size="lg" className="rounded-full h-12 px-7 gap-2 shadow-glow">
-              <Link to="/workbook"><Download className="w-4 h-4" /> Get the free workbook</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full h-12 px-7 gap-2 glass">
-              <a href={COURSE.playlist}><Youtube className="w-4 h-4" /> Watch the course</a>
-            </Button>
-          </motion.div>
-
-          {/* Countables only, and only checkable ones. See STATS in lib/data.ts. */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.85, duration: 0.6 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto"
-          >
-            {STATS.map((s) => (
-              <div key={s.label} className="glass rounded-2xl p-5">
-                <div className="font-display text-3xl md:text-4xl font-semibold text-gradient">
-                  <Counter to={s.value} suffix={s.suffix} />
-                </div>
-                <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mt-1">{s.label}</div>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* MARQUEE */}
-      <section className="py-12 border-y border-border/50">
-        <Marquee>
-          {["React", "TypeScript", "Next.js", "n8n", "Supabase", "Claude", "Python", "Gemini", "Tailwind", "DaVinci Resolve", "Premiere Pro", "After Effects", "Figma", "Remotion"].map((t) => (
-            <span key={t} className="font-display text-3xl md:text-5xl font-semibold text-muted-foreground/50 hover:text-brand transition-colors">
-              {t} <span className="text-brand/60">·</span>
-            </span>
-          ))}
-        </Marquee>
-      </section>
-
-      {/* THE COURSE - the reason most people are here */}
-      <section className="container py-32">
-        <Reveal>
-          <div className="glass-strong rounded-[2rem] p-10 md:p-16 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-mesh opacity-50" />
-            <div className="relative grid lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7">
-                <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// 01 - The course</p>
-                <h2 className="font-display text-4xl md:text-6xl font-semibold leading-[0.95] mb-6">
-                  {COURSE.lectures} lectures. <br />
-                  <span className="text-gradient">Free, and I mean free.</span>
-                </h2>
-                <p className="text-muted-foreground text-lg mb-4">{COURSE.blurb}</p>
-                <p className="text-muted-foreground mb-8">
-                  {COURSE.cadence}, from {COURSE.window}. There is a workbook that goes with it -
-                  one PDF, one section per lecture, with every prompt and command in a form you
-                  can copy instead of squinting at a video. That is what the email box is for,
-                  and it is the only thing it is for.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Button asChild size="lg" className="rounded-full gap-2">
-                    <Link to="/workbook"><Download className="w-4 h-4" /> Get the workbook</Link>
-                  </Button>
-                  <Button asChild size="lg" variant="outline" className="rounded-full gap-2 glass">
-                    <a href={COURSE.playlist}><Youtube className="w-4 h-4" /> The playlist</a>
-                  </Button>
-                </div>
-              </div>
-              <div className="lg:col-span-5">
-                <ul className="space-y-3">
-                  {[
-                    `${COURSE.recorded} lectures recorded, ${COURSE.lectures} in the workbook`,
-                    `${COURSE.runtime} of material, in plain language`,
-                    "Real jobs as the examples, not abstractions",
-                    "No paywall, no premium tier, no upsell",
-                  ].map((line) => (
-                    <li key={line} className="flex items-start gap-3 glass rounded-2xl p-4">
-                      <EyeMark className="h-4 w-auto mt-0.5 shrink-0" />
-                      <span className="text-sm">{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* RECEIPTS - dated, checkable, failures included */}
-      <section className="container py-32">
-        <Reveal>
-          <div className="max-w-3xl mb-14">
-            <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// 02 - Receipts</p>
-            <h2 className="font-display text-5xl md:text-7xl font-semibold leading-[0.95] mb-6">
-              What I've actually <span className="text-gradient">done.</span>
-            </h2>
-            <p className="text-muted-foreground text-lg">
-              Dated, and the ones that did not work are in here too. I think the wins only
-              mean anything if the losses are on the same page.
+      <section className="p-2 sm:p-3">
+        <div className="panel on-night relative isolate flex min-h-[calc(100svh-1rem)] flex-col justify-end !bg-[#1d0807] md:min-h-[min(calc(100svh-1.5rem),54rem)] md:justify-center">
+          <picture className="eye-open absolute inset-x-0 top-0 -z-10 block h-[64%] overflow-hidden md:left-auto md:h-full md:w-[80%]" style={{ "--ex": "58%" } as CSSProperties}>
+            <source media="(min-width: 768px)" srcSet="/media/hero.webp" />
+            <img src="/media/hero-phone.webp" alt="Anshul Rastogi at his desk, mid-sentence, looking at the camera" width={960} height={1047} fetchPriority="high" className="settle h-full w-full object-cover object-[50%_20%] md:object-[0%_30%]" />
+          </picture>
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#1d0807_36%,rgb(29_8_7/0.55)_50%,transparent_66%)] md:bg-[linear-gradient(to_right,#1d0807_20%,rgb(29_8_7/0.86)_36%,rgb(29_8_7/0.25)_56%,transparent_70%)]" />
+          <div className="mx-auto w-full max-w-[1320px] px-5 pb-8 sm:px-10 md:py-28 lg:px-16">
+            <h1 className="t-hero max-w-[12ch] md:!text-[clamp(3.4rem,6.1vw,5.9rem)]">
+              <span className="relative z-10 block">See the problem</span>
+              <span className="behind-line block text-brand">behind the problem.</span>
+            </h1>
+            <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-muted-foreground md:mt-8 md:text-xl md:leading-relaxed">
+              I'm Anshul. I run several businesses on my own, and I sell founders the systems I run them with. From {priceOf("comment-to-customer")}.
             </p>
-          </div>
-        </Reveal>
-        <div className="grid md:grid-cols-2 gap-5">
-          {RECEIPTS.map((r, i) => (
-            <Reveal key={r.title} delay={i * 0.06}>
-              <div className="glass rounded-3xl p-7 h-full hover-lift hover:border-primary/40 transition-colors">
-                <div className="font-mono text-xs uppercase tracking-wider text-brand mb-3">{r.date}</div>
-                <h3 className="font-display text-xl font-semibold mb-2">{r.title}</h3>
-                <p className="text-sm text-muted-foreground">{r.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* WORK */}
-      <section className="container py-32">
-        <Reveal>
-          <div className="flex items-end justify-between flex-wrap gap-6 mb-14">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// 03 - Selected work</p>
-              <h2 className="font-display text-5xl md:text-7xl font-semibold leading-[0.95]">
-                Things I've <span className="text-gradient">built.</span>
-              </h2>
-            </div>
-            <Link to="/skills" className="group inline-flex items-center gap-2 font-mono text-sm hover:text-brand transition-colors">
-              All work <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
-        </Reveal>
-
-        <div className="grid md:grid-cols-3 gap-6">
-          {PROJECT_CATEGORIES.map((c, i) => (
-            <Reveal key={c.slug} delay={i * 0.1}>
-              <Link to="/skills" className="group block">
-                <div className="glass rounded-3xl p-8 h-full hover-lift hover:border-primary/40 transition-colors relative overflow-hidden">
-                  <div className="absolute -top-20 -right-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-colors" />
-                  <div className="font-display text-6xl text-primary/50 mb-6 group-hover:text-brand transition-colors">{c.icon}</div>
-                  <h3 className="font-display text-2xl font-semibold mb-2">{c.title}</h3>
-                  <p className="text-muted-foreground mb-6">{c.desc}</p>
-                  <div className="flex items-center justify-end font-mono text-xs">
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 md:mt-10">
+              <a href="#products" className="btn btn-main">
+                See the products <BtnArrow />
+              </a>
+              <Link to="/about" className="link py-2 font-semibold">
+                Who I am
               </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* LATEST WRITING */}
-      <section className="container py-32">
-        <Reveal>
-          <div className="flex items-end justify-between flex-wrap gap-6 mb-14">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// 04 - Writing</p>
-              <h2 className="font-display text-5xl md:text-7xl font-semibold leading-[0.95]">Latest writing.</h2>
             </div>
-            <Link to="/blog" className="group inline-flex items-center gap-2 font-mono text-sm hover:text-brand transition-colors">
-              All posts <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
           </div>
-        </Reveal>
-
-        <div className="grid md:grid-cols-3 gap-6">
-          {BLOG_POSTS.slice(0, 3).map((p, i) => (
-            <Reveal key={p.slug} delay={i * 0.08}>
-              <Link to={`/blog/${p.slug}`} className="group block">
-                <article className="glass rounded-3xl p-8 h-full hover-lift hover:border-primary/40 transition-colors">
-                  <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground mb-5">
-                    <span className="text-brand">{p.category}</span>
-                    <span>·</span>
-                    <span>{p.readTime}</span>
-                  </div>
-                  <h3 className="font-display text-xl font-semibold mb-3 group-hover:text-brand transition-colors">{p.title}</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-3 mb-6">{p.excerpt}</p>
-                  <span className="font-mono text-xs inline-flex items-center gap-1.5 text-brand group-hover:gap-2 transition-colors">
-                    <ExternalLink className="w-3 h-3" /> Read post <ArrowRight className="w-3 h-3" />
-                  </span>
-                </article>
-              </Link>
-            </Reveal>
-          ))}
         </div>
       </section>
 
-      {/* WHAT PEOPLE SAID - quotes only. No stars: nobody ever gave a rating. */}
-      <section className="container py-32">
-        <Reveal>
-          <div className="text-center mb-14">
-            <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// 05 - What people said</p>
-            <h2 className="font-display text-5xl md:text-7xl font-semibold leading-[0.95]">
-              People I've <span className="text-gradient">worked with.</span>
-            </h2>
-          </div>
-        </Reveal>
+      <Lens />
+      <Offers />
 
-        <div className="grid md:grid-cols-2 gap-6">
-          {testimonials.map((t, i) => (
-            <Reveal key={t.id ?? i} delay={i * 0.08}>
-              <Link
-                to={`/reviews/${t.id}`}
-                className="glass rounded-3xl p-8 h-full relative block hover-lift hover:border-primary/40 transition-colors cursor-pointer"
-              >
-                <Quote className="absolute top-6 right-6 w-8 h-8 text-primary/20" />
-                <p className="text-lg leading-relaxed mb-6">"{t.quote}"</p>
-                <div className="font-mono text-xs flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {t.photo_url && (
-                      <img loading="lazy" decoding="async" src={t.photo_url} alt={t.author} className="w-10 h-10 rounded-full object-cover ring-2 ring-primary/20" />
-                    )}
-                    <div>
-                      <div className="font-semibold">{t.author}</div>
-                      <div className="text-muted-foreground">{t.role}</div>
+      <section className="bg-paper">
+        <div className="wrap band">
+          <h2 className="t-title max-w-[22ch]">What I run, on my own.</h2>
+          <p className="t-lead mt-5">I design them, build them, sell them and answer for them. Every product above comes from this work.</p>
+          <ul className="-mx-5 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8 md:mx-0 md:mt-16 md:grid md:grid-cols-12 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
+            {RUNS.map((r) => (
+              <li key={r.name} className={`w-[84%] shrink-0 snap-center md:w-auto ${r.span}`}>
+                <a href={r.href} className={`panel group flex h-full flex-col p-2.5 ${r.tray}`}>
+                  <div className="overflow-hidden rounded-[1.25rem] md:rounded-[1.7rem]">
+                    <div className="transition-transform duration-1000 [transition-timing-function:var(--ease)] group-hover:scale-[1.04]">
+                      <img src={r.shot} alt={`The ${r.name} home page`} width={1200} height={750} loading="lazy" decoding="async" className="drift aspect-[16/10] w-full object-cover object-top md:h-[21rem]" />
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    {t.video_url && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/15 text-brand text-[11px] font-semibold">
-                        <Play className="w-3.5 h-3.5" /> Video
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1 text-brand text-[11px]">
-                      Open <ArrowRight className="w-3 h-3" />
-                    </span>
+                  <div className="flex items-start gap-4 px-4 pb-4 pt-6 sm:px-6">
+                    <img src={r.logo} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-xl object-contain" />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="t-name">{r.name}</h3>
+                      <p className="mt-1 leading-relaxed text-foreground/75">{r.line}</p>
+                    </div>
+                    <ArrowUpRight aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 transition-transform duration-500 [transition-timing-function:var(--ease)] group-hover:-translate-y-1 group-hover:translate-x-1" strokeWidth={1.5} />
                   </div>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-
-        <div className="text-center mt-10">
-          <Button asChild variant="outline" size="lg" className="rounded-full gap-2 glass">
-            <Link to="/reviews">Read them all <ArrowRight className="w-4 h-4" /></Link>
-          </Button>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-12 max-w-[60ch] text-lg leading-relaxed">
+            I also run{" "}
+            <a href={SITE.socials.upnrunning} className="link font-medium">
+              Up N Running
+            </a>
+            , where I build software and AI systems for other companies.
+          </p>
         </div>
       </section>
 
-      {/* FINAL CTA - the site's single job */}
-      <section className="container pb-32">
-        <Reveal>
-          <div className="relative rounded-[2rem] overflow-hidden p-12 md:p-20 text-center glass-strong">
-            <div className="absolute inset-0 bg-gradient-mesh opacity-60" />
-            <div className="absolute inset-0 grid-bg opacity-30" />
-            <div className="relative">
-              <EyeMark className="h-10 w-auto mx-auto mb-6" />
-              <h2 className="font-display text-4xl md:text-6xl font-semibold leading-[0.95] mb-6">
-                Get the workbook. <br />
-                <span className="text-gradient">Then decide.</span>
-              </h2>
-              <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-10">
-                One PDF, all {COURSE.lectures} sections, free. If you also want an email from me
-                once a week about what I am building and what broke, there is a box for that -
-                separate, optional, and off by default.
-              </p>
-              <Button asChild size="lg" className="rounded-full h-12 px-8 gap-2 shadow-glow">
-                <Link to="/workbook"><Download className="w-4 h-4" /> Get the workbook</Link>
-              </Button>
-              <p className="font-mono text-xs text-muted-foreground mt-5">
-                {SITE.canonical.replace("https://", "")}/workbook
-              </p>
+      <section className="px-2 sm:px-3">
+        <h2 className="sr-only">What people say</h2>
+        <div className="panel on-plum my-2 sm:my-3">
+          <div className="wrap band">
+            <figure>
+              <blockquote className="lit font-display text-[clamp(1.75rem,1.1rem+3vw,3.7rem)] font-semibold leading-[1.1]">
+                <Words text={`“${lead.quote}”`} />
+              </blockquote>
+              <figcaption className="mt-8 text-lg">
+                <span className="font-semibold">{lead.author}</span>
+                <span className="block text-muted-foreground">{lead.role}</span>
+              </figcaption>
+            </figure>
+            <div className="mt-16 grid gap-10 border-t border-border pt-10 md:mt-24 md:grid-cols-3">
+              {others.map((r) => (
+                <figure key={r.id}>
+                  <blockquote className="text-lg leading-relaxed">“{r.quote}”</blockquote>
+                  <figcaption className="mt-4 text-sm">
+                    <span className="font-semibold">{r.author}</span>
+                    <span className="block text-muted-foreground">{r.role}</span>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
+            <Link to="/reviews" className="link mt-12 inline-block py-1 font-semibold">
+              Read every review
+            </Link>
           </div>
-        </Reveal>
+        </div>
+      </section>
+
+      <section className="wrap band grid gap-14 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-20">
+        <div>
+          <h2 className="t-title">Start for free.</h2>
+          <p className="t-lead mt-5">AI Sight is my course on building your own AI systems. All 14 lectures are on YouTube, with no paid version behind them.</p>
+          <Link to="/courses" className="btn btn-line mt-8">
+            Open the free course <BtnArrow />
+          </Link>
+        </div>
+        <div className="self-end">
+          <h3 className="t-name">I find these every week</h3>
+          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">In my companies, with people and in life. I say what I find on camera, one video at a time.</p>
+          <a href={SITE.socials.youtube} className="link mt-5 inline-flex items-center gap-1 py-1 font-semibold">
+            Watch on YouTube <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+          </a>
+        </div>
+      </section>
+
+      <section className="wrap pb-24 md:pb-36">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 className="t-title">Latest writing</h2>
+          <Link to="/blog" className="link py-1 font-semibold">
+            All posts
+          </Link>
+        </div>
+        <ul className="mt-8 md:mt-12">
+          {BLOG_POSTS.slice(0, 3).map((p) => (
+            <li key={p.slug} className="border-t border-border last:border-b">
+              <Link to={`/blog/${p.slug}`} className="group grid gap-1 py-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-10">
+                <h3 className="t-name group-hover:underline group-hover:decoration-primary group-hover:decoration-2 group-hover:underline-offset-4">{p.title}</h3>
+                <p className="leading-relaxed text-muted-foreground">{p.excerpt}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

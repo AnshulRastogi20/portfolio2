@@ -1,117 +1,144 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Reveal } from "@/components/PageTransition";
-import { PageLink, SellerEmail } from "@/components/PolicyPage";
-import { Button } from "@/components/ui/button";
+import { SellerEmail } from "@/components/PolicyPage";
+import { PageTop, Price } from "@/components/PageParts";
+import { BtnArrow, Rise } from "@/components/motion";
+import { CATALOG, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
+import { inrPrice, PAYMENT_OPEN, productForSale, type ProductId } from "@/lib/productsForSale";
 import { CALL_REFUND, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
-import { inrPrice, PAYMENT_OPEN, PRODUCTS_FOR_SALE, type ProductId } from "@/lib/productsForSale";
 import { SELLER } from "@/lib/seller";
-import { BuyLink } from "@/tracking";
+import { usePage } from "@/lib/usePage";
 
-/** What each product is. Names and prices come from productsForSale.ts. `coming` is for a product whose files are not finished. */
-const ABOUT: Record<ProductId, { line: string; inside: string; coming?: string }> = {
-  "one-chat": {
-    line: "Run your daily work from one chat that knows your company.",
-    inside: "A setup folder for the Claude app on your computer. It learns your prices, your rules and how you write, then drafts replies, posts and weekly reviews. You need a paid Claude plan.",
-  },
-  "ai-product": {
-    line: "You can build things with AI. This is how you sell one to somebody who owes you nothing.",
-    inside: "The real story of Trikaal, my own product, in a 38-page PDF, with files to use for your own idea.",
-  },
-  "reel-factory": {
-    line: "Make captioned reels on your own computer without filming.",
-    inside: "An installable kit that turns a topic into a finished reel.",
-    coming: "Coming. I am still finishing the files.",
-  },
-  "comment-to-customer": {
-    line: "Turn a comment on your reel into a conversation, and the conversation into a sale.",
-    inside: "A 36-page PDF, ten message flows already written, and a prompt to rewrite them for your business.",
-  },
-  "live-call": {
-    line: "You share your screen. We set it up on your computer, with your company in it.",
-    inside: "One hour by video, one buyer at a time. Includes Run Your Company From One Chat. You need a paid Claude plan already active.",
-  },
-};
+const CHOOSE: [string, ProductId][] = [
+  ["I want to run my work the way you run yours", "one-chat"],
+  ["I can build with AI, but I have never sold what I built", "ai-product"],
+  ["I should be posting, but I don't film or edit", "reel-factory"],
+  ["My reels get comments, not customers", "comment-to-customer"],
+  ["I want us to set it up together", "live-call"],
+];
+
+const TONES = ["bg-[#FBE7B8]", "on-plum", "on-night", "on-teal"];
 
 const Products = () => {
-  useEffect(() => {
-    document.title = "Products and prices · Sight of Anshul";
-  }, []);
-
+  usePage("/products");
   return (
-    <section className="container py-20">
-      <Reveal>
-        <p className="font-mono text-xs uppercase tracking-widest text-brand mb-4">// Products and prices</p>
-        <h1 className="font-display text-5xl md:text-7xl font-semibold leading-[0.95] mb-6 max-w-4xl">
-          Four downloads, <br />
-          <span className="text-gradient">and one live call.</span>
-        </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mb-6">
-          One payment each, no subscription. Buyers in India pay the rupee price, with GST included. Everyone else pays in US dollars.
-        </p>
+    <>
+      <PageTop
+        tone="on-amber"
+        title="Four downloads,"
+        behind="and one live call."
+        lead={<p>One payment each, no subscription. Buyers in India pay the rupee price, with GST included. Everyone else pays in US dollars.</p>}
+      >
         {!PAYMENT_OPEN && (
-          <p className="glass-strong rounded-2xl p-5 max-w-2xl mb-12">
-            <strong>Payment is not open yet.</strong> You can see everything here, but you can't buy it today. Questions
-            before then: <SellerEmail />.
+          <p className="mt-7 max-w-[54ch] border-t border-border pt-5 leading-relaxed">
+            <b className="font-semibold">Payment is not open yet.</b> You can see everything here and leave your email on any page to hear when it opens. Questions before then: <SellerEmail />.
           </p>
         )}
-      </Reveal>
+      </PageTop>
 
-      <div className="grid md:grid-cols-2 gap-6 mb-16">
-        {PRODUCTS_FOR_SALE.map((p) => {
-          const about = ABOUT[p.id];
-          const call = p.id === "live-call";
-          return (
-            <Reveal key={p.id} className={call ? "md:col-span-2" : undefined}>
-              <article id={p.id} className="glass rounded-3xl p-7 md:p-8 h-full flex flex-col">
-                <h2 className="font-display text-2xl font-semibold mb-3">{p.name}</h2>
-                <p className="mb-5">
-                  <span className="font-display text-3xl font-semibold text-gradient">${p.price}</span>
-                  <span className="text-muted-foreground"> or {inrPrice(p)} in India</span>
-                </p>
-                <p className="mb-3">{about.line}</p>
-                <p className="text-muted-foreground mb-5">{about.inside}</p>
-                {call && (
-                  <div className="text-muted-foreground mb-5">
-                    <p className="mb-2">We are done when both of these are true:</p>
-                    <ul className="list-disc pl-5 space-y-1">
-                      {CALL_WORKING.map((line) => <li key={line}>{line}</li>)}
-                    </ul>
-                  </div>
-                )}
-                <p className="text-sm text-muted-foreground mb-5">{call ? CALL_REFUND : DOWNLOAD_REFUND}</p>
-                <div className="mt-auto">
-                  {about.coming ? (
-                    <p className="font-medium text-brand">{about.coming}</p>
-                  ) : p.checkoutUrl ? (
-                    <Button asChild className="rounded-full">
-                      <BuyLink product={p.id}>Buy for ${p.price}</BuyLink>
-                    </Button>
-                  ) : (
-                    <p className="font-medium text-brand">Not on sale yet</p>
-                  )}
-                </div>
-              </article>
-            </Reveal>
-          );
-        })}
-      </div>
+      <section className="wrap band">
+        <h2 className="t-title">Which one is yours?</h2>
+        <ul className="mt-8 md:mt-12">
+          {CHOOSE.map(([need, id]) => (
+            <li key={id} className="border-t border-border last:border-b">
+              <a href={`#${id}`} className="group grid items-baseline gap-1 py-5 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8 md:py-6">
+                <span className="text-xl leading-snug md:text-2xl">{need}</span>
+                <span className="font-semibold text-brand group-hover:underline group-hover:underline-offset-4">{productForSale(id).name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <div className="max-w-2xl space-y-4 text-muted-foreground">
-          <p>
-            Everything is digital, so nothing is posted. Before you buy, read the <PageLink to="/terms">terms</PageLink>,{" "}
-            <PageLink to="/refund-policy">refunds and cancellation</PageLink> and <PageLink to="/delivery">delivery</PageLink>.
-            Sold by {SELLER.legalName}, trading as {SELLER.tradeName}. <PageLink to="/contact">Contact details</PageLink>.
-          </p>
-          <p>
-            Want it installed for your whole company? That is SIGHT, by Up N Running:{" "}
-            <a href="https://www.upnrunning.in/sight" className="text-brand underline underline-offset-2">see how it works</a>.
-          </p>
-          <p>
-            The AI Sight course is free on YouTube, and so is <Link to="/workbook" className="text-brand underline underline-offset-2">its workbook</Link>.
-          </p>
+      <section className="wrap space-y-4 pb-4 md:space-y-6 md:pb-6">
+        {Object.values(CATALOG).map((p, i) => (
+          <article key={p.id} id={p.id} className={`panel grid md:grid-cols-2 ${TONES[i]}`}>
+            <div className="flex flex-col items-start p-7 sm:p-10 lg:p-14">
+              <h2 className="t-title">{p.name}</h2>
+              <p className="mt-4 text-lg leading-relaxed">{p.line}</p>
+              <p className={`mt-3 leading-relaxed ${i ? "text-muted-foreground" : "text-foreground/75"}`}>{p.inside}.</p>
+              <p className="mb-8 mt-7">
+                <span className="font-display text-4xl font-semibold tabular-nums">${productForSale(p.id).price}</span>
+                <span className={i ? "text-muted-foreground" : "text-foreground/75"}> or {inrPrice(productForSale(p.id))} in India</span>
+              </p>
+              <Link to={p.path} className="btn btn-main mt-auto">
+                See what's inside <BtnArrow />
+              </Link>
+            </div>
+            <div className="grid min-h-[16rem] place-items-center p-7 pt-0 sm:p-10 md:pt-10">
+              <Rise className="w-full">
+                <img src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} loading="lazy" decoding="async" className={`mx-auto rounded-xl shadow-[0_30px_60px_-24px_rgb(0_0_0/0.55)] ${p.image.height > p.image.width ? "w-[62%] max-w-[300px]" : "w-full"}`} />
+              </Rise>
+            </div>
+          </article>
+        ))}
+        <p className="py-4 text-lg leading-relaxed">
+          For all four downloads: {DOWNLOAD_REFUND}
+        </p>
+      </section>
+
+      <section className="wrap pb-24 md:pb-36">
+        <article id="live-call" className="panel grid gap-10 bg-[#CFE6E2] p-7 sm:p-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-14 lg:p-14">
+          <div className="flex flex-col items-start">
+            <h2 className="t-title">{LIVE_CALL.name}</h2>
+            <p className="mt-4 text-lg leading-relaxed">{LIVE_CALL.line}</p>
+            <p className="mt-3 leading-relaxed text-foreground/75">
+              One hour by video, one buyer at a time. Includes Run Your Company From One Chat. You need a paid Claude plan already active.
+            </p>
+            <p className="mb-8 mt-7">
+              <span className="font-display text-4xl font-semibold tabular-nums">$99</span>
+              <span className="text-foreground/75"> or {inrPrice(productForSale("live-call"))} in India</span>
+            </p>
+            <Link to={LIVE_CALL.path} className="btn btn-main mt-auto">
+              See the call <BtnArrow />
+            </Link>
+          </div>
+          <div>
+            <h3 className="t-name">We are done when both of these are true</h3>
+            <ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed">
+              {CALL_WORKING.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ol>
+            <p className="mt-6 border-t border-foreground/15 pt-5 leading-relaxed text-foreground/75">{CALL_REFUND}</p>
+          </div>
+        </article>
+
+        <div className="mt-16 grid gap-12 md:mt-24 md:grid-cols-3">
+          <div>
+            <h2 className="t-name">Installed for your whole company</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">That is SIGHT, the full system I run my own companies on. $4,999, one time, sold by Up N Running.</p>
+            <a href={SIGHT_URL} className="link mt-4 inline-block py-1 font-semibold">
+              See SIGHT
+            </a>
+          </div>
+          <div>
+            <h2 className="t-name">Free</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">The AI Sight course is free on YouTube, and so is its workbook.</p>
+            <p className="mt-4 flex gap-6">
+              <Link to="/courses" className="link py-1 font-semibold">
+                The course
+              </Link>
+              <Link to="/workbook" className="link py-1 font-semibold">
+                The workbook
+              </Link>
+            </p>
+          </div>
+          <div>
+            <h2 className="t-name">Before you buy</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">
+              Everything is digital, so nothing is posted. Sold by {SELLER.legalName}, trading as {SELLER.tradeName}.
+            </p>
+            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+              {[["/terms", "Terms"], ["/refund-policy", "Refunds"], ["/delivery", "Delivery"], ["/contact", "Contact details"]].map(([to, label]) => (
+                <Link key={to} to={to} className="link py-1 font-semibold">
+                  {label}
+                </Link>
+              ))}
+            </p>
+          </div>
         </div>
-    </section>
+      </section>
+    </>
   );
 };
 

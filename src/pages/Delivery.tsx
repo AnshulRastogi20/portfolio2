@@ -2,7 +2,7 @@ import { PageLink, PolicyPage, PolicySection, SellerEmail, SellerPhone } from "@
 import { PAYMENT_OPEN } from "@/lib/productsForSale";
 
 const Delivery = () => (
-  <PolicyPage name="Delivery" title={<>Nothing is posted. <br /><span className="text-gradient">It is all digital.</span></>}>
+  <PolicyPage name="Delivery" title={<>Nothing is posted. It is all digital.</>}>
     <PolicySection title="Shipping">
       <p>
         There is no shipping, no courier and no delivery charge, because nothing sold here is physical. You get files to

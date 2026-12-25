@@ -1,208 +1,98 @@
-import { useEffect, useState, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Moon, Sun, ChevronDown } from "lucide-react";
-import { useTheme } from "./ThemeProvider";
-import { Button } from "./ui/button";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { prefetchRoute } from "@/lib/routes";
 import { Lockup } from "./Brand";
+import { BtnArrow } from "./motion";
 
-/**
- * The site's single job is the newsletter, and the workbook is what gets people
- * to it (BRAND-BRIEF §8). So the bar carries five things and a button, and the
- * button is the workbook - not "Let's talk", which pointed at an agency
- * rather than at him.
- *
- * Everything else still exists and is still reachable, it just does not get to
- * compete with the one thing this page is for.
- */
-const mainLinks = [
-  { to: "/", label: "Home" },
+const LINKS = [
+  { to: "/work", label: "Work" },
   { to: "/about", label: "About" },
-  { to: "/skills", label: "Work" },
   { to: "/blog", label: "Blog" },
-  { to: "/newsletter", label: "Newsletter" },
+  { to: "/courses", label: "Free course" },
 ];
+const MENU = [{ to: "/products", label: "Products" }, ...LINKS, { to: "/contact", label: "Contact" }];
 
-const moreLinks = [
-  { to: "/products", label: "Products" },
-  { to: "/achievements", label: "Awards" },
-  { to: "/reviews", label: "Reviews" },
-  { to: "/services", label: "What I built" },
-  { to: "/coaching", label: "One to one" },
-  { to: "/courses", label: "Courses" },
-  { to: "/now", label: "Now" },
-  { to: "/resume", label: "Resume" },
-  { to: "/careers", label: "Careers" },
-  { to: "/contact", label: "Contact" },
-];
-
-const allLinks = [...mainLinks, ...moreLinks];
-
+/** The bar floats over the page. It takes no room in the layout: pages start under it (Layout adds the space). */
 export const Nav = () => {
   const [open, setOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const { theme, toggle } = useTheme();
-  const loc = useLocation();
-  const moreRef = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    // Passive + rAF-coalesced: a non-passive scroll listener lets this block
-    // the scroll itself, and it used to fire setState on every wheel event.
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 20);
-        ticking = false;
-      });
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => { setOpen(false); setMoreOpen(false); }, [loc.pathname]);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
+  }, [open]);
 
   return (
-    <>
-      <motion.header
-        initial={{ y: -80 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 inset-x-0 z-50 ${scrolled ? "py-3" : "py-5"}`}
-        style={{ transition: "padding 300ms cubic-bezier(0.22, 1, 0.36, 1)" }}
-      >
-        <div className="container">
-          {/* The nav is the one element that genuinely floats over moving
-              content, so it keeps the blur - at a fixed radius. Transitioning
-              between two blur strengths re-blurred the bar for 500ms on every
-              scroll start. */}
-          <div className={`flex items-center justify-between rounded-full px-5 py-2.5 glass-blur transition-colors duration-300 ${scrolled ? "glass-strong shadow-elegant" : "glass"}`}>
-            <Link to="/" aria-label="Sight of Anshul, home" className="shrink-0">
-              <Lockup className="text-lg" />
-            </Link>
-
-            <nav className="hidden lg:flex items-center gap-1">
-              {mainLinks.map((l) => {
-                const active = loc.pathname === l.to;
-                return (
-                  <Link
-                    key={l.to}
-                    to={l.to}
-                    onMouseEnter={() => prefetchRoute(l.to)}
-                    onFocus={() => prefetchRoute(l.to)}
-                    className={`relative px-3 py-1.5 text-sm font-medium rounded-full transition-colors ${active ? "text-brand" : "text-foreground/70 hover:text-foreground"}`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="nav-pill"
-                        className="absolute inset-0 rounded-full bg-primary/10 border border-primary/20"
-                        transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                      />
-                    )}
-                    <span className="relative">{l.label}</span>
-                  </Link>
-                );
-              })}
-
-              {/* More dropdown */}
-              <div className="relative" ref={moreRef}>
-                <button
-                  onClick={() => setMoreOpen(!moreOpen)}
-                  className={`relative px-3 py-1.5 text-sm font-medium rounded-full transition-colors flex items-center gap-1 ${moreLinks.some(l => loc.pathname === l.to) ? "text-brand" : "text-foreground/70 hover:text-foreground"}`}
-                >
-                  More <ChevronDown className={`w-3 h-3 transition-transform ${moreOpen ? "rotate-180" : ""}`} />
-                </button>
-                <AnimatePresence>
-                  {moreOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute top-full right-0 mt-2 w-48 glass-strong rounded-2xl p-2 shadow-elegant"
-                    >
-                      {moreLinks.map((l) => {
-                        const active = loc.pathname === l.to;
-                        return (
-                          <Link
-                            key={l.to}
-                            to={l.to}
-                            onMouseEnter={() => prefetchRoute(l.to)}
-                            onFocus={() => prefetchRoute(l.to)}
-                            className={`block px-4 py-2.5 text-sm rounded-xl transition-colors ${active ? "text-brand bg-primary/10" : "text-foreground/70 hover:text-foreground hover:bg-secondary/50"}`}
-                          >
-                            {l.label}
-                          </Link>
-                        );
-                      })}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={toggle}
-                aria-label="Toggle theme"
-                className="p-2 rounded-full hover:bg-secondary transition-colors"
-              >
-                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-              <Button asChild size="sm" className="hidden sm:inline-flex rounded-full">
-                <Link to="/workbook">Free workbook</Link>
-              </Button>
-              <button
-                onClick={() => setOpen(!open)}
-                aria-label="Menu"
-                className="lg:hidden p-2 rounded-full hover:bg-secondary"
-              >
-                {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
-            </div>
-          </div>
-        </div>
-      </motion.header>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 lg:hidden bg-background/95 backdrop-blur-xl pt-24"
+    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
+      <a href="#main" className="btn btn-main btn-sm absolute left-5 top-5 z-10 -translate-y-28 focus:translate-y-0">
+        Skip to the page
+      </a>
+      <div className="relative z-10 mx-auto flex h-[60px] max-w-[1080px] items-center justify-between gap-4 rounded-full bg-background pl-5 pr-2 shadow-[0_12px_40px_-16px_hsl(30_30%_8%/0.45)] sm:pl-6">
+        <Link to="/" aria-label="Sight of Anshul, home" className="-my-2 py-2">
+          <Lockup className="text-[1.1rem]" />
+        </Link>
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {LINKS.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              onMouseEnter={() => prefetchRoute(l.to)}
+              onFocus={() => prefetchRoute(l.to)}
+              className={({ isActive }) => `rounded-full px-4 py-2.5 text-[0.95rem] font-medium transition-colors duration-300 ${isActive ? "bg-paper" : "text-foreground/75 hover:bg-paper hover:text-foreground"}`}
+            >
+              {l.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="flex items-center gap-1">
+          <Link to="/products" onMouseEnter={() => prefetchRoute("/products")} className="btn btn-main btn-sm">
+            Products
+          </Link>
+          <button
+            ref={toggle}
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls="menu"
+            aria-label={open ? "Close the menu" : "Open the menu"}
+            className="grid h-11 w-11 place-items-center rounded-full md:hidden"
           >
-            <nav className="container flex flex-col gap-1">
-              {allLinks.map((l, i) => (
-                <motion.div
-                  key={l.to}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                >
-                  <Link
-                    to={l.to}
-                    className="block py-4 font-display text-3xl font-semibold border-b border-border/50 hover:text-brand transition-colors"
-                  >
-                    {l.label}
-                  </Link>
-                </motion.div>
-              ))}
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            <span aria-hidden="true" className="relative block h-3 w-5">
+              <span className={`absolute left-0 top-0 h-[2px] w-5 rounded bg-foreground transition-transform duration-500 [transition-timing-function:var(--ease)] ${open ? "translate-y-[5px] rotate-45" : ""}`} />
+              <span className={`absolute bottom-0 left-0 h-[2px] w-5 rounded bg-foreground transition-transform duration-500 [transition-timing-function:var(--ease)] ${open ? "-translate-y-[5px] -rotate-45" : ""}`} />
+            </span>
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav id="menu" aria-label="Main" className="on-plum fixed inset-0 overflow-y-auto px-7 pb-10 pt-28 md:hidden">
+          <ul>
+            {MENU.map((l, i) => (
+              <li key={l.to} className="menu-item" style={{ "--i": i } as React.CSSProperties}>
+                <Link to={l.to} className="block py-2.5 font-display text-[2.4rem] font-semibold leading-tight">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link to="/products" className="btn btn-main mt-8">
+            See the products <BtnArrow />
+          </Link>
+        </nav>
+      )}
+    </header>
   );
 };
