@@ -3,15 +3,15 @@ import { CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND } from "@
 
 const RefundPolicy = () => (
   <PolicyPage name="Refunds and cancellation" title={<>Refunds and cancellation.</>}>
-    <PolicySection title="The four downloads">
+    <PolicySection title="The downloads">
       <p className="text-foreground">{DOWNLOAD_REFUND}</p>
       <p>
         You don't have to give a reason. After the refund your download link stops working, and you must stop using the
         files and delete them.
       </p>
       <p>
-        This covers Run Your Company From One Chat, Build an AI Product Strangers Pay For, The Reel Factory and Comment to
-        Customer.
+        This covers Run Your Company From One Chat, Build an AI Product Strangers Pay For, The Reel Factory, Comment to
+        Customer and The All-in-One Business Pack. The pack is one purchase, so it is refunded as a whole.
       </p>
     </PolicySection>
 

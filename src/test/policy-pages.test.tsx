@@ -14,6 +14,7 @@ import { SELLER } from "@/lib/seller";
 import Contact from "@/pages/Contact";
 import Delivery from "@/pages/Delivery";
 import Privacy from "@/pages/Privacy";
+import BusinessPack from "@/pages/BusinessPack";
 import LiveCall from "@/pages/LiveCall";
 import OneChat from "@/pages/OneChat";
 import Products from "@/pages/Products";
@@ -46,10 +47,10 @@ describe("the pages a buyer needs", () => {
     expect(config.redirects).toContainEqual({ source: "/shipping", destination: "/delivery", permanent: true });
   });
 
-  it("show all five offers with both prices, and say payment is closed only while it is", () => {
+  it("show all six offers with both prices, and say payment is closed only while it is", () => {
     const text = textOf(Products);
     expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
-      [19, "Rs 1,699"], [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [99, "Rs 8,999"],
+      [19, "Rs 1,699"], [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [59, "Rs 5,299"], [99, "Rs 8,999"],
     ]);
     for (const p of PRODUCTS_FOR_SALE) {
       expect(text).toContain(p.name);
@@ -86,6 +87,24 @@ describe("the pages a buyer needs", () => {
     expect(textOf(RefundPolicy)).toContain("no longer counts towards the install price of SIGHT");
     // The id and the address stay: checkout, the CRM and tracking use them.
     expect(PRODUCTS_FOR_SALE.find((p) => p.name === "First Job Call")?.id).toBe("live-call");
+  });
+
+  it("sell the pack at its own price, say what is not in it, and promise nothing", () => {
+    const pack = PRODUCTS_FOR_SALE.find((p) => p.id === "business-pack")!;
+    const four = PRODUCTS_FOR_SALE.filter((p) => p.id !== "business-pack" && p.id !== "live-call");
+    const text = textOf(BusinessPack);
+    expect(text).toContain("$59or Rs 5,299 in India");
+    expect(text).not.toMatch(/\$99|Rs 8,999/);
+    for (const name of [...four.map((p) => p.name), "The Missing Pieces"]) expect(text).toContain(name);
+    for (const page of [text, textOf(Products)]) {
+      expect(page).toContain("Bought one by one, the four products cost $78, or Rs 7,096 in India. The pack saves you $19, or Rs 1,797. That counts One Chat at its full price, which covers its film too. The pack leaves the film out.");
+      expect(page).toContain("The One Chat film is not in the pack.");
+    }
+    expect(text).toContain("within 24 hours of paying. Your access ends when you are refunded.");
+    // "Operator" and "install" are SIGHT's words; the guide gets no value of its own, and nothing hurries the buyer.
+    expect(text).not.toMatch(/\bworth\b|valued?\b|operator|install|hurry|limited|only today|(hours|days) left/i);
+    const { container } = show(BusinessPack);
+    expect(container.querySelector("[data-checkout]") === null).toBe(pack.checkoutUrl === null);
   });
 
   it("name the seller and how to reach him", () => {
