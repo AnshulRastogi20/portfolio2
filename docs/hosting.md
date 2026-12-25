@@ -1,8 +1,8 @@
 # Hosting
 
-The site is moving from Vercel to Cloudflare Workers (owner, 24 December 2026). Until the domain is switched, both build every push to main and Vercel serves the visitors.
+The site runs on Cloudflare Workers since 25 December 2026 (owner's decision, 24 December). Vercel still builds every push to main and is kept only as the way back.
 
-| | Vercel (today) | Cloudflare (Worker `soa`) |
+| | Vercel (way back) | Cloudflare (Worker `soa`, live) |
 |---|---|---|
 | Settings file | `vercel.json` | `wrangler.jsonc` |
 | Pages | one file each, written by the build ([seo.md](seo.md)) | the same files |
@@ -15,34 +15,48 @@ The site is moving from Vercel to Cloudflare Workers (owner, 24 December 2026). 
 
 **One lock file: `package-lock.json`.** Cloudflare's first build failed because a second one, `bun.lockb`, was out of date: with it present Cloudflare installs with bun and refuses a stale lock. Install with npm and do not add it back (tested).
 
-## Switching the domains
+**The Worker has no payment secrets yet.** Until the four in [checkout.md](checkout.md) are set on it, nothing can be sold.
 
-Compared on 25 December 2026, 141 addresses on both hosts: every page and file has the same content. The differences left are fine: Vercel redirects with 308 and Cloudflare with 301, and unknown `/api/*` addresses answer 404 in different words.
+## Domains
 
-**The Worker has no secrets yet.** Until the four in [checkout.md](checkout.md) are set on it, nothing can be sold there.
+Both domains are in Cloudflare account `a5305b578ad7295c56543bf4ecf2fec3` (free plan). Namecheap is only the registrar: DNS is changed in Cloudflare.
 
-### Records at Namecheap on 25 December 2026
+| Address | What happens |
+|---|---|
+| `www.sightofanshul.com` | Workers route `www.sightofanshul.com/*` to `soa` |
+| `sightofanshul.com` | redirect rule, 301 to www, keeps the path and the query |
+| `anshulrastogi.com`, `www.anshulrastogi.com` | the same, to `www.sightofanshul.com` |
 
-Both domains use `dns1.registrar-servers.com` and `dns2.registrar-servers.com`. Neither has DNSSEC on. This is what public DNS shows for the usual names; compare it with Namecheap's own list (Advanced DNS) before the switch.
+- **www is a route, not a custom domain.** The old Vercel CNAME stays behind it, proxied: the route needs a proxied record, and it is the way back.
+- **The route is set in Cloudflare, not in `wrangler.jsonc`.** With no `routes` in that file a deploy leaves it alone (read in Wrangler 4.177). If you ever add `routes` there, list this one too, because the file then wins.
+- **Set on the `sightofanshul.com` domain, not in this repo:** Always Use HTTPS on; the HTTPS-only header (`max-age=63072000`), which also covers `/api/*`; Email Address Obfuscation off, because it rewrites addresses inside the pages.
+- `_redirects` does not support redirects by domain, so those are rules in Cloudflare.
+
+### Mail
+
+- `sightofanshul.com`: Email Routing with a catch-all rule. Its MX, SPF and DKIM records are Cloudflare's. The inbox is private and never goes in this public repo. A test mail was forwarded and arrived on 25 December 2026, 16:33 IST.
+- `updates.anshulrastogi.com`: Resend, used for alert mail. **Never remove its records; Cloudflare's import had missed them:** MX on `updates`, MX and TXT on `send.updates`, TXT on `resend._domainkey.updates`.
+
+### Way back
+
+Delete the Workers route. www is then served by Vercel again, through Cloudflare. Mail and the redirects do not change.
+
+Keep the Vercel project until at least 1 January 2027. Removing it, `vercel.json` and its test is a separate decision.
+
+If the nameservers ever go back to Namecheap, these are the records it had:
 
 | Domain | Name | Type | Value |
 |---|---|---|---|
-| `sightofanshul.com` | `@` | A | `216.198.79.1` (Vercel) |
-| | `www` | CNAME | `40b36e120bbc80d9.vercel-dns-017.com` |
-| | `@` | MX | `eforward1`, `2`, `3` (10), `eforward4` (15), `eforward5` (20), all `.registrar-servers.com` |
+| both | `@` | A | `216.198.79.1` |
+| both | `www` | CNAME | `40b36e120bbc80d9.vercel-dns-017.com` |
+| `sightofanshul.com` | `@` | MX | `eforward1`, `2`, `3` (10), `eforward4` (15), `eforward5` (20), all `.registrar-servers.com` |
 | | `@` | TXT | `v=spf1 include:spf.efwd.registrar-servers.com ~all` |
-| `anshulrastogi.com` | `@` | A | `216.198.79.1` (Vercel) |
-| | `www` | CNAME | `40b36e120bbc80d9.vercel-dns-017.com` |
-| | `_dmarc` | TXT | `v=DMARC1; p=none;` |
+| `anshulrastogi.com` | `_dmarc` | TXT | `v=DMARC1; p=none;` |
 
-`anshulrastogi.com` has no MX, so no forwarding to move.
+The four Resend records are needed there too; copy their values from Cloudflare.
 
-### Order
+### Moving another domain
 
-1. Add both domains to Cloudflare account `a5305b578ad7295c56543bf4ecf2fec3` (free plan). Copy the web records above **DNS only**, still pointing at Vercel, so the nameserver change alone moves no visitor.
-2. **Mail.** Email Routing replaces Namecheap's MX and SPF with Cloudflare's; the two cannot be on together. Add the same forwarding addresses. Each destination inbox must be confirmed from the email Cloudflare sends to it. The addresses are private and never go in this public repo.
-3. The owner changes the nameservers at Namecheap, only when step 2 is ready.
-4. When Cloudflare shows a domain as active and its certificate answers, attach `www` to the Worker as a custom domain, in place of the CNAME. The bare name becomes a redirect rule to www that keeps the path and the query; `_redirects` does not support redirects by domain.
-5. Run `node scripts/verify-live.mjs`, then check all four addresses, HTTPS, `/api/region`, tracking, a real test email and a test-mode payment.
-
-**Way back:** put the web records above back in Cloudflare DNS. Keep the Vercel project for at least a week after the switch. Removing it, `vercel.json` and its test is a separate decision.
+- Email Routing can only be turned on once the domain is active, and not while another provider's MX records are there.
+- Before changing nameservers, ask the old and the new ones for every record, subdomains included, and compare.
+- Afterwards run `node scripts/verify-live.mjs`.
