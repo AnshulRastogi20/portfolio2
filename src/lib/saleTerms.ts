@@ -21,8 +21,8 @@ export const CALL_REFUND = `Full refund if ${CALL_REFUND_IF.join(", or if ")}. $
 export const refundLine = (id: ProductId): string => (id === "live-call" ? CALL_REFUND : DOWNLOAD_REFUND);
 
 const call = productForSale("live-call");
-/** The owner, 25 December 2026: what a buyer paid for the call comes off SIGHT. He set no expiry and no limit, so never write one. */
-export const CALL_CREDIT = `If you later buy SIGHT, the $${call.price} comes off the price. If you paid ${inrPrice(call)} in India, that comes off instead.`;
+/** The owner, 25 December 2026: what a buyer paid for the call comes off SIGHT's install price, not the monthly support. He set no expiry and no limit, so never write one. */
+export const CALL_CREDIT = `If you later buy SIGHT, the $${call.price} comes off the install price. If you paid ${inrPrice(call)} in India, that comes off instead.`;
 export const CALL_CREDIT_REFUNDED = "A refunded call gives no credit.";
 
 /** The finish line of the call. "Working" means both. */

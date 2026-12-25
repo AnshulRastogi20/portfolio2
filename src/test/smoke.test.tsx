@@ -106,7 +106,7 @@ describe("the site", () => {
     for (const path of ["/", "/products", "/one-chat"]) {
       const { container } = await open(path);
       const text = container.textContent!;
-      expect(text, path).toContain("$1,999 for the install, plus $400 a month for support. The support runs for at least three months, and your own server, database and AI bills go to you directly.");
+      expect(text, path).toContain("$1,999 for the install, plus $400 a month for support. Support means help when you need it, updates, and an alert to us if your system goes down. It runs for at least three months, and your own server, database and AI bills go to you directly.");
       expect(text.split("$4,999").length, path).toBe(text.split("After them the install is $4,999, one time.").length);
       expect(text, path).not.toMatch(/places? (is|are) left|first (three|four|five|\d) (companies|clients)/i);
       expect(container.querySelector("s, del, .line-through"), path).toBeNull();
