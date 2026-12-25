@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
 import { productForSale, refundLine, type ProductId } from "@/lib/productsForSale";
+import { usePage } from "@/lib/usePage";
 import { Price } from "@/tracking";
 
 /**
@@ -22,6 +23,7 @@ const Order = () => {
   // Read once: moving on to another page must not ask again with that page's address.
   const [query] = useState(() => window.location.search.slice(1));
   const [view, setView] = useState<View>({ state: "loading" });
+  usePage("/order");
 
   const load = useCallback(async () => {
     setView({ state: "loading" });
@@ -35,7 +37,6 @@ const Order = () => {
   }, [query]);
 
   useEffect(() => {
-    document.title = "Your order | Sight of Anshul";
     void load();
   }, [load]);
 
