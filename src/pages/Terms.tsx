@@ -69,7 +69,7 @@ const Terms = () => (
 
     <PolicySection title="Refunds">
       <p>
-        <strong className="text-foreground">The four downloads:</strong> {DOWNLOAD_REFUND} The download link then stops
+        <strong className="text-foreground">Every download, the pack included:</strong> {DOWNLOAD_REFUND} The download link then stops
         working, and you must stop using the files and delete them.
       </p>
       <p>The full policy is on the <PageLink to="/refund-policy">refund page</PageLink>. Nothing here limits a refund right the law gives you.</p>

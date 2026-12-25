@@ -50,6 +50,13 @@ export const CATALOGUE = {
       { id: "sources", name: "source-table.csv", label: "The source table", path: "comment-to-customer/v1/4-source-table.csv" },
     ],
   },
+  "business-pack": {
+    name: "The All-in-One Business Pack",
+    minor: { USD: 5900, INR: 529900 },
+    sellable: false, // the owner has not accepted the guide or the four products, and The Reel Factory may still change
+    // One zip: the guide, its files and the four products. The One Chat film is not in it.
+    files: [{ id: "pack", name: "the-whole-business-pack.zip", label: "The whole pack", path: "business-pack/v1/the-whole-business-pack.zip" }],
+  },
   "live-call": {
     name: "First Job Call",
     minor: { USD: 9900, INR: 899900 },

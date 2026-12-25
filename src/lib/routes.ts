@@ -7,6 +7,7 @@ const loaders = {
   "/ai-product": () => import("@/pages/AiProduct"),
   "/reel-factory": () => import("@/pages/ReelFactory"),
   "/comment-to-customer": () => import("@/pages/CommentToCustomer"),
+  "/business-pack": () => import("@/pages/BusinessPack"),
   "/live-call": () => import("@/pages/LiveCall"),
   "/work": () => import("@/pages/Work"),
   "/skills": () => import("@/pages/Skills"),

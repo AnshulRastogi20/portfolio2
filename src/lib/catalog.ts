@@ -1,4 +1,4 @@
-import type { ProductId } from "./productsForSale";
+import { productForSale, rupees, type ProductId } from "./productsForSale";
 import { CALL_REFUND } from "./saleTerms";
 
 /** The words for everything on sale. Prices and checkouts live in productsForSale.ts, once. */
@@ -13,7 +13,7 @@ export interface CatalogEntry {
   image: { src: string; alt: string; width: number; height: number };
 }
 
-export const CATALOG: Record<Exclude<ProductId, "live-call">, CatalogEntry> = {
+export const CATALOG: Record<Exclude<ProductId, "live-call" | "business-pack">, CatalogEntry> = {
   "one-chat": {
     id: "one-chat",
     path: "/one-chat",
@@ -47,6 +47,25 @@ export const CATALOG: Record<Exclude<ProductId, "live-call">, CatalogEntry> = {
     image: { src: "/media/cover-comment.webp", alt: "Cover of Comment to Customer", width: 700, height: 990 },
   },
 };
+
+/** The four above and the guide that joins them, in one download (owner, 25 December 2026). */
+export const BUSINESS_PACK: CatalogEntry = {
+  id: "business-pack",
+  path: "/business-pack",
+  name: "The All-in-One Business Pack",
+  line: "All four products, and a guide to the steps they leave out.",
+  inside: "The Missing Pieces, a 39-page guide you only get here, its five files, and the four products",
+  image: { src: "/media/cover-business-pack.webp", alt: "Cover of the guide, The Missing Pieces", width: 700, height: 950 },
+};
+
+const four = Object.values(CATALOG).map((p) => productForSale(p.id));
+const fourUsd = four.reduce((sum, p) => sum + p.price, 0);
+const fourInr = four.reduce((sum, p) => sum + p.priceInr, 0);
+const pack = productForSale("business-pack");
+/** The four products bought singly. Worked out from the prices, so it stays true when one changes. The guide is given no value of its own. */
+export const FOUR_SINGLY = { usd: `$${fourUsd}`, inr: rupees(fourInr) };
+export const PACK_SAVING = `Bought one by one, the four products cost ${FOUR_SINGLY.usd}, or ${FOUR_SINGLY.inr} in India. The pack saves you $${fourUsd - pack.price}, or ${rupees(fourInr - pack.priceInr)}.`;
+export const PACK_NO_FILM = "The One Chat film is not in the pack.";
 
 export const LIVE_CALL = {
   id: "live-call" as const,

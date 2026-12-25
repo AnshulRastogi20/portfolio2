@@ -1,7 +1,7 @@
 import { inrPrice, productForSale, type ProductId } from "./productsForSale";
 
 /**
- * The refund and call terms, once. The owner's decisions of 24 December 2026: 24 hours for the four downloads ("make it 24hrs for
+ * The refund and call terms, once. The owner's decisions of 24 December 2026: 24 hours for every download, the pack too ("make it 24hrs for
  * all the products"), access ends with the refund, and the call has its own rule. They replace every earlier refund rule. Never say a
  * refunded buyer keeps the files.
  */

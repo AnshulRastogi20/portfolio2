@@ -46,6 +46,7 @@ What happened to every line of the old pages: `docs/overhaul/content-check.md`.
 | `/ai-product` | Build an AI Product Strangers Pay For | $25 |
 | `/reel-factory` | The Reel Factory | $19 |
 | `/comment-to-customer` | Comment to Customer | $15 |
+| `/business-pack` | The All-in-One Business Pack (added 25 Dec 2026) | $59 |
 | `/live-call` | First Job Call (named "Live setup call" until 25 Dec 2026; the id and address stay `live-call`) | $99 |
 | `/work` | What he runs and has built | - |
 
