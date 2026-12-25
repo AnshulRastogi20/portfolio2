@@ -51,12 +51,12 @@ export const CATALOGUE = {
     ],
   },
   "live-call": {
-    name: "Live setup call",
+    name: "First Job Call",
     minor: { USD: 9900, INR: 899900 },
-    sellable: false, // needs the hidden booking and the one-chat files
+    sellable: false, // it includes the one-chat files, which wait for the film
     files: ONE_CHAT_FILES,
-    // The unlisted "Live setup call" booking in the owner's Socioverse store. Null until it exists.
-    booking: null,
+    // The unlisted booking in the owner's Socioverse store: free there, because it is paid here. Null would take the call off sale.
+    booking: "https://www.socioverse.io/planet/anshulrastogi/book/live-setup-call",
   },
 };
 

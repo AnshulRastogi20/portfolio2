@@ -7,7 +7,6 @@ import type { ComponentType } from "react";
 import config from "../../vercel.json";
 import { Footer } from "@/components/Footer";
 import { Layout } from "@/components/Layout";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import { BLOG_POSTS } from "@/lib/data";
 import { inrPrice, PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
 import { ROUTE_PATHS } from "@/lib/routes";
@@ -45,7 +44,7 @@ describe("the pages a buyer needs", () => {
     expect(config.redirects).toContainEqual({ source: "/shipping", destination: "/delivery", permanent: true });
   });
 
-  it("show all five offers with both prices, and a buy button only where there is a checkout", () => {
+  it("show all five offers with both prices, and say payment is closed only while it is", () => {
     const text = textOf(Products);
     expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
       [19, "Rs 1,699"], [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [99, "Rs 8,999"],
@@ -57,7 +56,7 @@ describe("the pages a buyer needs", () => {
     show(Products);
     // What may have a checkout is decided and tested with the catalogue (pay-server.test.ts).
     const open = PRODUCTS_FOR_SALE.filter((p) => p.checkoutUrl).length;
-    expect(screen.queryAllByText(/^buy/i)).toHaveLength(open);
+    expect(screen.queryByText(/^buy /i)).toBeNull();
     expect(text.includes("Payment is not open yet")).toBe(open === 0);
   });
 
@@ -84,7 +83,7 @@ describe("the pages a buyer needs", () => {
 
 it("every page names its own address as the canonical one", () => {
   expect(readFileSync("index.html", "utf8")).not.toContain('rel="canonical"');
-  render(<MemoryRouter initialEntries={["/terms"]}><ThemeProvider><Layout /></ThemeProvider></MemoryRouter>);
+  render(<MemoryRouter initialEntries={["/terms"]}><Layout /></MemoryRouter>);
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://www.sightofanshul.com/terms");
 });
 

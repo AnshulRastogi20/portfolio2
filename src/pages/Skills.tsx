@@ -1,135 +1,92 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ExternalLink, Github } from "lucide-react";
-import { Reveal } from "@/components/PageTransition";
+import { ArrowUpRight, Github } from "lucide-react";
+import { PageTop } from "@/components/PageParts";
 import { PROJECT_CATEGORIES, PROJECTS, SKILLS } from "@/lib/data";
+import { usePage } from "@/lib/usePage";
+
+const TRAYS = ["bg-[#F1DCE7]", "bg-[#FBE7B8]", "bg-[#CFE6E2]", "bg-[#E4E7E1]"];
 
 const Skills = () => {
-  const [active, setActive] = useState<string>("web");
-  const filtered = PROJECTS.filter((p) => p.category === active);
+  usePage("/skills");
+  const [active, setActive] = useState("web");
+  const list = PROJECTS.filter((p) => p.category === active);
+  // Projects with a picture lead, the rest follow as plain rows.
+  const shown = [...list.filter((p) => p.coverUrl), ...list.filter((p) => !p.coverUrl)];
 
   return (
     <>
-      {/* HERO */}
-      <section className="container py-20">
-        <Reveal>
-          <p className="font-mono text-xs uppercase tracking-widest text-brand mb-4">// Skills and projects</p>
-          <h1 className="font-display text-5xl md:text-7xl font-semibold leading-[0.95] mb-6 max-w-4xl">
-            Three crafts. <br />
-            <span className="text-gradient">One obsession with quality.</span>
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl">
-            I work across web, video, and design, usually all three at once. Pick a category to see real projects.
-          </p>
-        </Reveal>
-      </section>
-
-      {/* CATEGORY TABS */}
-      <section className="container py-12">
-        <div className="grid md:grid-cols-3 gap-4 mb-14">
-          {PROJECT_CATEGORIES.map((c, i) => (
-            <Reveal key={c.slug} delay={i * 0.08}>
-              <button
-                onClick={() => setActive(c.slug)}
-                className={`w-full text-left glass rounded-3xl p-7 transition-colors hover-lift ${active === c.slug ? "border-primary bg-primary/10" : "hover:border-primary/30"}`}
-              >
-                <div className="font-display text-5xl text-primary/50 mb-4">{c.icon}</div>
-                <h3 className="font-display text-xl font-semibold mb-1">{c.title}</h3>
-                <p className="text-sm text-muted-foreground">{c.desc}</p>
-              </button>
-            </Reveal>
+      <PageTop tone="on-morning" title="Three crafts." behind="One obsession with quality." lead={<p>I work across web, video and design, usually all three at once. Pick a craft to see the real projects.</p>}>
+        <div role="group" aria-label="Choose a craft" className="mt-8 flex flex-wrap gap-2 md:mt-10">
+          {PROJECT_CATEGORIES.map((c) => (
+            <button
+              key={c.slug}
+              type="button"
+              aria-pressed={active === c.slug}
+              onClick={() => setActive(c.slug)}
+              className={`min-h-[52px] rounded-full px-6 py-3 text-left font-semibold transition-colors duration-300 ${active === c.slug ? "bg-foreground text-background" : "bg-white/70 hover:bg-white"}`}
+            >
+              {c.title}
+            </button>
           ))}
         </div>
+      </PageTop>
 
-        {/* Project list */}
-        <div className="grid md:grid-cols-2 gap-5">
-          {filtered.map((p, i) => (
-            <Reveal key={p.slug} delay={i * 0.06}>
-              <a href={p.demoUrl || p.githubUrl || undefined} className="group glass rounded-3xl p-7 hover-lift hover:border-primary/40 transition-colors block cursor-pointer">
-                <div className="aspect-[16/10] rounded-2xl bg-gradient-mesh mb-6 relative overflow-hidden">
-                  {p.coverUrl ? (
-                    <img src={p.coverUrl} alt={p.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
-                  ) : (
-                    <>
-                      <div className="absolute inset-0 grid-bg opacity-40" />
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="font-display text-7xl text-primary/30 font-semibold">{p.title[0]}</span>
-                      </div>
-                    </>
-                  )}
+      <section className="wrap band" aria-live="polite">
+        <p className="t-lead">{PROJECT_CATEGORIES.find((c) => c.slug === active)?.desc}</p>
+        <ul className="mt-10 grid gap-5 md:grid-cols-2">
+          {shown.map((p, i) => (
+            <li key={p.slug} className={`panel flex flex-col p-2.5 ${p.coverUrl ? TRAYS[i % 4] : "bg-paper"}`}>
+              {p.coverUrl && (
+                <div className="overflow-hidden rounded-[1.25rem] md:rounded-[1.7rem]">
+                  <img src={p.coverUrl} alt={`${p.title}, the site`} width={1200} height={750} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top" />
                 </div>
-                <h3 className="font-display text-2xl font-semibold mb-2">{p.title}</h3>
-                <p className="text-sm text-muted-foreground mb-5">{p.desc}</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex flex-wrap gap-1.5">
-                    {p.stack.map((s) => (
-                      <span key={s} className="font-mono text-[10px] uppercase tracking-wider px-2 py-1 glass rounded-full">{s}</span>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
+              )}
+              <div className="flex flex-1 flex-col px-4 pb-4 pt-6 sm:px-6">
+                <h2 className="t-name">{p.title}</h2>
+                <p className="mt-2 leading-relaxed text-foreground/80">{p.desc}</p>
+                <p className="mb-5 mt-4 text-sm text-foreground/70">{p.stack.join(", ")}</p>
+                {(p.demoUrl || p.githubUrl) && (
+                  <p className="mt-auto flex flex-wrap gap-x-6">
                     {p.demoUrl && (
-                      <span className="p-2 glass rounded-full hover:border-primary/60 transition" title="Live Demo">
-                        <ExternalLink className="w-4 h-4" />
-                      </span>
+                      <a href={p.demoUrl} className="link inline-flex items-center gap-1 py-2 font-semibold">
+                        Open <span className="sr-only">{p.title}</span> <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                      </a>
                     )}
                     {p.githubUrl && (
-                      <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = p.githubUrl!; }} className="p-2 glass rounded-full hover:border-primary/60 transition cursor-pointer" title="GitHub">
-                        <Github className="w-4 h-4" />
-                      </span>
+                      <a href={p.githubUrl} className="link inline-flex items-center gap-1.5 py-2 font-semibold">
+                        Code <span className="sr-only">of {p.title}</span> <Github aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                      </a>
                     )}
-                  </div>
-                </div>
-              </a>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* SKILL GRID */}
-      <section className="container py-24">
-        <Reveal>
-          <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// Toolkit</p>
-          <h2 className="font-display text-4xl md:text-6xl font-semibold mb-14 leading-[0.95]">
-            What I <span className="text-gradient">use.</span>
-          </h2>
-        </Reveal>
-        <div className="grid md:grid-cols-2 gap-6">
-          {Object.entries(SKILLS).map(([cat, items], i) => (
-            <Reveal key={cat} delay={i * 0.05}>
-              <div className="glass rounded-3xl p-8">
-                <h3 className="font-display text-xl font-semibold mb-6">{cat}</h3>
-                {/* A list, not a bar chart. The old version drew a progress
-                    bar per tool at 95%, 92%, 88% and so on - nobody measured
-                    any of those, which made them invented metrics on a public
-                    page. Naming the tools says the same true thing. */}
-                <div className="flex flex-wrap gap-2">
-                  {items.map((tool) => (
-                    <span key={tool} className="font-mono text-xs px-3 py-1.5 rounded-full bg-secondary/70 border border-border/60">
-                      {tool}
-                    </span>
-                  ))}
-                </div>
+                  </p>
+                )}
               </div>
-            </Reveal>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      {/* CTA */}
-      <section className="container py-20">
-        <Reveal>
-          <div className="glass-strong rounded-[2rem] p-12 text-center">
-            <h2 className="font-display text-3xl md:text-5xl font-semibold mb-4">Want to see how any of it works?</h2>
-            <p className="text-muted-foreground mb-8">
-              The whole AI Sight course is free on YouTube, and the workbook that goes
-              with it is one email away. Want a system installed for your company? That is{" "}
-              <a href="https://www.upnrunning.in/sight" className="text-brand underline underline-offset-2">SIGHT, by Up N Running</a>.
+      <section className="px-2 pb-2 sm:px-3 sm:pb-3">
+        <div className="panel on-night">
+          <div className="wrap band">
+            <h2 className="t-title">What I use</h2>
+            <dl className="mt-10 grid gap-x-14 gap-y-10 md:mt-14 md:grid-cols-2">
+              {Object.entries(SKILLS).map(([cat, items]) => (
+                <div key={cat} className="border-t border-border pt-6">
+                  <dt className="text-muted-foreground">{cat}</dt>
+                  <dd className="mt-3 font-display text-[clamp(1.35rem,1.1rem+0.9vw,1.9rem)] font-semibold leading-snug">{items.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-14 text-lg text-muted-foreground">
+              Want to see how any of it works?{" "}
+              <Link to="/courses" className="link font-semibold text-foreground">
+                The whole AI Sight course is free
+              </Link>
+              .
             </p>
-            <Link to="/workbook" className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-medium px-7 h-12 rounded-full hover:opacity-90 transition">
-              Get the workbook <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
-        </Reveal>
+        </div>
       </section>
     </>
   );

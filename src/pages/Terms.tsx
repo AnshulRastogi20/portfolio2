@@ -3,7 +3,7 @@ import { CALL_REFUND, DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { SELLER } from "@/lib/seller";
 
 const Terms = () => (
-  <PolicyPage name="Terms" title={<>What you buy, <br /><span className="text-gradient">and on what terms.</span></>}>
+  <PolicyPage name="Terms" title={<>What you buy, and on what terms.</>}>
     <PolicySection title="Who you are buying from">
       <p>
         Sight of Anshul is my personal site. Anything you buy on it is sold by me, through my business {SELLER.tradeName}.

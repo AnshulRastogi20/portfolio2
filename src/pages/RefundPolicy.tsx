@@ -2,7 +2,7 @@ import { PageLink, PolicyPage, PolicySection, SellerDetails, SellerEmail } from 
 import { CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
 
 const RefundPolicy = () => (
-  <PolicyPage name="Refunds and cancellation" title={<>Refunds and <br /><span className="text-gradient">cancellation.</span></>}>
+  <PolicyPage name="Refunds and cancellation" title={<>Refunds and cancellation.</>}>
     <PolicySection title="The four downloads">
       <p className="text-foreground">{DOWNLOAD_REFUND}</p>
       <p>

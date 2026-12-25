@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowRight, Check, Download, ExternalLink, Loader2, Youtube } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ExternalLink } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { EyeMark, Wordmark } from "@/components/Brand";
+import { Wordmark } from "@/components/Brand";
 import { supabase } from "@/integrations/supabase/client";
 import { track, utmParams } from "@/lib/analytics";
 import { COURSE, WORKBOOK, SITE } from "@/lib/data";
+import { usePage } from "@/lib/usePage";
 import { checkoutAddress } from "@/tracking";
 
 /**
@@ -48,6 +47,7 @@ export const MARKETING_CONSENT_WORDING =
 const CONSENT_VERSION = "v2-planets";
 
 const Workbook = () => {
+  usePage("/workbook");
   const [marketing, setMarketing] = useState(false); // UNTICKED. Leave it that way.
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +56,6 @@ const Workbook = () => {
   const checkoutRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = "The AI Sight workbook - free";
     track("page_view");
   }, []);
 
@@ -133,167 +132,122 @@ const Workbook = () => {
   };
 
   return (
-    <div className="min-h-screen">
-      {/* ABOVE THE FOLD. The mark, the offer, the consent, the handoff. */}
-      <section className="relative min-h-screen flex items-center py-16">
-        <div className="absolute inset-0 bg-gradient-hero" />
-        <div className="absolute inset-0 grid-bg opacity-50" />
+    <div className="p-2 sm:p-3">
+      <section className="panel on-teal">
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-9 sm:px-10 md:py-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
+          <div>
+            <Wordmark reversed className="max-w-[150px]" />
+            <h1 className="t-hero mt-9">
+              <span className="relative z-10 block">The AI Sight</span>
+              <span className="behind-line block text-brand">workbook.</span>
+            </h1>
+            <p className="mt-5 max-w-[50ch] text-lg leading-relaxed text-muted-foreground">
+              Free. No catch, and I mean that. One PDF, {WORKBOOK.sections} sections, to go with the course. The lectures are free on
+              YouTube. This is the thing you keep open next to them, so you are not pausing every thirty seconds to retype a command.
+            </p>
+            <ul className="mt-7 hidden list-disc space-y-2 pl-5 lg:block">
+              {WORKBOOK.contents.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
 
-        <div className="container relative z-10">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center max-w-6xl mx-auto">
-            {/* What it is */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="lg:col-span-6"
-            >
-              <div className="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 mb-8 font-mono text-xs">
-                <EyeMark className="h-3.5 w-auto" />
-                Free. No catch, and I mean that.
-              </div>
+          {/* Consent, then the handoff to Planets */}
+          <div ref={consentRef}>
+            <div ref={checkoutRef}>
+              {consentToken ? (
+                <Checkout />
+              ) : (
+                <div className="on-noon rounded-[1.75rem] p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.7)] [color-scheme:light] sm:p-9">
+                  <h2 className="t-name">Before I hand it over.</h2>
+                  <p className="mt-2 leading-relaxed text-muted-foreground">
+                    One box, and it is optional. Then you put in an email on the next step and the workbook lands in your inbox.
+                  </p>
 
-              <h1 className="font-display text-4xl md:text-6xl font-semibold leading-[0.95] tracking-tight mb-6">
-                The AI Sight <br />
-                <span className="text-gradient">workbook.</span>
-              </h1>
-
-              <p className="text-lg text-muted-foreground mb-8">
-                One PDF, {WORKBOOK.sections} sections, one per lecture of the course.
-                The lectures are free on YouTube; this is the thing you keep open next
-                to them so you are not pausing every thirty seconds to retype a command.
-              </p>
-
-              <ul className="space-y-3 mb-8">
-                {WORKBOOK.contents.map((line) => (
-                  <li key={line} className="flex items-start gap-3">
-                    <span className="mt-1 shrink-0 w-5 h-5 rounded-full bg-primary/15 flex items-center justify-center">
-                      <Check className="w-3 h-3 text-brand" />
-                    </span>
-                    <span className="text-sm">{line}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <p className="font-mono text-xs text-muted-foreground">
-                {COURSE.recorded} lectures recorded · {COURSE.runtime} · {COURSE.cadence}
-              </p>
-            </motion.div>
-
-            {/* Consent, then the handoff to Planets */}
-            <motion.div
-              ref={consentRef}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="lg:col-span-6"
-            >
-              <div ref={checkoutRef}>
-                {consentToken ? (
-                  <Checkout />
-                ) : (
-                  <div className="glass-strong rounded-[2rem] p-8 md:p-10 shadow-elegant">
-                    <h2 className="font-display text-2xl font-semibold mb-2">
-                      Before I hand it over.
-                    </h2>
-                    <p className="text-sm text-muted-foreground mb-7">
-                      One box, and it is optional. Then you put in an email on the next
-                      step and the workbook lands in your inbox.
-                    </p>
-
-                    {/*
-                      SEPARATE FROM DELIVERY, AND UNTICKED. Do not default this to
-                      true, do not gate Continue on it, and do not reword the label
-                      without changing MARKETING_CONSENT_WORDING with it - the string
-                      that is stored has to be the string that was read.
-                    */}
-                    <div className="flex items-start gap-3 rounded-2xl border border-border/70 bg-background/40 p-4 mb-4">
-                      <Checkbox
-                        id="wb-marketing"
-                        checked={marketing}
-                        onCheckedChange={(v) => setMarketing(v === true)}
-                        className="mt-0.5"
-                      />
-                      <label htmlFor="wb-marketing" className="text-sm leading-relaxed cursor-pointer">
-                        {MARKETING_CONSENT_WORDING}
-                      </label>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground mb-6">
-                      Leave it unticked and you still get the workbook - it is not a
-                      condition of anything. You would just get the one email with your
-                      download in it and nothing after that.
-                    </p>
-
-                    {error && <p role="alert" className="text-sm text-destructive mb-4">{error}</p>}
-
-                    <Button
-                      onClick={handoff}
-                      size="lg"
-                      disabled={loading}
-                      className="w-full rounded-2xl h-12 gap-2 shadow-glow"
-                    >
-                      {loading
-                        ? <><Loader2 className="w-4 h-4 animate-spin" /> One moment</>
-                        : <>Continue <ArrowRight className="w-4 h-4" /></>}
-                    </Button>
-
-                    <p className="text-xs text-muted-foreground text-center mt-4">
-                      <Link to="/privacy" className="underline underline-offset-2 hover:text-brand">
-                        What I do with your email
-                      </Link>
-                    </p>
+                  {/*
+                    SEPARATE FROM DELIVERY, AND UNTICKED. Do not default this to true, do not gate Continue on it, and do not reword the
+                    label without changing MARKETING_CONSENT_WORDING with it: the string that is stored has to be the string that was read.
+                  */}
+                  <div className="mt-6 flex items-start gap-3 rounded-2xl bg-paper p-5">
+                    <Checkbox id="wb-marketing" checked={marketing} onCheckedChange={(v) => setMarketing(v === true)} className="mt-0.5 h-6 w-6 rounded-[6px] border-2 border-foreground/60" />
+                    <label htmlFor="wb-marketing" className="cursor-pointer leading-relaxed">
+                      {MARKETING_CONSENT_WORDING}
+                    </label>
                   </div>
-                )}
-              </div>
-            </motion.div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                    Leave it unticked and you still get the workbook. It is not a condition of anything. You would just get the one email with
+                    your download in it and nothing after that.
+                  </p>
+
+                  {error && (
+                    <p role="alert" className="mt-4 text-destructive">
+                      {error}
+                    </p>
+                  )}
+
+                  <button type="button" onClick={handoff} disabled={loading} className="btn btn-main mt-6 w-full disabled:opacity-60">
+                    {loading ? "One moment" : "Continue"}
+                  </button>
+                  <p className="mt-4 text-center text-sm">
+                    <Link to="/privacy" className="underline underline-offset-4">
+                      What I do with your email
+                    </Link>
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* BELOW THE FOLD. For the people who scroll, and only for them. */}
-      <section className="border-t border-border/50">
-        <div className="container py-20 max-w-3xl">
-          <p className="font-mono text-xs uppercase tracking-widest text-brand mb-6">
-            // Who made this
+      <section className="mx-auto grid max-w-[1200px] gap-12 px-3 py-16 sm:px-8 md:grid-cols-2 md:gap-16 md:py-24">
+        <div className="lg:hidden">
+          <h2 className="t-name">What's in it</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-lg">
+            {WORKBOOK.contents.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="t-title">Who made this</h2>
+          <div className="mt-5 max-w-[54ch] space-y-4 text-lg leading-relaxed text-muted-foreground">
+            <p>I'm Anshul Rastogi. I'm in Delhi, and I run several businesses on my own. I build the systems they run on, and then I show people exactly how they work.</p>
+            <p>
+              I put a price of Rs 999 on this course and sold zero copies of it. So it went out free instead. That is the whole story, and
+              this workbook is the only thing I am asking for an email in exchange for.
+            </p>
+          </div>
+        </div>
+        <div className="self-end">
+          <h2 className="t-name">The course</h2>
+          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+            {COURSE.lectures} lectures, {COURSE.runtime}, free on YouTube.
           </p>
-          <div className="mb-8">
-            <Wordmark className="max-w-[220px]" />
-          </div>
-          <div className="space-y-4 text-muted-foreground">
-            <p>
-              I'm Anshul Rastogi. I'm 20, I'm in Delhi, and I build AI systems - a SaaS
-              called Socioverse that is live with real users on it, and an automation
-              agency, Up N Running, that now installs one system for companies, called SIGHT.
-            </p>
-            <p>
-              I put a price of Rs 999 on this course and sold zero copies of it. So it is
-              going out free instead, two lectures a week from 15 September. That is the
-              whole story, and this workbook is the only thing I am asking for an email
-              in exchange for.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 mt-8">
-            <Button asChild variant="outline" className="rounded-full gap-2 glass">
-              <Link to="/">More about me <ArrowRight className="w-4 h-4" /></Link>
-            </Button>
-            <Button asChild variant="outline" className="rounded-full gap-2 glass">
-              <a href={COURSE.playlist}><Youtube className="w-4 h-4" /> The free playlist</a>
-            </Button>
-          </div>
+          <p className="mt-5 flex flex-wrap gap-x-7 gap-y-2">
+            <a href={COURSE.playlist} className="link py-1 font-semibold">
+              The free playlist
+            </a>
+            <Link to="/about" className="link py-1 font-semibold">
+              More about me
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* Minimal legal footer. The real site footer is suppressed on this route. */}
-      <footer className="border-t border-border/50">
-        <div className="container py-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-muted-foreground">
-          <span>© {new Date().getFullYear()} {SITE.fullName}</span>
-          <div className="flex items-center gap-5">
-            <Link to="/privacy" className="hover:text-brand transition-colors">Privacy</Link>
-            <Link to="/unsubscribe" className="hover:text-brand transition-colors">Unsubscribe</Link>
-            <Link to="/contact" className="hover:text-brand transition-colors">Contact</Link>
-          </div>
-        </div>
+      {/* The site's own footer sells things, so it stays off this page. */}
+      <footer className="mx-auto flex max-w-[1200px] flex-col gap-3 border-t border-border px-3 py-7 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-8">
+        <span>
+          © {new Date().getFullYear()} {SITE.fullName}
+        </span>
+        <span className="flex gap-6">
+          {[["/privacy", "Privacy"], ["/unsubscribe", "Unsubscribe"], ["/contact", "Contact"]].map(([to, label]) => (
+            <Link key={to} to={to} className="py-1 hover:text-foreground">
+              {label}
+            </Link>
+          ))}
+        </span>
       </footer>
     </div>
   );
@@ -353,9 +307,9 @@ const Checkout = () => {
 
   if (!url) {
     return (
-      <div className="glass-strong rounded-[2rem] p-8 md:p-10 shadow-elegant">
-        <h2 className="font-display text-2xl font-semibold mb-3">Almost there.</h2>
-        <p className="text-sm text-muted-foreground">
+      <div className="on-noon rounded-[1.75rem] p-7 [color-scheme:light] sm:p-10">
+        <h2 className="t-name mb-3">Almost there.</h2>
+        <p className="leading-relaxed text-muted-foreground">
           The download is not switched on yet. Email{" "}
           <a href={`mailto:${SITE.email}`} className="text-brand underline underline-offset-2">
             {SITE.email}
@@ -367,14 +321,8 @@ const Checkout = () => {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3 }}
-      className="glass-strong rounded-[2rem] p-4 md:p-6 shadow-elegant"
-    >
-      <div className="flex items-center gap-2 px-2 pb-3 font-mono text-xs text-muted-foreground">
-        <Download className="w-3.5 h-3.5 text-brand" />
+    <div className="on-noon rounded-[1.75rem] p-4 [color-scheme:light] sm:p-6">
+      <div className="px-2 pb-3 text-muted-foreground">
         Put in an email and it is yours. Free, no card.
       </div>
 
@@ -396,11 +344,11 @@ const Checkout = () => {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 flex items-center justify-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-brand transition-colors"
+        className="mt-3 flex items-center justify-center gap-1.5 py-1 text-sm underline underline-offset-4"
       >
         Not loading? Open it in a new tab <ExternalLink className="w-3 h-3" />
       </a>
-    </motion.div>
+    </div>
   );
 };
 

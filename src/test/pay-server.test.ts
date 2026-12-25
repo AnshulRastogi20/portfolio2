@@ -108,7 +108,6 @@ describe("a sale, from order to file", () => {
   it.each(PRICES.flatMap(([id, usd, inr]) => [[id, "US", "USD", usd], [id, "IN", "INR", inr]] as [string, string, string, number][]))(
     "%s from %s is charged in %s and delivered",
     async (id, country, currency, amount) => {
-      if (id === "live-call") set(CATALOGUE[id], "booking", "https://www.socioverse.io/book/x");
       const { order, proof } = await pay(id, country, {}, { utm_source: "meta", fbclid: "CLICK" });
       expect([order.amount, order.currency, order.key_id]).toEqual([amount, currency, "rzp_live_x"]);
       expect(orders[order.order_id].notes).toEqual({ offer: `soa-${id}`, utm_source: "meta", fbclid: "CLICK" });
@@ -127,7 +126,7 @@ describe("a sale, from order to file", () => {
       const query = link.split("?")[1];
       const page = await (await access(get(`/api/pay/access?${query}`))).json();
       expect(page.files.length).toBe(CATALOGUE[id].files.length);
-      expect(page.booking).toBe(id === "live-call" ? "https://www.socioverse.io/book/x?payment_id=pay_ABC12345&email=buyer%40example.com" : null);
+      expect(page.booking).toBe(id === "live-call" ? "https://www.socioverse.io/planet/anshulrastogi/book/live-setup-call?payment_id=pay_ABC12345&email=buyer%40example.com" : null);
       for (const f of page.files) {
         const res = await download(get(`/api/pay/download?${query}&f=${f.id}`));
         expect(res.status).toBe(302);
@@ -264,6 +263,7 @@ describe("what is on sale", () => {
   });
 
   it("offers nothing while a key is missing, and never a call without its booking", async () => {
+    set(CATALOGUE["live-call"], "booking", null);
     const open = async () => Object.entries((await (await offers(get("/api/pay/offers"))).json()).offers as Rec).filter(([, o]) => o.open).map(([id]) => id);
     expect(await open()).toEqual(["one-chat", "ai-product", "reel-factory", "comment-to-customer"]);
     expect((await makeOrder(post("/api/pay/order", { product: "live-call" }))).status).toBe(409);

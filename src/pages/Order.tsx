@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
-import { Button } from "@/components/ui/button";
 import { productForSale, refundLine, type ProductId } from "@/lib/productsForSale";
 import { Price } from "@/tracking";
 
@@ -36,18 +35,18 @@ const Order = () => {
   }, [query]);
 
   useEffect(() => {
-    document.title = "Your order · Sight of Anshul";
+    document.title = "Your order | Sight of Anshul";
     void load();
   }, [load]);
 
   return (
-    <section className="container max-w-2xl py-20" aria-busy={view.state === "loading"}>
+    <section className="mx-auto max-w-[52rem] px-5 pb-24 pt-10 text-lg leading-relaxed sm:px-8 md:pb-36 md:pt-16" aria-busy={view.state === "loading"}>
       {view.state === "loading" && <p role="status">Opening your order.</p>}
       {view.state === "error" && (
         <>
           <Title>Your order did not load.</Title>
           <p className="mb-6">Nothing is lost. Try again, or email <SellerEmail />.</p>
-          <Button size="lg" onClick={() => void load()}>Try again</Button>
+          <button type="button" className="btn btn-main" onClick={() => void load()}>Try again</button>
         </>
       )}
       {view.state === "refunded" && (
@@ -68,7 +67,7 @@ const Order = () => {
 };
 
 const Title = ({ children }: { children: React.ReactNode }) => (
-  <h1 className="mb-5 font-display text-4xl font-semibold leading-tight md:text-5xl">{children}</h1>
+  <h1 className="t-title mb-5">{children}</h1>
 );
 
 const Bought = ({ order, query }: { order: Open; query: string }) => {
@@ -76,15 +75,15 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
   return (
     <>
       <Title>{isCall ? "Paid. Now pick your hour." : "It's yours."}</Title>
-      <p className="mb-8 text-lg">{order.name}</p>
+      <p className="t-lead mb-8">{order.name}</p>
 
       {order.booking && (
-        <Button asChild size="lg" className="mb-10">
-          <a href={order.booking}>Pick a time</a>
-        </Button>
+        <p className="mb-6">
+          <a href={order.booking} className="btn btn-main">Pick a time</a>
+        </p>
       )}
 
-      {isCall && <h2 className="mb-3 font-display text-xl font-semibold">Included with your call</h2>}
+      {isCall && <h2 className="t-name mb-3">Included with your call</h2>}
       <ul className="divide-y divide-border border-y border-border">
         {order.files.map((f) => (
           <li key={f.id}>
@@ -101,28 +100,29 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         ))}
       </ul>
 
+      {isCall && <p className="mt-6">If you later buy SIGHT, what you paid for this call comes off its price. A refunded call gives no credit.</p>}
       <p className="mt-6 text-muted-foreground">Bookmark this page. It opens your order again on any device, so keep the link to yourself.</p>
       <p className="mt-3 text-muted-foreground">
         {refundLine(order.product)} Write to <SellerEmail />.
       </p>
 
       {!isCall && productForSale("live-call").checkoutUrl && (
-        <div className="mt-14 rounded-2xl border border-border bg-card p-6 md:p-8">
-          <h2 className="mb-3 font-display text-2xl font-semibold">Want me to set it up with you?</h2>
+        <div className="panel on-amber mt-16 p-7 sm:p-10">
+          <h2 className="t-name mb-3">Want us to do the first job together?</h2>
           <p className="mb-6 text-muted-foreground">
-            One hour, one to one. You share your screen and we set up Run Your Company From One Chat on your computer, with your company in it.
+            The First Job Call: one hour, one to one. You share your screen and we get one job working in your own Claude, with your company in it. If you later buy SIGHT, what you paid for the call comes off its price.
           </p>
-          <Button asChild size="lg">
-            {/* A plain link, so a full page load: Razorpay's script must never run on this page, whose address opens the files. */}
-            <a href={productForSale("live-call").checkoutUrl!}>
+          {/* A plain link, so a full page load: Razorpay's script must never run on this page, whose address opens the files. */}
+          <a href={productForSale("live-call").checkoutUrl!} className="btn btn-main">
+            <span>
               Book the call for <Price product="live-call" />
-            </a>
-          </Button>
+            </span>
+          </a>
         </div>
       )}
 
       <p className="mt-12 text-sm">
-        <Link to="/" className="underline underline-offset-4">Back to the site</Link>
+        <Link to="/" className="link">Back to the site</Link>
       </p>
     </>
   );

@@ -11,7 +11,7 @@ The site is moving from Vercel to Cloudflare Workers (owner, 24 December 2026). 
 
 `src/test/cloudflare.test.ts` fails when the two sides disagree or a new `api` file is missing from the Worker.
 
-**One lock file: `package-lock.json`.** Cloudflare's first build failed because a second one, `bun.lockb`, was out of date: with it present Cloudflare installs with bun and refuses a stale lock. Install with npm and do not add it back.
+**One lock file: `package-lock.json`.** Cloudflare's first build failed because a second one, `bun.lockb`, was out of date: with it present Cloudflare installs with bun and refuses a stale lock. Install with npm and do not add it back (tested).
 
 ## Switching the domain
 

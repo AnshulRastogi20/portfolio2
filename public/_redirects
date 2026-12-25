@@ -1,1 +1,7 @@
 /shipping /delivery 301
+/shop/socioverse /work#socioverse 301
+/shop/:slug /services 301
+/shop /products 301
+/uses /about 301
+/courses/:slug /courses 301
+/resume.pdf /resume 301

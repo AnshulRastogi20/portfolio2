@@ -1,6 +1,6 @@
 # Checkout and delivery
 
-Razorpay (the Up N Running account) on this site, for five products. Decided by the owner on 24 December 2026. Nothing is on sale until its switch is turned on, see "Putting a product on sale".
+Razorpay (the Up N Running account) on this site, for five products. Decided by the owner on 24 December 2026. Buyers see `live-call` as **First Job Call** (25 December); the id stays. Nothing is on sale until its switch is turned on, see "Putting a product on sale".
 
 | Id | Dollars | Rupees, GST inside |
 |---|---|---|
@@ -41,6 +41,7 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **Tell products apart by the order's `offer` note, never by price.** `one-chat`, `reel-factory` and the agency's `copy-my-ai-setup` all cost 1900 USD cents on the same account. The hourly catch-up's `listCapturedPayments` picks the offer by price today, so it must be changed for these.
 - **Meta:** the Purchase goes to dataset 1824206505534137, only when the order carries `fbp`, `fbc` or `fbclid`. The site adds those only while the visitor's tracking is on.
 - **The link in the email:** `https://www.sightofanshul.com/order?o=<product>&p=<payment id>&k=<key>`, where the key is the hex HMAC-SHA256 of `soa-order|<product>|<payment id>` under the Razorpay key secret.
+- **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off the price if they later buy SIGHT. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
 - A payment made with Razorpay test keys is not sent.
 
 ## Settings (on the host, never in this repo: [hosting.md](hosting.md))
@@ -59,8 +60,8 @@ All of these, then one change that sets both switches:
 
 1. The owner has accepted the files. **This repo is public: files go to the private bucket `paid-products`**, at the paths in the catalogue, never into git. A new version gets a new folder (`v2`), so old links keep working through the catalogue.
 2. The CRM half is live, so the buyer gets the email that `/delivery` promises.
-3. For `live-call`: `booking` in the catalogue holds the address of the hidden booking.
-4. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree. For the Reel Factory, also remove `coming` in `src/pages/Products.tsx`.
+3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
+4. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
 
 ## Trying it without money
 

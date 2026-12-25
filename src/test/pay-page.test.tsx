@@ -148,16 +148,18 @@ describe("the buyer's page", () => {
   });
 
   it("gives a call buyer the booking, and no second call", async () => {
-    access = { status: 200, body: { state: "open", product: "live-call", name: "Live setup call", files, booking: "https://www.socioverse.io/b?payment_id=pay_1" } };
+    access = { status: 200, body: { state: "open", product: "live-call", name: "First Job Call", files, booking: "https://www.socioverse.io/b?payment_id=pay_1" } };
     await open("/order?o=live-call&p=pay_1&k=abc", ["live-call"]);
     expect((await screen.findByRole("link", { name: "Pick a time" })).getAttribute("href")).toContain("payment_id=pay_1");
     expect(screen.queryByText(/Book the call/)).toBeNull();
+    expect(screen.getByText(/If you later buy SIGHT, what you paid for this call comes off its price/)).toBeVisible();
   });
 
   it("is closed after a refund and for a broken link", async () => {
     access = { status: 403, body: { state: "refunded" } };
     await open("/order?o=one-chat&p=pay_1&k=abc");
     expect(await screen.findByText("This order was refunded.")).toBeVisible();
+    expect(screen.queryByText(/SIGHT/)).toBeNull();
     expect(screen.queryByRole("link", { name: /Download/ })).toBeNull();
     cleanup();
     vi.resetModules();

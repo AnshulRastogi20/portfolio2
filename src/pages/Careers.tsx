@@ -1,14 +1,13 @@
-import { Reveal } from "@/components/PageTransition";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Briefcase, Palette, Code } from "lucide-react";
+import { PageTop } from "@/components/PageParts";
+import { BtnArrow } from "@/components/motion";
+import { usePage } from "@/lib/usePage";
 
+/** The first three roles, kept as they were written. They are closed: today's openings are on upnrunning.in. */
 const ROLES = [
   {
     title: "The Growth Lead",
     subtitle: "Marketing & Sales Intern",
-    icon: Briefcase,
-    location: "Remote · Commission-Based",
-    tallyId: "9q9DeX",
+    location: "Remote, Commission-Based",
     desc: "This is not a 'post and pray' marketing role. This is a Hunter role. You will learn the exact Cold Outreach Systems used by top B2B agencies. Your goal: Identify high-ticket creators, engage them, and set up the sale.",
     requirements: [
       "Prospecting: Find 20+ 'High-Intent' leads daily on Instagram & LinkedIn",
@@ -28,9 +27,7 @@ const ROLES = [
   {
     title: "The Brand Lead",
     subtitle: "Design & Editing Intern",
-    icon: Palette,
-    location: "Remote · Portfolio-Building",
-    tallyId: "Y50WAz",
+    location: "Remote, Portfolio-Building",
     desc: "You are the visual voice of Socioverse. We don't want 'corporate' designs; we want scroll-stopping content. Your job: take technical features and turn them into memes, carousels, or Reels that make people say, 'I need this.'",
     requirements: [
       "Design high-quality LinkedIn Carousels and Instagram Posts",
@@ -51,9 +48,7 @@ const ROLES = [
   {
     title: "The Tech Lead",
     subtitle: "Developer & QA Intern",
-    icon: Code,
-    location: "Remote · Production Experience",
-    tallyId: "44J4gr",
+    location: "Remote, Production Experience",
     desc: "You are the Guardian of the Codebase. We ship fast. Your job: catch what we miss. This requires high integrity and a hacker mindset, trying to break the app before our users do.",
     requirements: [
       "End-to-End Testing: daily 'Happy Path' testing",
@@ -73,72 +68,47 @@ const ROLES = [
   },
 ];
 
-const Careers = () => (
-  <>
-    <section className="container py-20">
-      <Reveal>
-        <p className="font-mono text-xs uppercase tracking-widest text-brand mb-4">// Careers</p>
-        <h1 className="font-display text-5xl md:text-7xl font-bold leading-[0.95] mb-6 max-w-4xl">
-          Join the <span className="text-gradient">team.</span>
-        </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl">
-          We're building Socioverse & Up N Running. These are not mock internships. You ship real code, close real deals, and build real brands.
-        </p>
-      </Reveal>
-    </section>
+const TRAYS = ["bg-[#FBE7B8]", "bg-[#F1DCE7]", "bg-[#CFE6E2]"];
 
-    <section className="container pb-24">
-      <div className="grid gap-8">
-        {ROLES.map((r, i) => (
-          <Reveal key={r.title} delay={i * 0.1}>
-            <div className="glass-strong rounded-3xl p-8 md:p-10 hover:border-primary/40 transition-colors">
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
-                    <r.icon className="w-6 h-6 text-brand" />
+const Careers = () => {
+  usePage("/careers");
+  return (
+    <>
+      <PageTop tone="on-plum" title="Work" behind="with me." lead={<p>These are not mock internships. You ship real code, close real deals, and build real brands. What is open today is on the Up N Running careers page.</p>}>
+        <a href="https://www.upnrunning.in/careers" className="btn btn-main mt-8">
+          See the open roles <BtnArrow />
+        </a>
+      </PageTop>
+
+      <section className="wrap band">
+        <h2 className="t-title">The first three roles</h2>
+        <p className="t-lead mt-5">These were for Socioverse and Up N Running. They are closed now, and kept here so you can see how I write a job.</p>
+        <div className="mt-10 space-y-5 md:mt-14">
+          {ROLES.map((r, i) => (
+            <article key={r.title} className={`panel p-7 sm:p-10 lg:p-14 ${TRAYS[i]}`}>
+              <h3 className="t-title !text-[clamp(1.7rem,1.3rem+1.4vw,2.4rem)]">{r.title}</h3>
+              <p className="mt-2 text-foreground/70">
+                {r.subtitle}. {r.location}.
+              </p>
+              <p className="mt-5 max-w-[66ch] text-lg leading-relaxed">{r.desc}</p>
+              <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-14">
+                {([["What you'd do", r.requirements], ["What you got", r.benefits]] as const).map(([t, list]) => (
+                  <div key={t}>
+                    <h4 className="text-lg">{t}</h4>
+                    <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-foreground/80">
+                      {list.map((l) => (
+                        <li key={l}>{l}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <div>
-                    <h2 className="font-display text-2xl font-bold">{r.title}</h2>
-                    <p className="text-sm text-muted-foreground">{r.subtitle} · {r.location}</p>
-                  </div>
-                </div>
-                <Button asChild className="rounded-full gap-2 shrink-0">
-                  <a href={`https://tally.so/r/${r.tallyId}`}>
-                    Apply now <ArrowRight className="w-4 h-4" />
-                  </a>
-                </Button>
+                ))}
               </div>
-
-              <p className="text-muted-foreground mb-6">{r.desc}</p>
-
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
-                  <h3 className="font-mono text-xs uppercase tracking-wider text-brand mb-3">What you'll do</h3>
-                  <ul className="space-y-2">
-                    {r.requirements.map((req, j) => (
-                      <li key={j} className="text-sm text-muted-foreground flex items-start gap-2">
-                        <span className="text-brand mt-1">→</span> {req}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="font-mono text-xs uppercase tracking-wider text-gold mb-3">What you get</h3>
-                  <ul className="space-y-2">
-                    {r.benefits.map((b, j) => (
-                      <li key={j} className="text-sm text-muted-foreground flex items-start gap-2">
-                        <span className="text-gold mt-1">✦</span> {b}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  </>
-);
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+};
 
 export default Careers;

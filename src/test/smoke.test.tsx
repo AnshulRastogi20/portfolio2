@@ -1,88 +1,166 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, act, cleanup } from "@testing-library/react";
-import { TextScramble } from "@/components/TextScramble";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import type { ComponentType } from "react";
+import { readFileSync } from "node:fs";
+import config from "../../vercel.json";
+import { ACHIEVEMENTS, NOW, PROJECTS, RECEIPTS, SERVICES, SOCIOVERSE_FAQ, TIMELINE, VALUES, VENTURES } from "@/lib/data";
+import { MOVED, ORIGIN, pageFiles, PAGES, sitemapXml } from "@/lib/pages";
+import { BLOG_POSTS } from "@/lib/posts";
+import { PRODUCTS_FOR_SALE, withoutUnfinished } from "@/lib/productsForSale";
+import { REVIEWS } from "@/lib/reviews";
+import { prefetchRoute, ROUTE_PATHS } from "@/lib/routes";
 
-// Supabase is unreachable in tests; every page is supposed to fall back to
-// its static data rather than throw.
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
-    from: () => ({
-      select: () => ({
-        order: () => Promise.resolve({ data: null, error: new Error("offline") }),
-        eq: () => ({
-          order: () => Promise.resolve({ data: null, error: new Error("offline") }),
-          maybeSingle: () => Promise.resolve({ data: null, error: new Error("offline") }),
-          neq: () => ({ limit: () => Promise.resolve({ data: null, error: null }) }),
-        }),
-      }),
-    }),
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: null } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+// The database is unreachable in tests. Every page has to stand without it.
+vi.mock("@/integrations/supabase/client", () => {
+  const none = Promise.resolve({ data: null, error: new Error("offline") });
+  const q: Record<string, unknown> = { then: none.then.bind(none) };
+  for (const m of ["select", "order", "eq", "neq", "limit", "maybeSingle", "insert"]) q[m] = () => q;
+  return {
+    supabase: {
+      from: () => q,
+      functions: { invoke: () => none },
+      auth: { getSession: () => Promise.resolve({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) },
     },
-  },
-}));
+  };
+});
 
-describe("App boots", () => {
-  it("renders the home route through the lazy-route table", async () => {
-    const { default: App } = await import("@/App");
-    await act(async () => {
-      render(<App />);
-    });
-    expect(await screen.findByText(/Hi, I'm Anshul/)).toBeInTheDocument();
+const PUBLIC = [...ROUTE_PATHS.filter((p) => !p.startsWith("/admin") && !p.includes(":") && p !== "*"), "/", "/blog/a-new-beginning", "/reviews/ankur-warikoo", `/reviews/${REVIEWS[3].id}`];
+
+async function open(path: string) {
+  window.history.replaceState(null, "", path);
+  const { default: App } = await import("@/App");
+  const view = render(<App />);
+  await screen.findByRole("heading", { level: 1 }, { timeout: 30000 }).catch(() => {
+    throw new Error(`${path} shows no main heading: ${document.body.textContent?.slice(0, 200)}`);
   });
+  await act(async () => {});
+  return view;
+}
 
-  it("exposes a loader for every non-home route and prefetches without throwing", async () => {
-    const { Page, prefetchRoute } = await import("@/lib/routes");
-    expect(Object.keys(Page)).toContain("/blog/:slug");
-    expect(Object.keys(Page)).toContain("/admin");
-    expect(() => prefetchRoute("/about")).not.toThrow();
-    expect(() => prefetchRoute("/does-not-exist")).not.toThrow();
-    expect(() => prefetchRoute("/")).not.toThrow();
+const isRoute = (path: string) => {
+  const hit = (pattern: string) => new RegExp(`^${pattern.replace(/:[a-z]+/g, "[^/]+")}$`).test(path);
+  return path === "/" || ROUTE_PATHS.filter((p) => p !== "*").some(hit);
+};
+
+afterEach(cleanup);
+// As in newer Chrome, where scrolling answers with a Promise. An effect that returned it broke every move between pages.
+window.scrollTo = (() => Promise.resolve()) as never;
+
+describe("the site", () => {
+  it("opens every public page with one main heading, and every link inside the site leads to a real page", async () => {
+    for (const path of PUBLIC) {
+      const { container } = await open(path);
+      expect(container.querySelectorAll("h1"), path).toHaveLength(1);
+      if (path !== "/unsubscribe") expect(document.title, path).not.toBe("");
+      for (const a of container.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+        const href = a.getAttribute("href")!;
+        if (href.startsWith("#")) expect(container.querySelector(`[id="${href.slice(1)}"]`), `${path} ${href}`).not.toBeNull();
+        else if (href.startsWith("/")) expect(isRoute(href.split("#")[0]), `${path} links to ${href}`).toBe(true);
+        else expect(href, path).toMatch(/^(https:\/\/|mailto:|tel:)/);
+      }
+      for (const img of container.querySelectorAll("img")) expect(img.hasAttribute("alt"), `${path} ${img.src}`).toBe(true);
+      cleanup();
+    }
+  }, 240000);
+
+  it("keeps the course pages free of anything to buy", async () => {
+    for (const path of ["/workbook", "/unsubscribe"]) {
+      const { container } = await open(path);
+      expect(container.textContent).not.toMatch(/\$\d|SIGHT|Products/);
+      expect(container.querySelector('a[href="/products"]')).toBeNull();
+      cleanup();
+    }
+  }, 30000);
+
+  it("takes a visitor from every old address to its page, also when the move happens in the browser", async () => {
+    for (const [from, to] of Object.entries(MOVED)) {
+      await open(from.replace(":slug", "anything"));
+      expect(window.location.pathname + window.location.hash, from).toBe(to);
+      cleanup();
+    }
+  }, 120000);
+
+  it("shows the post that was clicked, also when the database cannot answer", async () => {
+    const { container } = await open("/blog/a-new-beginning");
+    const next = BLOG_POSTS.find((p) => p.slug === "hackathon-journey")!;
+    fireEvent.click(container.querySelector('main a[href="/blog/hackathon-journey"]')!);
+    await waitFor(() => expect(container.querySelector("h1")!.textContent).toBe(next.title));
+    expect(document.title).toContain(next.title);
+  }, 30000);
+
+  it("does not sell the film, or the call that includes it, before the film exists", async () => {
+    const linked = withoutUnfinished(PRODUCTS_FOR_SALE.map((p) => ({ ...p, checkoutUrl: `/buy/${p.id}` })));
+    for (const p of linked) expect(p.checkoutUrl === null, p.id).toBe(p.waitsForFilm === true);
+    for (const id of ["one-chat", "live-call"]) {
+      const { container } = await open(`/${id}`);
+      const waits = linked.find((p) => p.id === id)!.waitsForFilm === true;
+      expect(/film is not finished yet/.test(container.textContent!), id).toBe(waits);
+      if (waits) expect(container.querySelector("[data-checkout]"), id).toBeNull();
+      cleanup();
+    }
+  }, 30000);
+
+  it("warms a page's code without throwing", () => {
+    for (const p of ["/about", "/does-not-exist", "/"]) expect(() => prefetchRoute(p)).not.toThrow();
   });
 });
 
-describe("TextScramble stays bounded", () => {
-  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
-  afterEach(() => {
-    vi.useRealTimers();
+describe("colours", () => {
+  it("gives a white card inside a dark panel its own dark text", () => {
+    const css = readFileSync("src/index.css", "utf8");
+    const set = (name: string) => new Set([...css.matchAll(new RegExp(`\\.${name}[^{};]*\\{([^}]*)\\}`, "g"))].flatMap((m) => [...m[1].matchAll(/(--[a-z-]+):/g)].map((v) => v[1])));
+    const white = set("on-noon");
+    expect(set("on-teal").size).toBeGreaterThan(5);
+    for (const token of set("on-teal")) expect(white.has(token), token).toBe(true);
+  });
+});
+
+describe("addresses", () => {
+  it("answers every old address on the server too, and only with pages that exist", () => {
+    const served = Object.fromEntries(config.redirects.map((r) => [r.source, r.destination]));
+    expect(served).toEqual({ "/shipping": "/delivery", ...MOVED });
+    for (const to of Object.values(served)) expect(isRoute(to.split("#")[0]), to).toBe(true);
+    // Every route the site had before the overhaul.
+    for (const old of ["/about", "/skills", "/achievements", "/blog", "/blog/x", "/newsletter", "/workbook", "/privacy", "/unsubscribe", "/courses", "/courses/x", "/shop", "/shop/x", "/coaching", "/services", "/now", "/uses", "/contact", "/resume", "/careers", "/reviews", "/reviews/x"])
+      expect(isRoute(old) || Object.keys(MOVED).some((m) => new RegExp(`^${m.replace(/:[a-z]+/, "[^/]+")}$`).test(old)), old).toBe(true);
+  });
+
+  it("has a title, a description and a sitemap line for every page", () => {
+    for (const p of ROUTE_PATHS.filter((p) => !p.startsWith("/admin") && !p.includes(":") && p !== "*")) expect(PAGES[p], p).toBeTruthy();
+    expect(readFileSync("public/sitemap.xml", "utf8")).toBe(sitemapXml(REVIEWS.map((r) => r.id)));
+    // Every address in the sitemap gets its own file, so a shared link shows its own title.
+    const files = pageFiles(REVIEWS);
+    for (const [, url] of sitemapXml(REVIEWS.map((r) => r.id)).matchAll(/<loc>([^<]+)/g)) expect(files[url.slice(ORIGIN.length)], url).toBeTruthy();
+    expect(files["/reviews/norton-wong"].title).toContain("Norton Wong");
+    expect(new Set(Object.values(PAGES).map((p) => p.title)).size).toBe(Object.keys(PAGES).length);
+    for (const [path, p] of Object.entries(PAGES)) expect(p.description.length, path).toBeLessThan(170);
+  });
+});
+
+/** The overhaul is an upgrade: what was real on the old site is still here (owner, 24 Dec 2026). */
+describe("his story", () => {
+  const textOf = async (load: () => Promise<{ default: ComponentType }>) => {
+    const { default: Page } = await load();
+    const text = render(<MemoryRouter><Page /></MemoryRouter>).container.textContent!.replace(/\s+/g, " ");
     cleanup();
+    return text;
+  };
+  const all = (text: string, parts: string[]) => parts.forEach((p) => expect(text).toContain(p.replace(/\s+/g, " ")));
+
+  it("never says clients paid him monthly", () => {
+    expect(TIMELINE.map((t) => t.text).join(" ")).not.toMatch(/every month|retainer|recurring/i);
   });
 
-  const phrases = ["build AI products.", "ship Up N Running.", "scale Socioverse."];
-  const longest = Math.max(...phrases.map((p) => p.length));
-
-  it("never grows its rendered text beyond the longest phrase", async () => {
-    // rAF is driven manually so cycles are forced to interrupt mid-scramble -
-    // the condition that used to compound the state ~35x per cycle.
-    const frames: FrameRequestCallback[] = [];
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
-      frames.push(cb);
-      return frames.length;
-    });
-    vi.stubGlobal("cancelAnimationFrame", () => {});
-
-    const { container } = render(<TextScramble phrases={phrases} interval={100} />);
-    const live = () => container.querySelector('[aria-hidden="true"]')?.textContent ?? "";
-
-    for (let cycle = 0; cycle < 60; cycle++) {
-      await act(async () => {
-        vi.advanceTimersByTime(120);
-      });
-      // Only two frames per cycle: the scramble never gets to finish.
-      const pending = frames.splice(0, 2);
-      await act(async () => {
-        pending.forEach((cb) => cb(performance.now()));
-      });
-      expect(live().length).toBeLessThanOrEqual(longest);
-    }
-
-    vi.unstubAllGlobals();
-  });
-
-  it("keeps the accessible label on a real phrase", () => {
-    const { container } = render(<TextScramble phrases={phrases} />);
-    const label = container.querySelector(".sr-only")?.textContent ?? "";
-    expect(phrases).toContain(label);
-  });
+  it("is told in full on its own pages", async () => {
+    expect(TIMELINE).toHaveLength(15);
+    const about = await textOf(() => import("@/pages/About"));
+    all(about, [...TIMELINE.flatMap((t) => [t.year, t.title, t.text]), ...VALUES.flatMap((v) => [v.title, v.first, v.desc]), ...VENTURES.flatMap((v) => [v.name, v.desc])]);
+    all(await textOf(() => import("@/pages/Achievements")), [...ACHIEVEMENTS.flatMap((a) => [a.title, a.issuer, a.date]), ...RECEIPTS.map((r) => r.text)]);
+    all(await textOf(() => import("@/pages/Now")), [...NOW.items, ...NOW.before.flatMap((b) => b.items)].map((i) => i.text));
+    all(await textOf(() => import("@/pages/Services")), SERVICES.flatMap((s) => [s.name, s.tagline, s.desc, ...s.bullets]));
+    all(await textOf(() => import("@/pages/Work")), SOCIOVERSE_FAQ.map((f) => f.a));
+    all(await textOf(() => import("@/pages/Skills")), PROJECTS.filter((p) => p.category === "web").map((p) => p.desc));
+    all(await textOf(() => import("@/pages/Reviews")), REVIEWS.flatMap((r) => [r.quote, r.author, r.role!]));
+  }, 30000);
 });

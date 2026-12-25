@@ -1,126 +1,159 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import profilePhoto from "@/assets/profile.webp";
-import { Reveal } from "@/components/PageTransition";
-import { Button } from "@/components/ui/button";
-import { VALUES, VENTURES, TIMELINE, SITE } from "@/lib/data";
+import { ArrowUpRight } from "lucide-react";
+import { BtnArrow, Rise, Words } from "@/components/motion";
+import { SITE, TIMELINE, VALUES, VENTURES } from "@/lib/data";
+import { usePage } from "@/lib/usePage";
 
-const About = () => (
-  <>
-    {/* HERO */}
-    <section className="container py-24">
-      <div className="grid lg:grid-cols-12 gap-12 items-center">
-        <Reveal className="lg:col-span-7">
-          <p className="font-mono text-xs uppercase tracking-widest text-brand mb-4">// Perspective is everything</p>
-          <h1 className="font-display text-5xl md:text-7xl font-semibold leading-[0.95] mb-6">
-            Systems <br />
-            Architect. <br />
-            <span className="text-gradient">Builder.</span>
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-xl mb-8">
-            I'm Anshul Rastogi, 20, based in {SITE.location}. I built <a href="https://www.socioverse.io" className="text-foreground underline decoration-primary/50 underline-offset-4 hover:text-brand">Socioverse</a> on
-            my own and it is live with real users on it. I founded <a href="https://www.upnrunning.in" className="text-foreground underline decoration-primary/50 underline-offset-4 hover:text-brand">Up N Running</a>, which
-            delivered client systems through to June 2026 and now installs one system for companies, called SIGHT. I
-            co-founded <a href="https://www.bunktobrains.com" className="text-foreground underline decoration-primary/50 underline-offset-4 hover:text-brand">BunkToBrains</a>, which got postponed because not enough
-            students were interested. I am doing B.Tech AIML at VIPS Delhi.
-            What I am mostly trying to do is build things I would use, and then explain them
-            plainly enough that somebody who has not touched AI yet does not feel stupid reading it.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg" className="rounded-full gap-2">
-              <Link to="/workbook">Get the free workbook <ArrowRight className="w-4 h-4" /></Link>
-            </Button>
-            <Button asChild variant="outline" size="lg" className="rounded-full glass">
-              <Link to="/now">What I'm doing now</Link>
-            </Button>
-          </div>
-        </Reveal>
-        <Reveal delay={0.15} className="lg:col-span-5">
-          <div className="relative">
-            <div className="absolute -inset-4 bg-gradient-to-br from-primary/30 to-gold/30 blur-3xl rounded-full" />
-            <div className="relative aspect-square rounded-[2rem] glass-strong overflow-hidden">
-              <img src={profilePhoto} alt="Anshul Rastogi" decoding="async" fetchPriority="high" width={800} height={800} className="absolute inset-0 w-full h-full object-cover" />
+const ARENAS: [string, string, string][] = [
+  ["In companies", "How they run, and why the same thing keeps going wrong in them.", "bg-[#CFE6E2]"],
+  ["With people", "What was really being asked in a conversation that went badly.", "bg-[#F1DCE7]"],
+  ["In life", "The decisions I put off, and the lies I told myself to do it.", "bg-[#FBE7B8]"],
+];
+
+/** The journey: the year stays in view while its story is read. */
+const Journey = () => {
+  const [now, setNow] = useState(0);
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (!list.current) return;
+    const items = [...list.current.children];
+    const io = new IntersectionObserver(() => {
+      const passed = items.filter((el) => el.getBoundingClientRect().top < window.innerHeight / 2).length;
+      setNow(Math.max(0, passed - 1));
+    }, { rootMargin: "99999px 0px -50% 0px" });
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section id="journey" className="px-2 sm:px-3">
+      <div className="panel on-night !overflow-visible">
+        <div className="wrap band">
+          <h2 className="t-title">How I got here.</h2>
+          <div className="mt-6 md:mt-10 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
+            <div aria-hidden="true" className="hidden md:block">
+              <p className="sticky top-[40vh] font-display text-[clamp(3rem,6.2vw,5.6rem)] font-semibold leading-none text-brand tabular-nums">
+                <span key={now} className="tick block">
+                  {TIMELINE[now].year}
+                </span>
+              </p>
             </div>
+            <ol ref={list}>
+              {TIMELINE.map((t) => (
+                <li key={t.year + t.title} className="border-t border-border py-9 md:py-14">
+                  <p className="font-display text-xl font-semibold text-brand md:sr-only">{t.year}</p>
+                  <h3 className="t-name mt-1 !text-[clamp(1.5rem,1.2rem+1.2vw,2.1rem)] md:mt-0">{t.title}</h3>
+                  <p className="mt-3 max-w-[54ch] text-lg leading-relaxed text-muted-foreground">{t.text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
+  );
+};
 
-    {/* VALUES */}
-    <section className="container py-24">
-      <Reveal>
-        <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// What I believe</p>
-        <h2 className="font-display text-4xl md:text-6xl font-semibold mb-14 leading-[0.95]">
-          Three things I try to <span className="text-gradient">hold to.</span>
-        </h2>
-      </Reveal>
-      <div className="grid md:grid-cols-3 gap-5">
-        {VALUES.map((v, i) => (
-          <Reveal key={v.title} delay={i * 0.08}>
-            <div className="glass rounded-3xl p-7 h-full hover-lift hover:border-primary/40 transition-colors">
-              <div className="font-display text-5xl text-brand mb-5">{v.icon}</div>
-              <h3 className="font-display text-xl font-semibold mb-2">{v.title}</h3>
-              <p className="text-sm text-muted-foreground">{v.desc}</p>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-
-    {/* VENTURES */}
-    <section className="container py-24">
-      <Reveal>
-        <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// The ventures</p>
-        <h2 className="font-display text-4xl md:text-6xl font-semibold mb-14 leading-[0.95]">
-          What I've <span className="text-gradient">started.</span>
-        </h2>
-      </Reveal>
-      <div className="grid md:grid-cols-3 gap-6">
-        {VENTURES.map((v, i) => {
-          const external = /^https?:\/\//.test(v.url);
-          const Comp: any = external ? "a" : "a";
-          const linkProps = external ? { href: v.url } : { href: v.url };
-          return (
-            <Reveal key={v.name} delay={i * 0.1}>
-              <Comp {...linkProps} className="group block glass rounded-3xl p-8 h-full hover-lift hover:border-gold/50 transition-colors">
-                <div className="flex items-start justify-between mb-6">
-                  <span className="font-mono text-xs uppercase tracking-wider text-gold glass rounded-full px-3 py-1">{v.tag}</span>
-                  <ArrowRight className="w-5 h-5 -rotate-45 group-hover:rotate-0 transition-transform" />
-                </div>
-                <h3 className="font-display text-2xl font-semibold mb-2">{v.name}</h3>
-                <p className="text-sm text-muted-foreground">{v.desc}</p>
-              </Comp>
-            </Reveal>
-          );
-        })}
-      </div>
-    </section>
-
-    {/* TIMELINE */}
-    <section className="container py-24">
-      <Reveal>
-        <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">// The journey</p>
-        <h2 className="font-display text-4xl md:text-6xl font-semibold mb-14 leading-[0.95]">
-          How I got <span className="text-gradient">here.</span>
-        </h2>
-      </Reveal>
-      <div className="relative max-w-3xl mx-auto">
-        <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary/50 via-border to-gold/50 -translate-x-1/2" />
-        {TIMELINE.map((t, i) => (
-          <Reveal key={t.year} delay={i * 0.05}>
-            <div className={`relative pl-12 md:pl-0 mb-12 md:grid md:grid-cols-2 md:gap-12 ${i % 2 === 0 ? "" : "md:[&>*:first-child]:order-2"}`}>
-              <div className={`md:text-right ${i % 2 === 0 ? "md:pr-12" : "md:pl-12"}`}>
-                <div className="absolute left-2.5 md:left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-primary ring-4 ring-background" />
-                <div className="font-mono text-xs text-brand mb-1">{t.year}</div>
-                <h3 className="font-display text-2xl font-semibold">{t.title}</h3>
+const About = () => {
+  usePage("/about");
+  return (
+    <>
+      <section className="p-2 sm:p-3">
+        <div className="panel on-teal">
+          <div className="mx-auto grid w-full max-w-[1320px] gap-10 px-5 pb-10 pt-28 sm:px-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-14 md:pb-16 md:pt-32 lg:px-16">
+            <div>
+              <h1 className="t-hero">
+                <span className="relative z-10 block">Perspective</span>
+                <span className="behind-line block text-brand">is everything.</span>
+              </h1>
+              <div className="mt-6 max-w-[54ch] space-y-4 text-lg leading-relaxed text-muted-foreground md:mt-8 md:text-xl md:leading-relaxed">
+                <p className="text-foreground">
+                  I'm Anshul Rastogi, from {SITE.location}. I run several businesses on my own. Every week I find the problem behind the problem, in my companies, with people and in life.
+                </p>
+                <p>
+                  I'm a systems architect and a builder. What I am mostly trying to do is build things I would use, and then explain them plainly enough that nobody feels stupid reading it. Most of what I know came from shipping things, including the ones that did not work. I am also doing a B.Tech in AI and ML at VIPS, Delhi.
+                </p>
               </div>
-              <p className="text-muted-foreground md:pt-1">{t.text}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+                <Link to="/products" className="btn btn-main">
+                  See the products <BtnArrow />
+                </Link>
+                <Link to="/now" className="link py-2 font-semibold">
+                  What I'm doing now
+                </Link>
+              </div>
             </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  </>
-);
+            <div className="tray mx-auto w-full max-w-[460px]">
+              <div className="shot eye-open aspect-[4/5]" style={{ "--ex": "50%" } as CSSProperties}>
+                <img src="/media/hero-phone.webp" alt="Anshul Rastogi at his desk" width={960} height={1047} fetchPriority="high" className="settle object-[50%_20%]" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap band">
+        <p className="lit max-w-[22ch] font-display text-[clamp(2rem,1.2rem+3.6vw,4.4rem)] font-semibold leading-[1.05]">
+          <Words text="I find the problem behind the problem. It is how I think, not a topic I picked." />
+        </p>
+        <ul className="mt-14 grid gap-4 md:mt-20 md:grid-cols-3">
+          {ARENAS.map(([t, d, tray], i) => (
+            <li key={t}>
+              <Rise delay={i * 90} className={`panel h-full p-7 sm:p-9 ${tray}`}>
+                <h2 className="t-name">{t}</h2>
+                <p className="mt-3 text-lg leading-relaxed text-foreground/80">{d}</p>
+              </Rise>
+            </li>
+          ))}
+        </ul>
+        <p className="t-lead mt-10">Where I want to take founders: a company that doesn't need you as the bottleneck.</p>
+      </section>
+
+      <Journey />
+
+      <section className="wrap band">
+        <h2 className="t-title">Three things I try to hold to.</h2>
+        <p className="t-lead mt-5">My north star: do work I'm proud of, with people I respect, in service of an audience I genuinely care about.</p>
+        <div className="mt-10 md:mt-14">
+          {VALUES.map((v) => (
+            <article key={v.title} className="grid gap-4 border-t border-border py-9 last:border-b md:grid-cols-[minmax(0,3fr)_minmax(0,8fr)] md:gap-10 md:py-12">
+              <h3 className="t-name">{v.title}</h3>
+              <div>
+                <p className="font-display text-[clamp(1.5rem,1.1rem+1.6vw,2.4rem)] font-semibold leading-[1.15]">{v.first}</p>
+                <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-muted-foreground">{v.desc}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-paper">
+        <div className="wrap band">
+          <h2 className="t-title">What I've started.</h2>
+          <ul className="mt-10 grid gap-x-14 md:mt-14 md:grid-cols-2">
+            {VENTURES.map((v) => (
+              <li key={v.name} className="border-t border-border">
+                <a href={v.url} className="group block py-7">
+                  <h3 className="t-name flex items-center justify-between gap-4">
+                    {v.name}
+                    <ArrowUpRight aria-hidden="true" className="h-5 w-5 shrink-0 transition-transform duration-500 [transition-timing-function:var(--ease)] group-hover:-translate-y-1 group-hover:translate-x-1" strokeWidth={1.75} />
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-muted-foreground">{v.desc}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-12 flex flex-wrap gap-x-8 gap-y-2 text-lg">
+            {[["/work", "See the work"], ["/achievements", "Awards and certificates"], ["/reviews", "What people say"], ["/resume", "Resume"]].map(([to, label]) => (
+              <Link key={to} to={to} className="link py-1 font-semibold">
+                {label}
+              </Link>
+            ))}
+          </p>
+        </div>
+      </section>
+    </>
+  );
+};
 
 export default About;
