@@ -22,6 +22,8 @@ let crm: Rec[];
 let signed: string[];
 let uploads: string[];
 let razorpayDown: number;
+let busyFor: number;
+let asked: number;
 let crmStatus: number;
 
 /** Changes the catalogue for one test; `asShipped` puts back what is in the file. */
@@ -45,6 +47,8 @@ beforeEach(() => {
   signed = [];
   uploads = [];
   razorpayDown = 0;
+  busyFor = 0;
+  asked = 0;
   crmStatus = 200;
   vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
   vi.stubEnv("RAZORPAY_KEY_SECRET", SECRET);
@@ -62,6 +66,8 @@ beforeEach(() => {
     }
     const body = init.body ? JSON.parse(String(init.body)) : null;
     if (host === "api.razorpay.com") {
+      asked++;
+      if (busyFor-- > 0) return reply({}, 429);
       if (razorpayDown) return reply({}, razorpayDown);
       const [, , kind, id, action] = path.split("/");
       if (kind === "orders" && init.method === "POST") {
@@ -155,6 +161,23 @@ describe("a sale, from order to file", () => {
   it("takes no price or currency from the browser", async () => {
     const { order } = await pay("ai-product", "US", {}, { amount: 100, currency: "INR", minor: 1 });
     expect([order.amount, order.currency]).toEqual([2500, "USD"]);
+  });
+
+  it("waits and asks again when Razorpay has too many requests, and gives up after a few", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(-0.49);
+    busyFor = 3;
+    expect((await pay("one-chat", "IN")).order.amount).toBe(169900);
+    expect([asked, Object.keys(orders).length]).toEqual([4, 1]);
+    busyFor = 99;
+    asked = 0;
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(502);
+    expect(asked).toBe(4);
+    // Any other refusal is final.
+    busyFor = 0;
+    asked = 0;
+    razorpayDown = 400;
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(502);
+    expect(asked).toBe(1);
   });
 
   it("serves the buyer when the CRM is down, and files a repeat the same way", async () => {

@@ -18,7 +18,10 @@ export function razorpayKeys(request) {
 /** Everything a sale needs is in place. Without the file store or the CRM a paid buyer could not be served, so nothing is offered. */
 export const ready = (request) => Boolean(razorpayKeys(request) && env("SUPABASE_SERVICE_ROLE_KEY") && env("SITE_INTAKE_KEY"));
 
-export async function razorpay(keys, method, path, body) {
+/** Waits before asking again when Razorpay says "too many requests": several buyers in the same second. */
+const WAITS = [400, 900, 1600];
+
+export async function razorpay(keys, method, path, body, tries = 0) {
   const res = await fetch(`https://api.razorpay.com/v1${path}`, {
     method,
     headers: {
@@ -28,6 +31,11 @@ export async function razorpay(keys, method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10000),
   });
+  if (res.status === 429 && tries < WAITS.length) {
+    // Refused before anything was made, so asking again can never charge or refund twice. The random part keeps waiting buyers apart.
+    await new Promise((go) => setTimeout(go, WAITS[tries] * (0.5 + Math.random())));
+    return razorpay(keys, method, path, body, tries + 1);
+  }
   if (!res.ok) throw Object.assign(new Error(`razorpay ${method} ${path.split("/")[1]} answered ${res.status}`), { status: res.status });
   return res.json();
 }
