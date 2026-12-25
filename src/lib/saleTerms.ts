@@ -1,3 +1,5 @@
+import { inrPrice, productForSale } from "./productsForSale";
+
 /**
  * The refund and call terms, once. The owner's decisions of 24 December 2026: 24 hours for the four downloads ("make it 24hrs for
  * all the products"), access ends with the refund, and the call has its own rule. They replace every earlier refund rule. Never say a
@@ -15,6 +17,11 @@ export const CALL_REFUND_IF = [
 export const CALL_NO_REFUND = "No refund if you don't turn up.";
 export const CALL_REFUND = `Full refund if ${CALL_REFUND_IF.join(", or if ")}. ${CALL_NO_REFUND}`;
 
+const call = productForSale("live-call");
+/** The owner, 25 December 2026: what a buyer paid for the call comes off SIGHT. He set no expiry and no limit, so never write one. */
+export const CALL_CREDIT = `If you later buy SIGHT, the $${call.price} comes off the price. If you paid ${inrPrice(call)} in India, that comes off instead.`;
+export const CALL_CREDIT_REFUNDED = "A refunded call gives no credit.";
+
 /** The finish line of the call. "Working" means both. */
 export const CALL_WORKING = [
   "It has written a reply to a real message, and you say you would send it.",
@@ -22,4 +29,4 @@ export const CALL_WORKING = [
 ];
 
 /** The date on the terms, refund and delivery pages. */
-export const TERMS_UPDATED = "24 December 2026";
+export const TERMS_UPDATED = "25 December 2026";

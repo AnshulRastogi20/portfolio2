@@ -46,7 +46,7 @@ What happened to every line of the old pages: `docs/overhaul/content-check.md`.
 | `/ai-product` | Build an AI Product Strangers Pay For | $25 |
 | `/reel-factory` | The Reel Factory | $19 |
 | `/comment-to-customer` | Comment to Customer | $15 |
-| `/live-call` | Live setup call | $99 |
+| `/live-call` | First Job Call (named "Live setup call" until 25 Dec 2026; the id and address stay `live-call`) | $99 |
 | `/work` | What he runs and has built | - |
 
 SIGHT links to `https://www.upnrunning.in/sight`.

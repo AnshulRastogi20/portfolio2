@@ -35,7 +35,7 @@ export const CATALOG: Record<Exclude<ProductId, "live-call">, CatalogEntry> = {
     path: "/reel-factory",
     name: "The Reel Factory",
     line: "Type what the reel is about. Get a finished, captioned video, made on your own computer.",
-    inside: "The installable kit, with voice, music and captions included",
+    inside: "The kit for your own computer, with voice, music and captions included",
     image: { src: "/media/cover-reel-factory.webp", alt: "Three frames from a reel the kit made", width: 720, height: 424 },
   },
   "comment-to-customer": {
@@ -51,8 +51,8 @@ export const CATALOG: Record<Exclude<ProductId, "live-call">, CatalogEntry> = {
 export const LIVE_CALL = {
   id: "live-call" as const,
   path: "/live-call",
-  name: "Live setup call",
-  line: "You share your screen. We put a small starter setup in your own Claude app, with your company in it. It works whenever you open it and ask.",
+  name: "First Job Call",
+  line: "You share your screen, and we get one job working in your own Claude app: a small starter setup with your company in it. It works whenever you open it and ask.",
   done: "We are done when it writes a reply you would send, and remembers your correction in a new chat.",
   /** Not the 24-hour rule of the downloads. */
   refund: CALL_REFUND,

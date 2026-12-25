@@ -14,6 +14,8 @@ import { SELLER } from "@/lib/seller";
 import Contact from "@/pages/Contact";
 import Delivery from "@/pages/Delivery";
 import Privacy from "@/pages/Privacy";
+import LiveCall from "@/pages/LiveCall";
+import OneChat from "@/pages/OneChat";
 import Products from "@/pages/Products";
 import RefundPolicy from "@/pages/RefundPolicy";
 import Terms from "@/pages/Terms";
@@ -72,6 +74,19 @@ describe("the pages a buyer needs", () => {
     expect(textOf(Terms)).toContain("cover everything on the products page, wherever the payment or booking step opens");
   });
 
+  it("name the First Job Call, and take what was paid for it off SIGHT", () => {
+    for (const Page of [LiveCall, OneChat, Products, Terms]) {
+      const text = textOf(Page);
+      expect(text).toContain("First Job Call");
+      expect(text).toContain("If you later buy SIGHT, the $99 comes off the price. If you paid Rs 8,999 in India, that comes off instead.");
+      cleanup();
+    }
+    for (const Page of [LiveCall, Terms]) expect(textOf(Page)).toContain("A refunded call gives no credit.");
+    expect(textOf(RefundPolicy)).toContain("no longer counts towards the price of SIGHT");
+    // The id and the address stay: checkout, the CRM and tracking use them.
+    expect(PRODUCTS_FOR_SALE.find((p) => p.name === "First Job Call")?.id).toBe("live-call");
+  });
+
   it("name the seller and how to reach him", () => {
     for (const Page of [Terms, RefundPolicy, Privacy, Contact]) {
       const text = textOf(Page);
@@ -91,6 +106,6 @@ it("no page carries an old promise, a gap or an em dash", () => {
     readdirSync(dir).filter((f) => /\.tsx?$/.test(f)).map((f) => join(dir, f)),
   );
   // Admin's traffic report counts the last 30 days; it is not a promise to anybody.
-  const old = /not taking\s+(any\s+)?(new\s+)?clients|nothing on this page is for\s+sale|30[- ]days?|thirty[- ]days?|\u2014|\bTODO\b|\bTBD\b|\[gap/i;
+  const old = /not taking\s+(any\s+)?(new\s+)?clients|nothing on this page is for\s+sale|30[- ]days?|thirty[- ]days?|\u2014|live setup call|\bTODO\b|\bTBD\b|\[gap/i;
   for (const f of files.filter((f) => !f.endsWith("TrafficTab.tsx"))) expect(readFileSync(f, "utf8").match(old)?.[0], f).toBeUndefined();
 });

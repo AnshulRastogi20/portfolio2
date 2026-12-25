@@ -28,7 +28,7 @@ export const PRODUCTS_FOR_SALE: ProductForSale[] = withoutUnfinished([
   { id: "ai-product", name: "Build an AI Product Strangers Pay For", price: 25, priceInr: 2299, checkoutUrl: null },
   { id: "reel-factory", name: "The Reel Factory", price: 19, priceInr: 1699, checkoutUrl: null },
   { id: "comment-to-customer", name: "Comment to Customer", price: 15, priceInr: 1399, checkoutUrl: null },
-  { id: "live-call", name: "Live setup call", price: 99, priceInr: 8999, checkoutUrl: null, waitsForFilm: true },
+  { id: "live-call", name: "First Job Call", price: 99, priceInr: 8999, checkoutUrl: null, waitsForFilm: true },
 ]);
 
 export const productForSale = (id: ProductId): ProductForSale => PRODUCTS_FOR_SALE.find((p) => p.id === id)!;
