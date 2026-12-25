@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BUSINESS_PACK, CATALOG, FOUR_SINGLY, PACK_NO_FILM, PACK_SAVING } from "@/lib/catalog";
+import { BUSINESS_PACK, CATALOG, SINGLY, PACK_NO_FILM, PACK_SAVING } from "@/lib/catalog";
 import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
@@ -46,9 +46,9 @@ const BusinessPack = () => {
     <>
       <PageTop
         tone="on-morning"
-        title="All four products,"
+        title="All six products,"
         behind="and the steps they leave out."
-        lead={<p>I counted 19 steps from no idea to a business that runs. The four products cover four of them, touch five and leave ten out. This pack adds the guide for those ten.</p>}
+        lead={<p>I counted 19 steps from no idea to a business that runs. The six products cover four of them, touch five and leave ten out. This pack adds the guide for those ten.</p>}
         aside={
           <div className="relative mx-auto h-[24rem] w-full max-w-[440px] md:h-[33rem]">
             <img src="/media/page-missing-pieces.webp" alt="Page 8 of the guide: follow one buyer, from a reel or an ad to your page, the checkout and the emails" width={700} height={950} className="absolute right-0 top-10 w-[56%] rotate-[7deg] rounded-lg shadow-[0_30px_60px_-20px_rgb(80_50_0/0.5)]" />
@@ -120,7 +120,7 @@ const BusinessPack = () => {
       <section className="bg-paper">
         <div className="wrap band grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14">
           <div>
-            <h2 className="t-title">And the four products.</h2>
+            <h2 className="t-title">And the six products.</h2>
             <p className="t-lead mt-5">Each has its own page and price. The guide tells you which one to open, and when.</p>
           </div>
           <div>
@@ -144,7 +144,7 @@ const BusinessPack = () => {
             </ul>
             <dl className="border-t-2 border-foreground pt-5 text-lg">
               {[
-                ["The four, one by one, with the One Chat film", FOUR_SINGLY.usd, FOUR_SINGLY.inr],
+                ["The six, one by one, with the One Chat film", SINGLY.usd, SINGLY.inr],
                 ["The pack, with the guide and without the film", priceOf(p.id), inrPrice(productForSale(p.id))],
               ].map(([label, usd, inr], i) => (
                 <div key={label} className={`flex items-baseline justify-between gap-6 py-2 ${i ? "font-semibold" : ""}`}>
@@ -165,7 +165,7 @@ const BusinessPack = () => {
           {[
             ["The One Chat film", "It is not finished. You get the starter setup from Run Your Company From One Chat, without the film."],
             ["The First Job Call", "The hour with me is separate."],
-            ["Tools you pay other companies for", "The One Chat setup needs a paid Claude plan. A domain, a page and a mailbox cost money too. The guide lists the prices and the free choices."],
+            ["Tools you pay other companies for", "The One Chat setup needs a paid Claude plan. Ads cost whatever you decide to spend. A domain, a page and a mailbox cost money too. The guide lists the prices and the free choices."],
             ["Tax or legal advice", "Those pages are a starting point for a talk with an accountant."],
           ].map(([t, d]) => (
             <div key={t}>
@@ -176,7 +176,7 @@ const BusinessPack = () => {
         </dl>
       </section>
 
-      <GetIt id={p.id} title="The guide, its five files and the four products" text={`One zip folder. Open the guide first: it tells you which file to use at each step. ${PACK_NO_FILM}`}>
+      <GetIt id={p.id} title="The guide, its five files and the six products" text={`One zip folder. Open the guide first: it tells you which file to use at each step. ${PACK_NO_FILM}`}>
         <ClaudePrompt does="It finds the next step you are missing and does it with you." className="mt-6" />
       </GetIt>
 
@@ -187,7 +187,7 @@ const BusinessPack = () => {
             { q: "Will I make money with this?", a: "I can't tell you that, and neither does the guide. Nobody knows if yours will sell until strangers pay." },
             { q: "I have no idea yet. Is this for me?", a: "Yes. Step one is finding a problem people already pay to solve, and the first prompt starts from your own work and the people you know." },
             { q: "I already sell. What do I do with it?", a: "Open the gap map and go straight to the steps you skipped." },
-            { q: "Can I buy only the guide?", a: "No. It comes only in the pack, because it keeps pointing to files in the four products." },
+            { q: "Can I buy only the guide?", a: "No. It comes only in the pack, because it keeps pointing to files in the six products." },
             { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access to the whole pack ends when you are refunded.` },
           ]}
         />

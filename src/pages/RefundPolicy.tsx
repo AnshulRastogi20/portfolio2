@@ -11,7 +11,7 @@ const RefundPolicy = () => (
       </p>
       <p>
         This covers Run Your Company From One Chat, Build an AI Product Strangers Pay For, The Reel Factory, Comment to
-        Customer and The All-in-One Business Pack. The pack is one purchase, so it is refunded as a whole.
+        Customer, Zero to 50 Clicks a Day, How I Run My Ads With Claude and The All-in-One Business Pack. The pack is one purchase, so it is refunded as a whole.
       </p>
     </PolicySection>
 

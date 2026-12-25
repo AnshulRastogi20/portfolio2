@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CATALOG, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
+import { BUSINESS_PACK, CATALOG, PACK_NO_FILM, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
 import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
 import { DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { BuyButton, BuyPoint, priceOf } from "./Buy";
@@ -86,13 +86,73 @@ export const GetIt = ({ id, title, text, children }: { id: ProductId; title: str
   </section>
 );
 
-/** The other downloads, at the end of a product page. */
+export interface BookPage {
+  src: string;
+  alt: string;
+  title: string;
+  text: string;
+}
+/** Real pages of a guide, 700 by 950, each with what it shows. They slide sideways on a phone, so each stays large enough to read. */
+export const BookPages = ({ title, text, pages }: { title: string; text: string; pages: BookPage[] }) => (
+  <section className="bg-paper">
+    <div className="wrap band">
+      <h2 className="t-title max-w-[18ch]">{title}</h2>
+      <p className="t-lead mt-5">{text}</p>
+      <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8 md:mx-0 md:mt-14 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-14 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4 xl:gap-x-6">
+        {pages.map((p) => (
+          <li key={p.src} className="w-[82%] shrink-0 snap-center md:w-auto">
+            <figure>
+              <img src={p.src} alt={p.alt} width={700} height={950} loading="lazy" decoding="async" className="w-full rounded-xl shadow-[0_24px_50px_-26px_rgb(0_0_0/0.5)]" />
+              <figcaption className="mt-5">
+                <h3 className="t-name">{p.title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{p.text}</p>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
+
+/** Who a guide is not for, in the owner's own words of 25 December 2026. The same page stands in the guides. */
+export const NotFor = () => (
+  <section className="px-2 pb-24 sm:px-3 md:pb-36">
+    <div className="panel on-plum">
+      <div className="wrap band grid gap-10 md:grid-cols-2 md:gap-16">
+        <div>
+          <h2 className="t-title">This is not for you if</h2>
+          <ul className="mt-8 space-y-5 text-xl leading-snug md:text-2xl">
+            {["You want everything to happen by itself.", 'You only ask: "What can it do for me?"'].map((line) => (
+              <li key={line} className="flex gap-4">
+                <X aria-hidden="true" strokeWidth={2.5} className="mt-0.5 h-6 w-6 shrink-0 text-brand" />
+                {line}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-9 border-t border-border pt-7 text-xl leading-snug md:text-2xl">
+            <span className="block text-base text-muted-foreground md:text-lg">It is for you if you ask:</span>
+            <span className="mt-2 block font-semibold">"How can I make the best use of it?"</span>
+          </p>
+        </div>
+        <div className="space-y-5 text-lg leading-relaxed text-muted-foreground md:pt-2">
+          <p className="font-display text-2xl font-semibold leading-snug text-foreground">Your hard work is most of it. This guide is a few drops, a catalyst in your reaction.</p>
+          <p>
+            Being honest, these are tips, prompts and strategies I worked out for myself. There is no guarantee they will work for you. But you have a better chance if you start with them than without them. That slight chance is all you are buying.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+/** The other downloads and the pack, at the end of a product page. */
 export const OtherProducts = ({ not }: { not: ProductId }) => (
   <section className="bg-paper">
     <div className="wrap band">
       <h2 className="t-title">The other parts</h2>
       <ul className="mt-10 grid gap-4 md:mt-14 md:grid-cols-3">
-        {Object.values(CATALOG)
+        {[...Object.values(CATALOG), { ...BUSINESS_PACK, line: `${BUSINESS_PACK.line} ${PACK_NO_FILM}` }]
           .filter((p) => p.id !== not)
           .map((p) => (
             <li key={p.id}>

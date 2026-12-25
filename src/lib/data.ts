@@ -357,7 +357,7 @@ export const NOW = {
     },
     {
       title: "Making",
-      text: "Four products, one pack with all of them, and the First Job Call, out of the work I do every day. The first one needs a film of one real day, and I have not shot it yet."
+      text: "Six products, one pack with all of them, and the First Job Call, out of the work I do every day. The first one needs a film of one real day, and I have not shot it yet."
     },
     {
       title: "Installing",

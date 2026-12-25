@@ -24,12 +24,14 @@ const end = " | Sight of Anshul";
 
 export const PAGES: Record<string, PageMeta> = {
   "/": { title: "Anshul Rastogi: see the problem behind the problem", description: "I run several businesses on my own. Playbooks, tools and a one-hour call for founders, from $15." },
-  "/products": { title: `Products and prices${end}`, description: "Four downloads, one pack with all of them, and one live call, from $15. Each comes from something I built or run. Paid once." },
+  "/products": { title: `Products and prices${end}`, description: "Six downloads, one pack with all of them, and one live call, from $15. Each comes from something I built or run. Paid once." },
   "/one-chat": { title: `Run Your Company From One Chat, $19${end}`, description: "I run my companies from one chat. Watch it for a day, then copy the setup to your own computer.", image: "/og/one-chat-hand.jpg" },
   "/ai-product": { title: `Build an AI Product Strangers Pay For, $25${end}`, description: "The real story of Trikaal, my own AI product, in 47 pages. What sold, what lost money, and five files to try it with your idea.", image: "/og/ai-product.jpg" },
   "/reel-factory": { title: `The Reel Factory, $19${end}`, description: "Type what the reel is about. Get a finished, captioned video, made on your own computer. No camera, no editing.", image: "/og/reel-factory.jpg" },
   "/comment-to-customer": { title: `Comment to Customer, $15${end}`, description: "Ten Instagram message flows, already written, and the method that turns a comment into a sale.", image: "/og/comment-to-customer.jpg" },
-  "/business-pack": { title: `The All-in-One Business Pack, $59${end}`, description: "All four products, without the One Chat film, and a 41-page guide to the steps they leave out, from picking a name to keeping records.", image: "/og/missing-pieces.jpg" },
+  "/zero-to-50": { title: `Zero to 50 Clicks a Day, $19${end}`, description: "How one free tool took my small site from 4 Google clicks in January to about 49 a day in December 2026. No Google Ads, no paid backlinks.", image: "/og/zero-to-50.jpg" },
+  "/ads-with-claude": { title: `How I Run My Ads With Claude, $25${end}`, description: "My Meta ads, step by step: every setting, what Claude does, what I decide, and what my mistakes cost. 48 pages and six files.", image: "/og/claude-campaigns.jpg" },
+  "/business-pack": { title: `The All-in-One Business Pack, $79${end}`, description: "All six products, without the One Chat film, and a 41-page guide to the steps they leave out, from picking a name to keeping records.", image: "/og/business-pack.jpg" },
   "/live-call": { title: `First Job Call, $99${end}`, description: "One hour, just you and me. You share your screen and we get one job working in your own Claude, with your company in it.", image: "/og/live-call-hand.jpg" },
   "/work": { title: `What I run${end}`, description: "Socioverse, Trikaal, Zotoloop, Lockmeter, Up N Running and BunkToBrains: what each one does, and Socioverse up close." },
   "/skills": { title: `Projects and skills${end}`, description: "Web and AI systems, video editing and graphic design: the projects I built and the tools I use." },

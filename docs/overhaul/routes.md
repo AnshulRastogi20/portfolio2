@@ -46,7 +46,9 @@ What happened to every line of the old pages: `docs/overhaul/content-check.md`.
 | `/ai-product` | Build an AI Product Strangers Pay For | $25 |
 | `/reel-factory` | The Reel Factory | $19 |
 | `/comment-to-customer` | Comment to Customer | $15 |
-| `/business-pack` | The All-in-One Business Pack (added 25 Dec 2026) | $59 |
+| `/zero-to-50` | Zero to 50 Clicks a Day (added 25 Dec 2026) | $19 |
+| `/ads-with-claude` | How I Run My Ads With Claude (added 25 Dec 2026) | $25 |
+| `/business-pack` | The All-in-One Business Pack (added 25 Dec 2026) | $79, was $59 with four products |
 | `/live-call` | First Job Call (named "Live setup call" until 25 Dec 2026; the id and address stay `live-call`) | $99 |
 | `/work` | What he runs and has built | - |
 
@@ -60,7 +62,7 @@ The build writes it ([../seo.md](../seo.md)): every public page above, each blog
 
 - **Refund: 24 hours from payment, and access ends.** The owner decided this on 24 Dec 2026 for all four products. It replaces the 30 days in the brief.
 - **The $99 call has its own refund rule** (owner, 24 Dec 2026): full refund if the setup is not working by the end of the call or the free follow-up, or if cancelled at least 24 hours before; none for a no-show.
-- **Rupee prices for India** (his price set B): one-chat Rs 1,699, ai-product Rs 2,299, reel-factory Rs 1,699, comment-to-customer Rs 1,399, live call Rs 8,999, GST inside. They go on the pages with the checkout.
+- **Rupee prices for India** (his price set B): one-chat Rs 1,699, ai-product Rs 2,299, reel-factory Rs 1,699, comment-to-customer Rs 1,399, zero-to-50 Rs 1,699, ads-with-claude Rs 2,299, live call Rs 8,999, GST inside. They go on the pages with the checkout.
 - **Refund and terms pages** come from job ff35405b. Link to them, do not rewrite them.
 - **The /one-chat film is not shot.** The page may not say it is ready, and has no play button.
 - **No checkout works yet.** Until `checkoutUrl` is filled in `src/lib/productsForSale.ts`, a page shows the price and a form to be told when it opens.

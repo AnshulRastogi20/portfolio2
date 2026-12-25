@@ -35,7 +35,7 @@ node scripts/indexnow.mjs /about ...    # the pages that changed; --all only whe
 | Build checks | Applied | Titles, descriptions, main headings, schema, orphans, dead and forwarding links, sitemap, thin pages. Tested one fault at a time in `whole-pages.test.ts` |
 | Check of the live site after a deploy | Applied | `scripts/verify-live.mjs` |
 | IndexNow | Applied | `scripts/indexnow.mjs` |
-| Answer first, then a reason to click | Applied | 9 pages, `src/lib/answers.ts` |
+| Answer first, then a reason to click | Applied | 11 pages, `src/lib/answers.ts` |
 | A build that cannot lose posts | Applied | Socioverse once shipped 13 posts as copies of its front page |
 | llms.txt | Applied | Costs nothing; Google does not use it |
 | One main heading per page | Was there, now checked | |

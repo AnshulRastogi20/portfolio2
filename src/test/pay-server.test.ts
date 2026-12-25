@@ -107,7 +107,9 @@ const PRICES: [string, number, number][] = [
   ["ai-product", 2500, 229900],
   ["reel-factory", 1900, 169900],
   ["comment-to-customer", 1500, 139900],
-  ["business-pack", 5900, 529900],
+  ["zero-to-50", 1900, 169900],
+  ["ads-with-claude", 2500, 229900],
+  ["business-pack", 7900, 719900],
   ["live-call", 9900, 899900],
 ];
 
@@ -325,7 +327,7 @@ describe("what is on sale", () => {
   it("offers nothing while a key is missing, and never a call without its booking", async () => {
     set(CATALOGUE["live-call"], "booking", null);
     const open = async () => Object.entries((await (await offers(get("/api/pay/offers"))).json()).offers as Rec).filter(([, o]) => o.open).map(([id]) => id);
-    expect(await open()).toEqual(["one-chat", "ai-product", "reel-factory", "comment-to-customer", "business-pack"]);
+    expect(await open()).toEqual(["one-chat", "ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude", "business-pack"]);
     expect((await makeOrder(post("/api/pay/order", { product: "live-call" }))).status).toBe(409);
     for (const name of ["RAZORPAY_KEY_SECRET", "SUPABASE_SERVICE_ROLE_KEY", "SITE_INTAKE_KEY"]) {
       vi.stubEnv(name, "");
