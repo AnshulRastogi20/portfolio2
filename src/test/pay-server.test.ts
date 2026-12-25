@@ -7,7 +7,8 @@ import { POST as makeOrder } from "../../api/pay/order.js";
 import { POST as verify } from "../../api/pay/verify.js";
 import { CATALOGUE, currencyFor, onSale } from "../../server/pay/catalogue.js";
 import { orderNotes } from "../../server/pay/rules.js";
-import { PRODUCTS_FOR_SALE, refundLine } from "@/lib/productsForSale";
+import { PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
+import { refundLine } from "@/lib/saleTerms";
 
 /** The whole sale against a stand-in for Razorpay, the CRM and the file store, which keep what they were sent. */
 const SECRET = "test-secret";

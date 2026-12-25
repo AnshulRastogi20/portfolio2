@@ -4,7 +4,7 @@ import { PageTop, Price } from "@/components/PageParts";
 import { BtnArrow, Rise } from "@/components/motion";
 import { CATALOG, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
 import { inrPrice, PAYMENT_OPEN, productForSale, type ProductId } from "@/lib/productsForSale";
-import { CALL_REFUND, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
+import { CALL_CREDIT, CALL_REFUND, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { SELLER } from "@/lib/seller";
 import { usePage } from "@/lib/usePage";
 
@@ -100,6 +100,7 @@ const Products = () => {
               ))}
             </ol>
             <p className="mt-6 border-t border-foreground/15 pt-5 leading-relaxed text-foreground/75">{CALL_REFUND}</p>
+            <p className="mt-4 leading-relaxed">{CALL_CREDIT}</p>
           </div>
         </article>
 

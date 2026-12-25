@@ -1,5 +1,4 @@
 import type { TrackedProduct } from "@/tracking/track";
-import { CALL_REFUND, DOWNLOAD_REFUND } from "./saleTerms";
 
 export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to-customer" | "live-call";
 
@@ -39,6 +38,3 @@ export const productForSale = (id: ProductId): ProductForSale => PRODUCTS_FOR_SA
 export const PAYMENT_OPEN = PRODUCTS_FOR_SALE.some((p) => p.checkoutUrl);
 
 export const inrPrice = (p: ProductForSale): string => `Rs ${p.priceInr.toLocaleString("en-IN")}`;
-
-/** The refund rule of one product, in the words of saleTerms.ts. */
-export const refundLine = (id: ProductId): string => (id === "live-call" ? CALL_REFUND : DOWNLOAD_REFUND);

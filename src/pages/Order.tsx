@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
-import { productForSale, refundLine, type ProductId } from "@/lib/productsForSale";
+import { productForSale, type ProductId } from "@/lib/productsForSale";
+import { refundLine } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
 import { Price } from "@/tracking";
 

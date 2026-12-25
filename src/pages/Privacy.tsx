@@ -142,7 +142,7 @@ const Privacy = () => (
         <li>What you bought, the amount, the currency, the time and the payment id, and any refund.</li>
         <li>Your country, which decides the currency and the tax, and the IP address and browser you paid from.</li>
         <li>The campaign tags you arrived with, so I know which ad or video led to the sale.</li>
-        <li>For the live call, the time you picked. The booking runs on Socioverse, which I built and run.</li>
+        <li>For the First Job Call, the time you picked. The booking runs on Socioverse, which I built and run.</li>
       </ul>
       <p className="mb-4">
         I use this to send your files or booking link, answer you, make refunds, issue invoices and keep my accounts. Orders

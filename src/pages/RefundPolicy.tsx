@@ -15,7 +15,7 @@ const RefundPolicy = () => (
       </p>
     </PolicySection>
 
-    <PolicySection title="The live setup call">
+    <PolicySection title="The First Job Call">
       <p>You get a full refund in either of these cases:</p>
       <ul className="list-disc pl-5 space-y-2">
         {CALL_REFUND_IF.map((line) => <li key={line}>{line}</li>)}
@@ -27,7 +27,8 @@ const RefundPolicy = () => (
       </ol>
       <p>If we don't get there on the call, the follow-up call to finish it is free.</p>
       <p>
-        The call includes Run Your Company From One Chat. If the call is refunded, your access to that ends too.
+        The call includes Run Your Company From One Chat. If the call is refunded, your access to that ends too, and it
+        no longer counts towards the price of SIGHT.
       </p>
     </PolicySection>
 

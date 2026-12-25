@@ -78,7 +78,7 @@ const Offers = () => {
           <p className="font-display text-4xl font-semibold tabular-nums">{priceOf("live-call")}</p>
           <h3 className="t-name mt-5">Do it with me, live</h3>
           <p className="mb-8 mt-3 leading-relaxed text-foreground/80">
-            One hour by video. We put a small starter setup in your own Claude app, with your company in it. It works whenever you open it and ask. Run Your Company From One Chat is included.
+            The First Job Call: one hour by video. We get one job working in your own Claude app, a small starter setup with your company in it. It works whenever you open it and ask. Run Your Company From One Chat is included.
           </p>
           <span className="btn btn-line mt-auto">
             See the call <BtnArrow />
