@@ -17,7 +17,7 @@ The site is moving from Vercel to Cloudflare Workers (owner, 24 December 2026). 
 
 ## Switching the domains
 
-Compared on 25 December 2026, 141 addresses on both hosts: every page and file has the same content. The differences left are fine: Vercel redirects with 308 and Cloudflare with 301, `/about/` moves to `/about` on Cloudflare, and unknown `/api/*` addresses answer 404 in different words.
+Compared on 25 December 2026, 141 addresses on both hosts: every page and file has the same content. The differences left are fine: Vercel redirects with 308 and Cloudflare with 301, and unknown `/api/*` addresses answer 404 in different words.
 
 **The Worker has no secrets yet.** Until the four in [checkout.md](checkout.md) are set on it, nothing can be sold there.
 
@@ -43,6 +43,6 @@ Both domains use `dns1.registrar-servers.com` and `dns2.registrar-servers.com`. 
 2. **Mail.** Email Routing replaces Namecheap's MX and SPF with Cloudflare's; the two cannot be on together. Add the same forwarding addresses. Each destination inbox must be confirmed from the email Cloudflare sends to it. The addresses are private and never go in this public repo.
 3. The owner changes the nameservers at Namecheap, only when step 2 is ready.
 4. When Cloudflare shows a domain as active and its certificate answers, attach `www` to the Worker as a custom domain, in place of the CNAME. The bare name becomes a redirect rule to www that keeps the path and the query; `_redirects` does not support redirects by domain.
-5. Check all four addresses, HTTPS, `/api/region`, tracking, a real test email and a test-mode payment.
+5. Run `node scripts/verify-live.mjs`, then check all four addresses, HTTPS, `/api/region`, tracking, a real test email and a test-mode payment.
 
 **Way back:** put the web records above back in Cloudflare DNS. Keep the Vercel project for at least a week after the switch. Removing it, `vercel.json` and its test is a separate decision.
