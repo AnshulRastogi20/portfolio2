@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
+import { TestShopNote } from "@/components/TestShopNote";
 import { openOrder, useBuyAddress, useCheckout, useOffers } from "@/lib/checkout";
 import { PRODUCTS_FOR_SALE, type ProductForSale } from "@/lib/productsForSale";
 import { refundLine } from "@/lib/saleTerms";
@@ -25,7 +26,7 @@ const LINES: Partial<Record<string, string>> = {
 };
 
 const Checkout = ({ product }: { product: ProductForSale }) => {
-  const { offers, failed } = useOffers();
+  const { offers, test, failed } = useOffers();
   const { state, busy, kept, pay, recheck, forget } = useCheckout(product.id);
   const address = useBuyAddress(product.id);
   const open = Boolean(address && offers?.[product.id]?.open);
@@ -37,6 +38,7 @@ const Checkout = ({ product }: { product: ProductForSale }) => {
 
   return (
     <section className="mx-auto max-w-[44rem] px-5 pb-24 pt-10 sm:px-8 md:pb-36 md:pt-16" id="buy">
+      {test && <TestShopNote />}
       <h1 className="t-title mb-5">{product.name}</h1>
       <Price product={product.id} className="mb-9 block font-display text-5xl font-semibold tabular-nums" />
 

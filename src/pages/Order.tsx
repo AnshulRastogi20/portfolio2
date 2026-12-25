@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
+import { TestShopNote } from "@/components/TestShopNote";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { refundLine } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
@@ -17,6 +18,7 @@ interface Open {
   name: string;
   files: { id: string; label: string; name: string }[];
   booking: string | null;
+  test?: true;
 }
 type View = Open | { state: "loading" | "refunded" | "invalid" | "error" };
 
@@ -76,6 +78,7 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
   const isCall = order.product === "live-call";
   return (
     <>
+      {order.test && <TestShopNote />}
       <Title>{isCall ? "Paid. Now pick your hour." : "It's yours."}</Title>
       <p className="t-lead mb-8">{order.name}</p>
 

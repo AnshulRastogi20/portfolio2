@@ -187,6 +187,9 @@ describe("the test shop", () => {
       expect(crm[0]).toMatchObject({ test: true, product_id: product, amount_minor: amount, currency, fbclid: "CLICK", purchase_event_id: "purchase-pay_TEST12345" });
 
       const query = link.split("?")[1];
+      // The owner's hour is real, so pretend money never reaches the booking page.
+      const page = await (await access(there(`/api/pay/access?${query}`))).json();
+      expect([page.state, page.test, page.booking]).toEqual(["open", true, null]);
       const file = `/api/pay/download?${query}&f=${CATALOGUE[product].files[0].id}`;
       expect((await download(there(file))).status).toBe(302);
       expect(signed).toEqual(["/storage/v1/object/sign/paid-products/test/test-file.txt"]);

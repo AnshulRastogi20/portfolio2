@@ -125,6 +125,7 @@ describe("the buy button", () => {
     vi.resetModules();
     await open("/buy/one-chat", []);
     expect(await screen.findByRole("button", { name: /Pay/ })).toBeVisible();
+    expect(screen.getByText(/This is a test shop/)).toBeVisible();
   });
 
   it("is not there for a product that cannot be delivered, and its page says so", async () => {
@@ -171,6 +172,7 @@ describe("the buyer's page", () => {
     access = { status: 200, body: { state: "open", product: "one-chat", name: "Run Your Company From One Chat", files, booking: null } };
     await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat", "live-call"]);
     const link = await screen.findByRole("link", { name: /The setup folder/ });
+    expect(screen.queryByText(/This is a test shop/)).toBeNull();
     expect(link.getAttribute("href")).toBe("/api/pay/download?o=one-chat&p=pay_1&k=abc&f=setup");
     const call = screen.getByRole("link", { name: /Book the call/ });
     expect(call.getAttribute("href")).toBe("/buy/live-call");
@@ -186,6 +188,13 @@ describe("the buyer's page", () => {
     expect((await screen.findByRole("link", { name: "Pick a time" })).getAttribute("href")).toContain("payment_id=pay_1");
     expect(screen.queryByText(/Book the call/)).toBeNull();
     expect(screen.getByText("If you later buy SIGHT, what you paid for this call comes off its price. A refunded call gives no credit.")).toBeVisible();
+  });
+
+  it("says a test order is one, and offers no booking", async () => {
+    access = { status: 200, body: { state: "open", product: "live-call", name: "First Job Call", files, booking: null, test: true } };
+    await open("/order?o=live-call&p=pay_1&k=abc");
+    expect(await screen.findByText(/This is a test shop/)).toBeVisible();
+    expect(screen.queryByText("Pick a time")).toBeNull();
   });
 
   it("is closed after a refund and for a broken link", async () => {
