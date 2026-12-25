@@ -6,6 +6,9 @@
  * refuses the product and the site shows no buy button; src/lib/productsForSale.ts must say the same (tested).
  *
  * Files are paths in the private Supabase bucket "paid-products". This repo is public: no paid file is ever committed here.
+ *
+ * `claudePrompt` says where the buyer finds PASTE-INTO-CLAUDE-CODE.md in the files. The product page lists that prompt only for products
+ * that have it here, so take it out together with the file.
  */
 
 const ONE_CHAT_FILES = [{ id: "setup", name: "one-chat.zip", label: "The setup folder", path: "one-chat/v1/one-chat.zip" }];
@@ -13,7 +16,7 @@ const ONE_CHAT_FILES = [{ id: "setup", name: "one-chat.zip", label: "The setup f
 /**
  * @typedef {"INR" | "USD"} Currency
  * @typedef {{ id: string, name: string, label: string, path: string }} PaidFile
- * @typedef {{ name: string, minor: Record<Currency, number>, sellable: boolean, files: PaidFile[], booking?: string | null }} Product
+ * @typedef {{ name: string, minor: Record<Currency, number>, sellable: boolean, files: PaidFile[], claudePrompt?: string, booking?: string | null }} Product
  */
 
 /** @type {Record<string, Product>} */
@@ -23,6 +26,7 @@ export const CATALOGUE = {
     minor: { USD: 1900, INR: 169900 },
     sellable: false, // the film and the page are not approved yet
     files: ONE_CHAT_FILES,
+    claudePrompt: "one-chat.zip, in the one-chat folder",
   },
   "ai-product": {
     name: "Build an AI Product Strangers Pay For",
@@ -32,12 +36,14 @@ export const CATALOGUE = {
       { id: "playbook", name: "Build-an-AI-Product-Strangers-Pay-For.pdf", label: "The playbook (PDF)", path: "ai-product/v1/Build-an-AI-Product-Strangers-Pay-For.pdf" },
       { id: "files", name: "playbook-files.zip", label: "The sheets and prompts", path: "ai-product/v1/playbook-files.zip" },
     ],
+    claudePrompt: "playbook-files.zip, next to the idea check",
   },
   "reel-factory": {
     name: "The Reel Factory",
     minor: { USD: 1900, INR: 169900 },
     sellable: false, // the kit is still being built
     files: [{ id: "kit", name: "reel-factory.zip", label: "The kit", path: "reel-factory/v1/reel-factory.zip" }],
+    claudePrompt: "reel-factory.zip, next to brand.json",
   },
   "comment-to-customer": {
     name: "Comment to Customer",
@@ -48,7 +54,9 @@ export const CATALOGUE = {
       { id: "prompt", name: "rewrite-prompt.md", label: "The rewrite prompt", path: "comment-to-customer/v1/2-rewrite-prompt.md" },
       { id: "flows", name: "ten-flows.md", label: "The ten flows", path: "comment-to-customer/v1/3-ten-flows.md" },
       { id: "sources", name: "source-table.csv", label: "The source table", path: "comment-to-customer/v1/4-source-table.csv" },
+      { id: "claude", name: "PASTE-INTO-CLAUDE-CODE.md", label: "The Claude Code prompt", path: "comment-to-customer/v1/PASTE-INTO-CLAUDE-CODE.md" },
     ],
+    claudePrompt: "a file of its own",
   },
   "business-pack": {
     name: "The All-in-One Business Pack",
@@ -56,6 +64,7 @@ export const CATALOGUE = {
     sellable: false, // the owner has not accepted the guide or the four products, and The Reel Factory may still change
     // One zip: the guide, its files and the four products. The One Chat film is not in it.
     files: [{ id: "pack", name: "the-whole-business-pack.zip", label: "The whole pack", path: "business-pack/v1/the-whole-business-pack.zip" }],
+    claudePrompt: "the zip, next to START HERE.html, and one in each product's folder",
   },
   "live-call": {
     name: "First Job Call",

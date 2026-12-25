@@ -4,7 +4,7 @@ import { useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
 import { priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
-import { FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
+import { ClaudePrompt, FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
 
 /** The path and the flows are the book's own (Sight job 655be98f). All ten businesses are invented, and the page says so. */
 const PATH: [string, string, string][] = [
@@ -130,6 +130,7 @@ const CommentToCustomer = () => {
               </div>
             ))}
           </dl>
+          <ClaudePrompt does="It writes your own flow with you." className="mt-7" />
         </div>
       </section>
 

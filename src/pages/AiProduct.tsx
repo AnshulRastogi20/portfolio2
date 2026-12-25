@@ -4,7 +4,7 @@ import { useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
 import { priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
-import { FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
+import { ClaudePrompt, FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
 
 /** Every figure here is in the book's source table (Sight job caf817d9, out/source-table.xlsx), read from Trikaal's own orders. */
@@ -102,7 +102,9 @@ const AiProduct = () => {
         <p className="t-lead mt-8">Every file also comes filled in for a made-up product, so you can see what a finished one looks like.</p>
       </section>
 
-      <GetIt id={p.id} title="The book and the five files" text="A 38-page PDF and a zip folder. Read it in an evening, then start with the idea check." />
+      <GetIt id={p.id} title="The book and the five files" text="A 38-page PDF and a zip folder. Read it in an evening, then start with the idea check.">
+        <ClaudePrompt does="It does the idea check with you." className="mt-6" />
+      </GetIt>
 
       <section className="wrap grid gap-8 pb-24 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14 md:pb-36">
         <h2 className="t-title">Before you pay</h2>
