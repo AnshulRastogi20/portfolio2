@@ -46,7 +46,7 @@ const Panel = ({ i, p, tone, children }: { i: number; p: CatalogEntry; tone: str
 );
 
 const Offers = () => {
-  const { "one-chat": lead, "ai-product": ai, "reel-factory": reel, "comment-to-customer": comment } = CATALOG;
+  const { "one-chat": lead, "ai-product": ai, "reel-factory": reel, "comment-to-customer": comment, "zero-to-50": search, "ads-with-claude": ads } = CATALOG;
   return (
     <section id="products" className="wrap pb-24 md:pb-36">
       <h2 className="t-title max-w-[16ch]">Take the part you need.</h2>
@@ -64,10 +64,16 @@ const Offers = () => {
         <Panel i={1} p={ai} tone="on-plum">
           <Pages p={ai} page="/media/page-ai-product.webp" alt="Page 24: write one message, and make three ads of it" />
         </Panel>
-        <Panel i={2} p={comment} tone="on-teal">
+        <Panel i={2} p={search} tone="on-morning">
+          <Pages p={search} page="/media/page-zero-to-50.webp" alt="Page 8: the free tool got 2,315 clicks, the article got 339" />
+        </Panel>
+        <Panel i={3} p={comment} tone="on-teal">
           <Pages p={comment} page="/media/page-comment.webp" alt="Page 18: the finished messages for a hair salon" />
         </Panel>
-        <Panel i={3} p={reel} tone="on-night">
+        <Panel i={4} p={ads} tone="on-plum">
+          <Pages p={ads} page="/media/campaigns-settings.webp" alt="Page 21: my settings in Ads Manager, box by box" />
+        </Panel>
+        <Panel i={5} p={reel} tone="on-night">
           <ReelLoop className="w-[46%] max-w-[250px] sm:w-[250px] sm:max-w-none" />
         </Panel>
       </ul>

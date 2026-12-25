@@ -13,11 +13,13 @@ const CHOOSE: [string, ProductId][] = [
   ["I can build with AI, but I have never sold what I built", "ai-product"],
   ["I should be posting, but I don't film or edit", "reel-factory"],
   ["My reels get comments, not customers", "comment-to-customer"],
-  ["I want all four, and the steps in between", "business-pack"],
+  ["I have a site, and Google sends nobody to it", "zero-to-50"],
+  ["I want to run my own Meta ads, with Claude doing the reading", "ads-with-claude"],
+  ["I want all six, and the steps in between", "business-pack"],
   ["I want us to set it up together", "live-call"],
 ];
 
-const TONES = ["bg-[#FBE7B8]", "on-plum", "on-night", "on-teal"];
+const TONES = ["bg-[#FBE7B8]", "on-plum", "on-night", "on-teal", "on-morning", "on-plum"];
 
 const Products = () => {
   usePage("/products");
@@ -25,7 +27,7 @@ const Products = () => {
     <>
       <PageTop
         tone="on-amber"
-        title="Four downloads, one pack,"
+        title="Six downloads, one pack,"
         behind="and one live call."
         lead={<p>One payment each, no subscription. Buyers in India pay the rupee price, with GST included. Everyone else pays in US dollars.</p>}
       >

@@ -1,6 +1,6 @@
 # Checkout and delivery
 
-Razorpay (the Up N Running account) on this site, for six products. The owner decided five on 24 December 2026 and the pack on 25 December. Buyers see `live-call` as **First Job Call** (25 December); the id stays. Nothing is on sale until its switch is turned on, see "Putting a product on sale".
+Razorpay (the Up N Running account) on this site, for eight products. The owner decided five on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. Buyers see `live-call` as **First Job Call** (25 December); the id stays. Nothing is on sale until its switch is turned on, see "Putting a product on sale".
 
 | Id | Dollars | Rupees, GST inside |
 |---|---|---|
@@ -8,10 +8,14 @@ Razorpay (the Up N Running account) on this site, for six products. The owner de
 | `ai-product` | 25 | 2,299 |
 | `reel-factory` | 19 | 1,699 |
 | `comment-to-customer` | 15 | 1,399 |
-| `business-pack` | 59 | 5,299 |
+| `zero-to-50` | 19 | 1,699 |
+| `ads-with-claude` | 25 | 2,299 |
+| `business-pack` | 79 | 7,199 |
 | `live-call` | 99 | 8,999 |
 
-**The pack** (The All-in-One Business Pack) is the four downloads and the guide The Missing Pieces, in one zip. The owner set the dollar price; the rupee price is Sight's proposal. The One Chat film is never in it. The saving on its page is worked out from the four prices (`src/lib/catalog.ts`).
+The dollar prices of `zero-to-50` and `ads-with-claude` came with the brief for their pages (25 December 2026). Sight set their rupee prices to match his other products at the same dollar price; the owner did not pick those one by one.
+
+**The pack** (The All-in-One Business Pack) is the six downloads and the guide The Missing Pieces, in one zip. The owner asked for about 35% off the single prices (25 December 2026): $122 and Rs 11,094 become $79 and Rs 7,199. It was $59 and Rs 5,299 while it held four. The One Chat film is never in it. The saving on its page is worked out from the single prices (`src/lib/catalog.ts`).
 
 ## A sale
 
@@ -62,12 +66,16 @@ While one is missing, or a key is of the wrong kind for its address, every produ
 
 All of these, then one change that sets both switches:
 
-1. The owner has accepted the files. **This repo is public: files go to the private bucket `paid-products`**, at the paths in the catalogue, never into git. A new version gets a new folder (`v2`), so old links keep working through the catalogue. Where the catalogue has `claudePrompt`, open the final file and see that `PASTE-INTO-CLAUDE-CODE.md` is in it: the page lists it.
+1. The owner has accepted the files. **This repo is public: files go to the private bucket `paid-products`**, at the paths in the catalogue, never into git. A new version gets a new folder (`v2`), so old links keep working through the catalogue. Where the catalogue has `claudePrompt`, open the final file and see that the prompt is in it (`PASTE-INTO-CLAUDE-CODE.md`; in the ads guide it is `5-audit-prompt.md`): the page lists it.
 2. The CRM half is live, so the buyer gets the email that `/delivery` promises.
 3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
-4. For `business-pack`: the owner has accepted the guide and all four products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
+4. For `business-pack`: the owner has accepted the guide and all six products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
 5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout.
-6. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
+6. The CRM has the same ids and prices, live. It refuses a payment it does not know. Open on 25 December 2026, in `supabase/functions/growth-intake/soa.ts` (`SOA_PRODUCTS`), with the same lines in `soa.test.ts` and `AGENTS.md`:
+   - add `zero-to-50`, "Zero to 50 Clicks a Day", 19 and 1699, with its own buyer tag;
+   - add `ads-with-claude`, "How I Run My Ads With Claude", 25 and 2299, with its own buyer tag;
+   - change `business-pack` from 59 and 5299 to 79 and 7199.
+7. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
 
 ## Trying it without money
 

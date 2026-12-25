@@ -7,7 +7,7 @@
  *
  * Files are paths in the private Supabase bucket "paid-products". This repo is public: no paid file is ever committed here.
  *
- * `claudePrompt` says where the buyer finds PASTE-INTO-CLAUDE-CODE.md in the files. The product page lists that prompt only for products
+ * `claudePrompt` says where the buyer finds the prompt to paste into Claude Code: PASTE-INTO-CLAUDE-CODE.md, or the file named there. The product page lists that prompt only for products
  * that have it here, so take it out together with the file.
  */
 
@@ -58,11 +58,25 @@ export const CATALOGUE = {
     ],
     claudePrompt: "a file of its own",
   },
+  "zero-to-50": {
+    name: "Zero to 50 Clicks a Day",
+    minor: { USD: 1900, INR: 169900 },
+    sellable: false, // the owner has not accepted the files yet
+    files: [{ id: "guide", name: "zero-to-50-clicks-a-day.zip", label: "The guide and its files", path: "zero-to-50/v1/zero-to-50-clicks-a-day.zip" }],
+    claudePrompt: "the zip, in zero-to-50-files",
+  },
+  "ads-with-claude": {
+    name: "How I Run My Ads With Claude",
+    minor: { USD: 2500, INR: 229900 },
+    sellable: false, // the owner has not accepted the files yet
+    files: [{ id: "guide", name: "how-i-run-my-ads-with-claude.zip", label: "The guide and its files", path: "ads-with-claude/v1/how-i-run-my-ads-with-claude.zip" }],
+    claudePrompt: "the zip, as 5-audit-prompt.md",
+  },
   "business-pack": {
     name: "The All-in-One Business Pack",
-    minor: { USD: 5900, INR: 529900 },
-    sellable: false, // the owner has not accepted the guide or the four products, and The Reel Factory may still change
-    // One zip: the guide, its files and the four products. The One Chat film is not in it.
+    minor: { USD: 7900, INR: 719900 },
+    sellable: false, // the owner has not accepted the guide or the six products, and The Reel Factory may still change
+    // One zip: the guide, its files and the six products. The One Chat film is not in it.
     files: [{ id: "pack", name: "the-whole-business-pack.zip", label: "The whole pack", path: "business-pack/v1/the-whole-business-pack.zip" }],
     claudePrompt: "the zip, next to START HERE.html, and one in each product's folder",
   },

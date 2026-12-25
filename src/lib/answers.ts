@@ -50,6 +50,18 @@ export const ANSWERS: Record<string, Answer> = {
       "One message that gives everything the reel promised, then asks one easy question. Their answer opens 24 hours in which you can write back. If the message only says \"link below\", there is nothing to answer and the chat ends there.",
     next: { label: "The six steps, and where each one breaks", to: "#path" },
   },
+  "/zero-to-50": {
+    question: "How do you get your first clicks from Google without paying?",
+    answer:
+      "I built one small free tool for something people already searched for, put it at the top of its page, and asked for no signup. From 26 September to 23 December 2026 that page got 2,315 unpaid clicks. My 45 comparison pages got 28. One site, one year: yours will differ.",
+    next: { label: "What I did, in eight parts", to: "#way" },
+  },
+  "/ads-with-claude": {
+    question: "How do you run Meta ads with Claude?",
+    answer:
+      "Claude reads the numbers, spots what broke, drafts the text and builds each ad paused. I set the money, look at every ad and say yes or no. Before that, I check that one purchase is counted, and I ask Meta for sales. My first ads asked for visits, and nobody bought.",
+    next: { label: "The six steps, in order", to: "#order" },
+  },
   "/live-call": {
     question: "What can you set up in Claude in one hour?",
     answer:

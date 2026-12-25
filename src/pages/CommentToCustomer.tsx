@@ -119,7 +119,7 @@ const CommentToCustomer = () => {
           <h2 className="t-title">What you get</h2>
           <dl className="mt-8 space-y-7">
             {[
-              ["The book, 36 pages", "How to film for a buyer, choose the word, write the first message and know when to step in. With Meta's rules in plain words."],
+              ["The book, 52 pages", "How to film for a buyer, choose the word, write the first message and know when to step in. With Meta's rules in plain words."],
               ["The ten flows, ready to copy", "Every message as text you can paste."],
               ["The rewrite prompt", "Give it your business and it rewrites a flow for you, in any chat assistant."],
               ["The sources", "Where each number and rule was read, and when."],

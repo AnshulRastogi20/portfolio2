@@ -16,11 +16,13 @@ import Contact from "@/pages/Contact";
 import Delivery from "@/pages/Delivery";
 import Privacy from "@/pages/Privacy";
 import BusinessPack from "@/pages/BusinessPack";
+import ClaudeCampaigns from "@/pages/ClaudeCampaigns";
 import LiveCall from "@/pages/LiveCall";
 import OneChat from "@/pages/OneChat";
 import Products from "@/pages/Products";
 import RefundPolicy from "@/pages/RefundPolicy";
 import Terms from "@/pages/Terms";
+import ZeroTo50 from "@/pages/ZeroTo50";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
@@ -48,10 +50,10 @@ describe("the pages a buyer needs", () => {
     expect(config.redirects).toContainEqual({ source: "/shipping", destination: "/delivery", permanent: true });
   });
 
-  it("show all six offers with both prices, and say payment is closed only while it is", () => {
+  it("show all eight offers with both prices, and say payment is closed only while it is", () => {
     const text = textOf(Products);
     expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
-      [19, "Rs 1,699"], [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [59, "Rs 5,299"], [99, "Rs 8,999"],
+      [19, "Rs 1,699"], [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [19, "Rs 1,699"], [25, "Rs 2,299"], [79, "Rs 7,199"], [99, "Rs 8,999"],
     ]);
     for (const p of PRODUCTS_FOR_SALE) {
       expect(text).toContain(p.name);
@@ -92,13 +94,13 @@ describe("the pages a buyer needs", () => {
 
   it("sell the pack at its own price, say what is not in it, and promise nothing", () => {
     const pack = PRODUCTS_FOR_SALE.find((p) => p.id === "business-pack")!;
-    const four = PRODUCTS_FOR_SALE.filter((p) => p.id !== "business-pack" && p.id !== "live-call");
+    const singly = PRODUCTS_FOR_SALE.filter((p) => p.id !== "business-pack" && p.id !== "live-call");
     const text = textOf(BusinessPack);
-    expect(text).toContain("$59or Rs 5,299 in India");
+    expect(text).toContain("$79or Rs 7,199 in India");
     expect(text).not.toMatch(/\$99|Rs 8,999/);
-    for (const name of [...four.map((p) => p.name), "The Missing Pieces"]) expect(text).toContain(name);
+    for (const name of [...singly.map((p) => p.name), "The Missing Pieces"]) expect(text).toContain(name);
     for (const page of [text, textOf(Products)]) {
-      expect(page).toContain("Bought one by one, the four products cost $78, or Rs 7,096 in India. The pack saves you $19, or Rs 1,797. That counts One Chat at its full price, which covers its film too. The pack leaves the film out.");
+      expect(page).toContain("Bought one by one, the six products cost $122, or Rs 11,094 in India. The pack saves you $43, or Rs 3,895. That counts One Chat at its full price, which covers its film too. The pack leaves the film out.");
       expect(page).toContain("The One Chat film is not in the pack.");
     }
     expect(text).toContain("within 24 hours of paying. Your access ends when you are refunded.");
@@ -106,6 +108,28 @@ describe("the pages a buyer needs", () => {
     expect(text).not.toMatch(/\bworth\b|valued?\b|operator|install|hurry|limited|only today|(hours|days) left/i);
     const { container } = show(BusinessPack);
     expect(container.querySelector("[data-checkout]") === null).toBe(pack.checkoutUrl === null);
+  });
+
+  it("show the search and the ads guide with their limits, and promise no result", () => {
+    const search = textOf(ZeroTo50);
+    expect(search).toContain("No Google Ads. No paid backlinks. No paid articles. No SEO person.");
+    expect(search).toContain("I have run Meta ads for Socioverse. They are not in these numbers.");
+    // He has run ads, and his page stood third, not first.
+    expect(search).not.toMatch(/no ads\b|without ads|first on google|(number|no\.?) ?(1|one) on google|rank(s|ed)? (first|#1)/i);
+    const campaigns = textOf(ClaudeCampaigns);
+    expect(campaigns).toContain("That is sales, not profit");
+    expect(campaigns).toContain("They are not Meta's count.");
+    expect(campaigns).not.toMatch(/SIGHT\b(?!.of)|act_\d|\d{12,}/);
+    for (const text of [search, campaigns]) {
+      expect(text).toContain("There is no guarantee they will work for you.");
+      expect(text).toContain("within 24 hours of paying. Your access ends when you are refunded.");
+      expect(text).not.toMatch(/\bvalued at\b|hurry|limited|only today|(hours|days) left|guaranteed/i);
+    }
+    for (const Page of [ZeroTo50, ClaudeCampaigns]) {
+      const { container } = show(Page);
+      expect(container.querySelector("[data-checkout]")).toBeNull();
+      cleanup();
+    }
   });
 
   it("name the seller and how to reach him", () => {

@@ -1,6 +1,6 @@
 import type { TrackedProduct } from "@/tracking/track";
 
-export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to-customer" | "business-pack" | "live-call";
+export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to-customer" | "zero-to-50" | "ads-with-claude" | "business-pack" | "live-call";
 
 /**
  * What is sold on this site. Ids are the product routes; the server Purchase uses the same ids (docs/tracking/server-purchase.md).
@@ -29,7 +29,9 @@ export const PRODUCTS_FOR_SALE: ProductForSale[] = withoutUnfinished([
   { id: "ai-product", name: "Build an AI Product Strangers Pay For", price: 25, priceInr: 2299, checkoutUrl: null },
   { id: "reel-factory", name: "The Reel Factory", price: 19, priceInr: 1699, checkoutUrl: null },
   { id: "comment-to-customer", name: "Comment to Customer", price: 15, priceInr: 1399, checkoutUrl: null },
-  { id: "business-pack", name: "The All-in-One Business Pack", price: 59, priceInr: 5299, checkoutUrl: null },
+  { id: "zero-to-50", name: "Zero to 50 Clicks a Day", price: 19, priceInr: 1699, checkoutUrl: null },
+  { id: "ads-with-claude", name: "How I Run My Ads With Claude", price: 25, priceInr: 2299, checkoutUrl: null },
+  { id: "business-pack", name: "The All-in-One Business Pack", price: 79, priceInr: 7199, checkoutUrl: null },
   { id: "live-call", name: "First Job Call", price: 99, priceInr: 8999, checkoutUrl: null, waitsForFilm: true },
 ]);
 

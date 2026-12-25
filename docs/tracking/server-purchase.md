@@ -16,7 +16,9 @@ One event per paid order, to dataset **1824206505534137** (SightOfAnshul).
 | `ai-product` | Build an AI Product Strangers Pay For | 25 | USD | https://www.sightofanshul.com/ai-product |
 | `reel-factory` | The Reel Factory | 19 | USD | https://www.sightofanshul.com/reel-factory |
 | `comment-to-customer` | Comment to Customer | 15 | USD | https://www.sightofanshul.com/comment-to-customer |
-| `business-pack` | The All-in-One Business Pack | 59 | USD | https://www.sightofanshul.com/business-pack |
+| `zero-to-50` | Zero to 50 Clicks a Day | 19 | USD | https://www.sightofanshul.com/zero-to-50 |
+| `ads-with-claude` | How I Run My Ads With Claude | 25 | USD | https://www.sightofanshul.com/ads-with-claude |
+| `business-pack` | The All-in-One Business Pack | 79 | USD | https://www.sightofanshul.com/business-pack |
 | `live-call` | First Job Call | 99 | USD | https://www.sightofanshul.com/products (until the call has its own page) |
 
 The value and currency in the table are the list prices. **The event sends what was actually paid**: `amount_cents / 100` and `currency` from the order, so a discount or a rupee price is reported as it happened.
