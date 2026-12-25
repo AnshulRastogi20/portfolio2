@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as access } from "../../api/pay/access.js";
 import { GET as download } from "../../api/pay/download.js";
@@ -129,8 +129,8 @@ describe("a sale, from order to file", () => {
       const query = link.split("?")[1];
       const page = await (await access(get(`/api/pay/access?${query}`))).json();
       expect(page.files.length).toBe(CATALOGUE[id].files.length);
-      // The first 12 hex digits of the payment id's SHA-256, as the CRM works it out (its test holds the same rule).
-      expect(page.ref).toBe(createHash("sha256").update("pay_ABC12345").digest("hex").slice(0, 12));
+      // What the CRM's database gives for this payment id: left(encode(sha256('pay_ABC12345'), 'hex'), 12), read from Postgres.
+      expect(page.ref).toBe("c0691ff5bf13");
       expect(page.booking).toBe(id === "live-call" ? "https://www.socioverse.io/planet/anshulrastogi/book/live-setup-call?payment_id=pay_ABC12345&email=buyer%40example.com" : null);
       for (const f of page.files) {
         const res = await download(get(`/api/pay/download?${query}&f=${f.id}`));
@@ -224,7 +224,7 @@ describe("stopping the emails after a purchase", () => {
     expect(crm).toEqual([{ key: undefined, kind: "upsell_unsubscribe", token: "tok-1" }]);
   });
 
-  it.each([[404, 404, "unknown"], [400, 404, "unknown"], [500, 503, "unavailable"]])("a %s from the CRM is never shown as stopped", async (from, status, state) => {
+  it.each([[404, 404, "unknown"], [400, 404, "unknown"], [401, 503, "unavailable"], [500, 503, "unavailable"]])("a %s from the CRM (401: its half is not live yet) is never shown as stopped", async (from, status, state) => {
     crmStatus = from;
     const res = await unsubscribe(post("/api/unsubscribe?u=tok-1", {}));
     expect([res.status, await res.json()]).toEqual([status, { state }]);

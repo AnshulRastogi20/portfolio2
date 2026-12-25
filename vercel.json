@@ -35,6 +35,14 @@
         { "key": "X-Robots-Tag", "value": "noindex" },
         { "key": "Cache-Control", "value": "private, no-store" }
       ]
+    },
+    {
+      "source": "/unsubscribe",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "strict-origin" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
     }
   ],
   "redirects": [

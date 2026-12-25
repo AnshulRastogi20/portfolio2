@@ -20,3 +20,8 @@
   Referrer-Policy: strict-origin
   X-Robots-Tag: noindex
   Cache-Control: private, no-store
+
+/unsubscribe
+  Referrer-Policy: strict-origin
+  X-Robots-Tag: noindex
+  Cache-Control: private, no-store

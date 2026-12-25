@@ -147,7 +147,10 @@ describe("the buyer's page", () => {
     );
     const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect([after(link, call), after(call, sight)]).toEqual([true, true]);
-    expect(screen.getByText(/\$1,999 for the install, plus \$400 a month for support/)).toBeVisible();
+    expect(screen.getByText("$1,999 for the install, plus $400 a month for support.")).toBeVisible();
+    // The price never stands without its terms.
+    const terms = screen.getByText(/This is the founding price/).textContent;
+    for (const part of [/at least three months/, /server, database and AI bills go to you/, /case study/]) expect(terms).toMatch(part);
     expect(screen.getByText(/Every one has a link that stops them/)).toBeVisible();
     // This page's address opens the files: the payment window must not open here.
     await act(async () => void fireEvent.click(call));

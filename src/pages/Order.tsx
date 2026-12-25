@@ -130,7 +130,11 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         <div className="panel on-morning mt-6 p-7 sm:p-10">
           <h2 className="t-name mb-3">This folder waits for you to ask. SIGHT doesn't.</h2>
           <p className="mb-4 text-muted-foreground">
-            SIGHT is the full system I run my own companies on: an AI operator on your own server that knows your business and does the work. {SIGHT_PRICE.line}
+            SIGHT is the full system I run my own companies on: an AI operator on your own server that knows your business and does the work.
+          </p>
+          <p className="mb-2 font-medium">{SIGHT_PRICE.line}</p>
+          <p className="mb-4 text-sm text-muted-foreground">
+            {SIGHT_PRICE.terms} {SIGHT_PRICE.founding}
           </p>
           <p className="mb-6 text-muted-foreground">I don't know yet if it fits yours. Pick a time for a free fifteen-minute call, and I'll tell you.</p>
           <a href={sightCallUrl(order.ref)} className="btn btn-line">Pick a time</a>
