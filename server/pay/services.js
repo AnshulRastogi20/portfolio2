@@ -68,9 +68,20 @@ export async function signedFile(paid, test) {
   const file = test ? { path: TEST_FILE, name: `TEST-${paid.name}.txt` } : paid;
   const key = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!key) throw new Error("the file store has no key");
+  const auth = { apikey: key, authorization: `Bearer ${key}` };
+  if (test) {
+    // Put there by the test itself, so the bucket never has to be filled by hand and the test shows the key can write and read.
+    const put = await fetch(`${STORE}/object/paid-products/${TEST_FILE}`, {
+      method: "POST",
+      headers: { ...auth, "content-type": "text/plain", "x-upsert": "true" },
+      body: "This is the test shop's file. A real order downloads the real one.\n",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!put.ok) throw new Error(`the file store answered ${put.status} to the test file`);
+  }
   const res = await fetch(`${STORE}/object/sign/paid-products/${file.path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", apikey: key, authorization: `Bearer ${key}` },
+    headers: { "content-type": "application/json", ...auth },
     body: JSON.stringify({ expiresIn: LINK_SECONDS }),
     signal: AbortSignal.timeout(10000),
   });

@@ -20,6 +20,7 @@ let orders: Record<string, Rec>;
 let payments: Record<string, Rec>;
 let crm: Rec[];
 let signed: string[];
+let uploads: string[];
 let razorpayDown: number;
 let crmStatus: number;
 
@@ -42,6 +43,7 @@ beforeEach(() => {
   payments = {};
   crm = [];
   signed = [];
+  uploads = [];
   razorpayDown = 0;
   crmStatus = 200;
   vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
@@ -53,8 +55,12 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   for (const p of Object.values(CATALOGUE)) set(p, "sellable", true);
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
-    const body = init.body ? JSON.parse(String(init.body)) : null;
     const [, host, path] = url.match(/^https:\/\/([^/]+)(.*)$/)!;
+    if (path === "/storage/v1/object/paid-products/test/test-file.txt") {
+      uploads.push(String(init.body));
+      return reply({});
+    }
+    const body = init.body ? JSON.parse(String(init.body)) : null;
     if (host === "api.razorpay.com") {
       if (razorpayDown) return reply({}, razorpayDown);
       const [, , kind, id, action] = path.split("/");
@@ -141,6 +147,7 @@ describe("a sale, from order to file", () => {
         expect(res.status).toBe(302);
         expect(res.headers.get("location")).toMatch(/\/object\/sign\/paid-products\/.+\?token=t&download=/);
       }
+      expect(uploads).toEqual([]);
       expect(signed).toEqual(CATALOGUE[id].files.map((f) => `/storage/v1/object/sign/paid-products/${f.path}`));
     },
   );
@@ -195,6 +202,7 @@ describe("the test shop", () => {
       const file = `/api/pay/download?${query}&f=${CATALOGUE[product].files[0].id}`;
       expect((await download(there(file))).status).toBe(302);
       expect(signed).toEqual(["/storage/v1/object/sign/paid-products/test/test-file.txt"]);
+      expect(uploads).toEqual([expect.stringContaining("test shop's file")]);
       expect((await (await testRefund(there(`/api/pay/test-refund?${query}`, {}))).json()).status).toBe("processed");
       expect((await download(there(file))).status).toBe(403);
       // The live site does not know this order, and a real order's link opens nothing here.
