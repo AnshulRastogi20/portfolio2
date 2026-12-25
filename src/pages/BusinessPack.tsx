@@ -149,7 +149,7 @@ const BusinessPack = () => {
               ].map(([label, usd, inr], i) => (
                 <div key={label} className={`flex items-baseline justify-between gap-6 py-2 ${i ? "font-semibold" : ""}`}>
                   <dt>{label}</dt>
-                  <dd className="text-right tabular-nums">
+                  <dd className="shrink-0 text-right tabular-nums">
                     {usd} <span className="block text-sm font-normal text-muted-foreground">{inr}</span>
                   </dd>
                 </div>
