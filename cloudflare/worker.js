@@ -3,6 +3,7 @@ import * as access from "../api/pay/access.js";
 import * as download from "../api/pay/download.js";
 import * as offers from "../api/pay/offers.js";
 import * as order from "../api/pay/order.js";
+import * as testRefund from "../api/pay/test-refund.js";
 import * as verify from "../api/pay/verify.js";
 
 /**
@@ -15,6 +16,7 @@ export const ROUTES = {
   "/api/pay/download": download,
   "/api/pay/offers": offers,
   "/api/pay/order": order,
+  "/api/pay/test-refund": testRefund,
   "/api/pay/verify": verify,
 };
 

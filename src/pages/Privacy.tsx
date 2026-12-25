@@ -92,7 +92,8 @@ const Privacy = () => (
         a film was watched. Each record carries a random id kept in your browser tab for
         the length of the visit, plus the page, the site you came from and any campaign
         tags in the link. It never holds your name, your email or anything you typed, and
-        the id is gone when you close the tab.
+        the id is gone when you close the tab. If you start a payment, one record also
+        holds the order number, so I can see which visit led to a sale.
       </p>
       <p className="mb-4">
         <strong className="text-foreground">The Meta pixel.</strong> Meta (Facebook and

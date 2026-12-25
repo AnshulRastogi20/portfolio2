@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 type Rec = Record<string, any>;
 let currency: "INR" | "USD";
 let verified: boolean;
+let testShop: boolean;
 let calls: { url: string; body: Rec | null }[];
 let windows: Rec[];
 let access: { status: number; body: Rec };
@@ -15,6 +16,7 @@ beforeEach(() => {
   vi.resetModules();
   currency = "INR";
   verified = true;
+  testShop = false;
   calls = [];
   windows = [];
   localStorage.clear();
@@ -29,7 +31,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
     const json = (b: unknown, status = 200) => Promise.resolve(Response.json(b, { status }));
-    if (url.startsWith("/api/pay/offers")) return json({ currency, offers: { "one-chat": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true } } });
+    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "one-chat": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true } } });
     if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "Run Your Company From One Chat" });
     if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=one-chat&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
     if (url.startsWith("/api/pay/access")) return json(access.body, access.status);
@@ -85,6 +87,26 @@ describe("the buy button", () => {
     expect(Object.keys(body!)).not.toContain("amount");
   });
 
+  it("ties the visit to its order in the site's own count, only while tracking is on", async () => {
+    const counted = () => calls.filter((c) => c.url.includes("/rest/v1/site_events")).flatMap((c) => c.body as unknown as Rec[]);
+    await open("/one-chat");
+    const { startTracking, stopTracking } = await import("@/tracking/track");
+    const { flushSiteEvents } = await import("@/tracking/siteEvents");
+    await click("Get it");
+    await waitFor(() => expect(windows).toHaveLength(1));
+    flushSiteEvents();
+    expect(counted()).toEqual([]);
+
+    await act(async () => windows[0].modal.ondismiss());
+    startTracking(() => undefined);
+    await click("Get it");
+    await waitFor(() => expect(windows).toHaveLength(2));
+    flushSiteEvents();
+    stopTracking();
+    expect(counted()).toMatchObject([{ event: "order_made", path: "/one-chat", props: { product: "one-chat", order: "order_1", currency: "INR" } }]);
+    expect(counted()[0].visit_id).toBeTruthy();
+  });
+
   it("shows cards first abroad", async () => {
     currency = "USD";
     await open("/one-chat");
@@ -92,6 +114,17 @@ describe("the buy button", () => {
     await click("Get it");
     await waitFor(() => expect(windows).toHaveLength(1));
     expect(windows[0].config.display.sequence).toEqual(["block.cards"]);
+  });
+
+  it("is there for everything in the test shop, on sale or not", async () => {
+    testShop = true;
+    await open("/one-chat", []);
+    await click("Get it");
+    await waitFor(() => expect(windows).toHaveLength(1));
+    cleanup();
+    vi.resetModules();
+    await open("/buy/one-chat", []);
+    expect(await screen.findByRole("button", { name: /Pay/ })).toBeVisible();
   });
 
   it("is not there for a product that cannot be delivered, and its page says so", async () => {

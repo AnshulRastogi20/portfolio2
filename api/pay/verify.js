@@ -1,6 +1,6 @@
 import { json, readBody, sameOrigin, text, why } from "../../server/pay/http.js";
 import { contactFrom, notesOf, orderPath, paymentMatches, purchaseEventId, signatureOk } from "../../server/pay/rules.js";
-import { razorpay, razorpayKeys, tellCrm, testing } from "../../server/pay/services.js";
+import { razorpay, razorpayKeys, tellCrm } from "../../server/pay/services.js";
 
 /**
  * The payment window said "paid". Nothing it says is believed: the signature is checked, the order and the payment are read back from
@@ -10,7 +10,7 @@ import { razorpay, razorpayKeys, tellCrm, testing } from "../../server/pay/servi
  */
 export async function POST(request) {
   if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
-  const keys = razorpayKeys();
+  const keys = razorpayKeys(request);
   if (!keys) return json({ error: "payments are not set up" }, 503);
   const { body, refuse } = await readBody(request, 2000);
   if (refuse) return refuse;
@@ -41,25 +41,24 @@ export async function POST(request) {
     return json({ error: "could not check the payment, try again" }, 502);
   }
 
-  // A test-mode payment is not a sale, and the CRM reads the live account only.
-  if (!testing()) {
-    const filed = await tellCrm({
-      ...notesOf(order),
-      kind: "soa_payment",
-      product_id: product,
-      provider: "razorpay",
-      order_id: order.id,
-      payment_id: payment.id,
-      signature,
-      amount_minor: payment.amount,
-      currency: payment.currency,
-      status: payment.status,
-      ...contactFrom(payment),
-      ip: text(request.headers.get("x-forwarded-for")?.split(",")[0], 64),
-      user_agent: text(request.headers.get("user-agent"), 500),
-      purchase_event_id: purchaseEventId(payment.id),
-    });
-    if (filed !== "recorded") console.error("soa payment not recorded in the CRM", payment.id, filed);
-  }
+  const filed = await tellCrm({
+    ...notesOf(order),
+    kind: "soa_payment",
+    product_id: product,
+    provider: "razorpay",
+    order_id: order.id,
+    payment_id: payment.id,
+    signature,
+    amount_minor: payment.amount,
+    currency: payment.currency,
+    status: payment.status,
+    ...contactFrom(payment),
+    ip: text(request.headers.get("x-forwarded-for")?.split(",")[0], 64),
+    user_agent: text(request.headers.get("user-agent"), 500),
+    purchase_event_id: purchaseEventId(payment.id),
+    // Pretend money: the CRM checks it with its own test keys and keeps it out of every report (docs/checkout.md).
+    ...(keys.test ? { test: true } : {}),
+  });
+  if (filed !== "recorded") console.error("soa payment not recorded in the CRM", payment.id, filed);
   return json({ ok: true, order: orderPath(product, payment.id, keys.secret) });
 }

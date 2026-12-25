@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
-import { openOrder, useCheckout, useOffers } from "@/lib/checkout";
+import { openOrder, useBuyAddress, useCheckout, useOffers } from "@/lib/checkout";
 import { PRODUCTS_FOR_SALE, type ProductForSale } from "@/lib/productsForSale";
 import { refundLine } from "@/lib/saleTerms";
 import { Price } from "@/tracking";
@@ -27,7 +27,8 @@ const LINES: Partial<Record<string, string>> = {
 const Checkout = ({ product }: { product: ProductForSale }) => {
   const { offers, failed } = useOffers();
   const { state, busy, kept, pay, recheck, forget } = useCheckout(product.id);
-  const open = Boolean(product.checkoutUrl && offers?.[product.id]?.open);
+  const address = useBuyAddress(product.id);
+  const open = Boolean(address && offers?.[product.id]?.open);
   const line = LINES[state];
 
   useEffect(() => {

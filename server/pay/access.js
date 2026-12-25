@@ -13,7 +13,7 @@ export async function openOrder(query, keys) {
   const id = query.get("o");
   const paymentId = query.get("p");
   if (!orderKeyOk(id, paymentId, query.get("k"), keys.secret)) return { state: "invalid" };
-  const found = { id, paymentId, product: productOf(id), payment: null };
+  const found = { id, paymentId, product: productOf(id), payment: null, test: keys.test };
   try {
     const payment = await razorpay(keys, "GET", `/payments/${encodeURIComponent(paymentId)}`);
     return { ...found, payment, state: refunded(payment) ? "refunded" : "open" };

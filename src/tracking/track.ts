@@ -1,4 +1,4 @@
-import { PIXEL_ID, isPrivatePath } from "./config";
+import { PIXEL_ID, isPrivatePath, onTestHost } from "./config";
 import { keptTags, persistLanding, withAdTags } from "./attribution";
 import { sendPixel, startPixel, stopPixel, type MetaEvent } from "./pixel";
 import { dropSiteEvents, queueSiteEvent } from "./siteEvents";
@@ -59,7 +59,7 @@ export const newId = (): string =>
     : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ ((Math.random() * 16) >> (+c / 4))).toString(16));
 
 let memoryVisit: string | null = null;
-/** Random, gone when the tab closes, joined to nothing. */
+/** Random, gone when the tab closes. Joined to nothing but an order the visitor makes (order_made in lib/checkout.ts). */
 function visitId(): string {
   try {
     const kept = sessionStorage.getItem("soa.visit");
@@ -97,7 +97,7 @@ export function track(event: string, props: Record<string, string | number> = {}
   const id = newId();
   // Meta's script sends the whole address with every event, so an address that holds an email is not reported to it.
   if (meta && PIXEL_ID && !EMAIL.test(search + hash)) sendPixel(meta.event, meta.params ?? {}, id);
-  queueSiteEvent({ id, event, visit_id: visitId(), path: scrub(pathname), referrer: referrer(), utm: campaign(), props });
+  queueSiteEvent({ id, event, visit_id: visitId(), path: scrub(pathname), referrer: referrer(), utm: campaign(), props: onTestHost() ? { ...props, test: 1 } : props });
 }
 
 const productParams = (p: TrackedProduct) => ({

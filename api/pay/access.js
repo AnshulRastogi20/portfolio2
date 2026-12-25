@@ -5,7 +5,7 @@ import { razorpayKeys } from "../../server/pay/services.js";
 
 /** What the buyer's own page (/order) shows: their files, and for the call the booking link. */
 export async function GET(request) {
-  const keys = razorpayKeys();
+  const keys = razorpayKeys(request);
   if (!keys) return json({ error: "orders are not available right now" }, 503);
   const order = await openOrder(new URL(request.url).searchParams, keys);
   if (order.state === "unchecked") return json({ error: "the order could not be checked" }, 503);

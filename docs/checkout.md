@@ -45,17 +45,18 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **Meta:** the Purchase goes to dataset 1824206505534137, only when the order carries `fbp`, `fbc` or `fbclid`. The site adds those only while the visitor's tracking is on.
 - **The link in the email:** `https://www.sightofanshul.com/order?o=<product>&p=<payment id>&k=<key>`, where the key is the hex HMAC-SHA256 of `soa-order|<product>|<payment id>` under the Razorpay key secret.
 - **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off SIGHT's price if they later buy it. On the invoice, take it off the one-time part, not the monthly support. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
-- A payment made with Razorpay test keys is not sent.
+- **`test: true`** comes only from the test shop (below). The CRM then checks the payment with its own copy of the test keys, marks everything it saves as a test, writes the link with the test shop's address, emails only the owner's own addresses, sends the Purchase only with a code from Meta's Test Events tab, and issues no numbered invoice.
 
 ## Settings (on the host, never in this repo: [hosting.md](hosting.md))
 
 | Name | What |
 |---|---|
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Up N Running's key. The CRM must hold the same pair, or its links and checks fail |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Up N Running's live key, used only on `www.sightofanshul.com`. The CRM must hold the same pair, or its links and checks fail |
+| `RAZORPAY_TEST_KEY_ID`, `RAZORPAY_TEST_KEY_SECRET` | the same account's test key, used only at every other address. The CRM holds the same pair. Selling does not need it |
 | `SITE_INTAKE_KEY` | the CRM's `site_intake_key` |
 | `SUPABASE_SERVICE_ROLE_KEY` | this site's Supabase project (`ddpubhkgcbcwncyeebzc`), to sign file links |
 
-While one is missing, every product reads as not on sale and the order route answers 503.
+While one is missing, or a key is of the wrong kind for its address, every product reads as not on sale there and the order route answers 503.
 
 ## Putting a product on sale
 
@@ -70,4 +71,11 @@ All of these, then one change that sets both switches:
 
 ## Trying it without money
 
-Put Razorpay **test** keys on the host and open the site with `?currency=INR` or `?currency=USD`; with live keys that is ignored and the country decides. `npm test` covers the rules with a stand-in for Razorpay.
+**The test shop is the live build at `https://soa.upnrunning0.workers.dev`.** The same code and settings, but any address other than the live site uses only the test keys, so no real money can move there.
+
+- Every product can be bought, on sale or not. Add `?currency=INR` or `?currency=USD` to choose; on the live site that is ignored and the country decides.
+- The download is always `test/test-file.txt` from the same private bucket, never a paid file: anyone can type Razorpay's test card.
+- `POST /api/pay/test-refund?o=...&p=...&k=...`, with the order's own link, refunds the pretend payment. After that the link must be closed.
+- The visit is counted in `site_events` with `test: 1` on every row, and Meta's pixel does not load. `order_made` holds the order number, so a visit and its sale can be matched, there and on the live site. Delete the test rows afterwards.
+
+`npm test` covers the rules with a stand-in for Razorpay. Only a real payment can prove a live capture, a foreign card and a UPI app opening from inside Instagram.

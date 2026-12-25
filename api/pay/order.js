@@ -1,7 +1,7 @@
 import { currencyFor, onSale, productOf } from "../../server/pay/catalogue.js";
 import { json, readBody, sameOrigin, why } from "../../server/pay/http.js";
 import { orderNotes } from "../../server/pay/rules.js";
-import { razorpay, razorpayKeys, ready, testing } from "../../server/pay/services.js";
+import { razorpay, razorpayKeys, ready } from "../../server/pay/services.js";
 
 /**
  * Makes the Razorpay order. The browser says which product and where the visit came from; the price and the currency are decided here.
@@ -13,11 +13,11 @@ export async function POST(request) {
   if (refuse) return refuse;
   const product = productOf(body.product);
   if (!product) return json({ error: "unknown product" }, 404);
-  if (!onSale(product)) return json({ error: "not on sale yet" }, 409);
-  const keys = razorpayKeys();
-  if (!keys || !ready()) return json({ error: "payments are not set up" }, 503);
+  const keys = razorpayKeys(request);
+  if (!onSale(product) && !keys?.test) return json({ error: "not on sale yet" }, 409);
+  if (!keys || !ready(request)) return json({ error: "payments are not set up" }, 503);
 
-  const currency = currencyFor(request.headers.get("x-vercel-ip-country"), body.currency, testing());
+  const currency = currencyFor(request.headers.get("x-vercel-ip-country"), body.currency, keys.test);
   try {
     const order = await razorpay(keys, "POST", "/orders", {
       amount: product.minor[currency],
