@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { offerNote, productOf } from "./catalogue.js";
 
 /** The payment rules, without any network. Ported from the agency site (repo website, src/lib/lunch.ts and setup.ts). */
@@ -90,6 +90,12 @@ export const orderKeyOk = (id, paymentId, key, secret) =>
   /^pay_[A-Za-z0-9]{6,40}$/.test(paymentId) &&
   typeof key === "string" &&
   same(orderKey(id, paymentId, secret), key);
+
+/**
+ * An anonymous code for one sale, for the tags on links to SIGHT: a call booked under another address still stops that buyer's follow-up
+ * emails. The CRM works out the same value (supabase/schemas/66_growth_upsell.sql).
+ */
+export const buyerRef = (paymentId) => createHash("sha256").update(paymentId).digest("hex").slice(0, 12);
 
 /** The booking page with the payment id and the buyer's email filled in. */
 export function bookingAddress(base, paymentId, email) {

@@ -1,10 +1,11 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as access } from "../../api/pay/access.js";
 import { GET as download } from "../../api/pay/download.js";
 import { GET as offers } from "../../api/pay/offers.js";
 import { POST as makeOrder } from "../../api/pay/order.js";
 import { POST as verify } from "../../api/pay/verify.js";
+import { POST as unsubscribe } from "../../api/unsubscribe.js";
 import { CATALOGUE, currencyFor, onSale } from "../../server/pay/catalogue.js";
 import { orderNotes } from "../../server/pay/rules.js";
 import { PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
@@ -128,6 +129,8 @@ describe("a sale, from order to file", () => {
       const query = link.split("?")[1];
       const page = await (await access(get(`/api/pay/access?${query}`))).json();
       expect(page.files.length).toBe(CATALOGUE[id].files.length);
+      // The first 12 hex digits of the payment id's SHA-256, as the CRM works it out (its test holds the same rule).
+      expect(page.ref).toBe(createHash("sha256").update("pay_ABC12345").digest("hex").slice(0, 12));
       expect(page.booking).toBe(id === "live-call" ? "https://www.socioverse.io/planet/anshulrastogi/book/live-setup-call?payment_id=pay_ABC12345&email=buyer%40example.com" : null);
       for (const f of page.files) {
         const res = await download(get(`/api/pay/download?${query}&f=${f.id}`));
@@ -210,6 +213,21 @@ describe("a payment is refused", () => {
     expect((await makeOrder(post("/api/pay/order", { product: "x".repeat(7000) }))).status).toBe(413);
     expect((await makeOrder(post("/api/pay/order", { product: "toString" }))).status).toBe(404);
     expect(orders).toEqual({});
+  });
+});
+
+describe("stopping the emails after a purchase", () => {
+  it("hands the token to the CRM without any key, also from a mail app that sends no origin", async () => {
+    vi.stubEnv("SITE_INTAKE_KEY", "");
+    const res = await unsubscribe(new Request(`${SITE}/api/unsubscribe?u=tok-1`, { method: "POST", body: "List-Unsubscribe=One-Click" }));
+    expect([res.status, await res.json()]).toEqual([200, { state: "stopped" }]);
+    expect(crm).toEqual([{ key: undefined, kind: "upsell_unsubscribe", token: "tok-1" }]);
+  });
+
+  it.each([[404, 404, "unknown"], [400, 404, "unknown"], [500, 503, "unavailable"]])("a %s from the CRM is never shown as stopped", async (from, status, state) => {
+    crmStatus = from;
+    const res = await unsubscribe(post("/api/unsubscribe?u=tok-1", {}));
+    expect([res.status, await res.json()]).toEqual([status, { state }]);
   });
 });
 

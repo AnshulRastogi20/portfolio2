@@ -4,6 +4,7 @@ import * as download from "../api/pay/download.js";
 import * as offers from "../api/pay/offers.js";
 import * as order from "../api/pay/order.js";
 import * as verify from "../api/pay/verify.js";
+import * as unsubscribe from "../api/unsubscribe.js";
 
 /**
  * The site on Cloudflare (wrangler.jsonc). Pages and files are served as static assets without coming here; this only runs for /api/*, with
@@ -16,6 +17,7 @@ export const ROUTES = {
   "/api/pay/offers": offers,
   "/api/pay/order": order,
   "/api/pay/verify": verify,
+  "/api/unsubscribe": unsubscribe,
 };
 
 /**

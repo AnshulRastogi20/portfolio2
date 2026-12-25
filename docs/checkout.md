@@ -47,6 +47,13 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off the install price if they later buy SIGHT. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
 - A payment made with Razorpay test keys is not sent.
 
+## After a One Chat sale
+
+- **The order page** shows the files, then the First Job Call while it is on sale, then SIGHT with the free 15-minute call. The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=onechat_buyer` and an anonymous code of the sale in `utm_term` (`buyerRef`).
+- **Four emails over ten days** come from the CRM (`growth-intake/upsell.ts`, repo upnrunning-crm). They are off until the owner switches them on in the CRM: Mail, Mailboxes, "Emails after a purchase". They stop on a refund, an unsubscribe, a booked call or a reply.
+- **Unsubscribe:** `/unsubscribe?u=<token>` has the button, `POST /api/unsubscribe?u=<token>` does it, also for the mail app's own button. It needs no secret on the host.
+- The privacy page and the order page say all this. If the emails change, change both.
+
 ## Settings (on the host, never in this repo: [hosting.md](hosting.md))
 
 | Name | What |
@@ -65,7 +72,7 @@ All of these, then one change that sets both switches:
 2. The CRM half is live, so the buyer gets the email that `/delivery` promises.
 3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
 4. For `business-pack`: the owner has accepted the guide and all four products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
-5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout.
+5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout. The same goes for the emails after a One Chat sale: the UK and EU also want a chance to refuse them while buying, which the payment window does not offer yet.
 6. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
 
 ## Trying it without money

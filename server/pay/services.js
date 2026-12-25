@@ -31,6 +31,25 @@ export async function razorpay(keys, method, path, body) {
 
 const INTAKE = "https://fzwdwinsgnodoqfejhav.supabase.co/functions/v1/growth-intake";
 
+/**
+ * Stops a buyer's follow-up emails. The token from their email is all the proof the CRM asks for, so no key is needed.
+ * @param {string} token @returns {Promise<"stopped" | "unknown" | "unavailable">}
+ */
+export async function stopEmails(token) {
+  try {
+    const res = await fetch(env("GROWTH_INTAKE_URL") ?? INTAKE, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind: "upsell_unsubscribe", token }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.ok) return "stopped";
+    return res.status === 400 || res.status === 404 ? "unknown" : "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}
+
 /** Files a verified payment with the CRM. Two tries; a 4xx would be refused again, so it is not repeated. */
 export async function tellCrm(payload) {
   const key = env("SITE_INTAKE_KEY");
