@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
 import { PageTop, Price } from "@/components/PageParts";
 import { BtnArrow, Rise } from "@/components/motion";
-import { CATALOG, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
+import { CATALOG, LIVE_CALL, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
 import { inrPrice, PAYMENT_OPEN, productForSale, type ProductId } from "@/lib/productsForSale";
 import { CALL_CREDIT, CALL_REFUND, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { SELLER } from "@/lib/seller";
@@ -107,7 +107,7 @@ const Products = () => {
         <div className="mt-16 grid gap-12 md:mt-24 md:grid-cols-3">
           <div>
             <h2 className="t-name">Installed for your whole company</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">That is SIGHT, the full system I run my own companies on. $4,999, one time, sold by Up N Running.</p>
+            <p className="mt-3 leading-relaxed text-muted-foreground">That is SIGHT, the full system I run my own companies on, sold by Up N Running. {SIGHT_PRICE.line} {SIGHT_PRICE.terms} {SIGHT_PRICE.founding}</p>
             <a href={SIGHT_URL} className="link mt-4 inline-block py-1 font-semibold">
               See SIGHT
             </a>

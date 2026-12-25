@@ -79,11 +79,11 @@ describe("the pages a buyer needs", () => {
     for (const Page of [LiveCall, OneChat, Products, Terms]) {
       const text = textOf(Page);
       expect(text).toContain("First Job Call");
-      expect(text).toContain("If you later buy SIGHT, the $99 comes off the price. If you paid Rs 8,999 in India, that comes off instead.");
+      expect(text).toContain("If you later buy SIGHT, the $99 comes off the install price. If you paid Rs 8,999 in India, that comes off instead.");
       cleanup();
     }
     for (const Page of [LiveCall, Terms]) expect(textOf(Page)).toContain("A refunded call gives no credit.");
-    expect(textOf(RefundPolicy)).toContain("no longer counts towards the price of SIGHT");
+    expect(textOf(RefundPolicy)).toContain("no longer counts towards the install price of SIGHT");
     // The id and the address stay: checkout, the CRM and tracking use them.
     expect(PRODUCTS_FOR_SALE.find((p) => p.name === "First Job Call")?.id).toBe("live-call");
   });

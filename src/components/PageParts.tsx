@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CATALOG, SIGHT_URL } from "@/lib/catalog";
+import { CATALOG, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
 import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
 import { DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { BuyButton, BuyPoint, priceOf } from "./Buy";
@@ -102,7 +102,7 @@ const ROWS: [string, string, string][] = [
   ["What it touches", "Nothing outside its folder. You paste things in, and you send what goes out", "The one or two tools its jobs need. It asks for your yes from your phone"],
   ["Where it lives", "On your computer", "On your company's own server"],
   ["Who sets it up", "You, or the two of us on the $99 call", "I install it for you"],
-  ["Price", "$19, or $99 with me on a call", "$4,999, one time"],
+  ["Price", "$19, or $99 with me on a call", `${SIGHT_PRICE.line} ${SIGHT_PRICE.terms} ${SIGHT_PRICE.founding}`],
 ];
 
 /** The $19 setup and SIGHT next to each other, because people mix them up. The film shows SIGHT. */

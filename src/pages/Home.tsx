@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { CATALOG, LIVE_CALL, SIGHT_URL, type CatalogEntry } from "@/lib/catalog";
+import { CATALOG, LIVE_CALL, SIGHT_PRICE, SIGHT_URL, type CatalogEntry } from "@/lib/catalog";
 import { SITE } from "@/lib/data";
 import { useReviews } from "@/lib/reviews";
 import { usePage } from "@/lib/usePage";
@@ -86,9 +86,9 @@ const Offers = () => {
         </Link>
         <a href={SIGHT_URL} className="panel on-night group flex flex-col md:col-span-7">
           <div className="flex flex-col items-start p-7 sm:p-10">
-            <p className="font-display text-4xl font-semibold tabular-nums">$4,999</p>
+            <p className="font-display text-4xl font-semibold tabular-nums">{SIGHT_PRICE.short}</p>
             <h3 className="t-name mt-5">Have it installed in your company</h3>
-            <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">This one is SIGHT, the full system I run my own companies on. It lives on your company's own server and also works on its own. $4,999, one time.</p>
+            <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">This one is SIGHT, the full system I run my own companies on. It lives on your company's own server and also works on its own. {SIGHT_PRICE.line} {SIGHT_PRICE.terms} {SIGHT_PRICE.founding}</p>
             <span className="btn btn-line mt-auto">
               See SIGHT <BtnArrow />
             </span>

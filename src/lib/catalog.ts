@@ -59,3 +59,16 @@ export const LIVE_CALL = {
 };
 
 export const SIGHT_URL = "https://www.upnrunning.in/sight";
+
+/**
+ * SIGHT's price, once for this site. The owner, 25 December 2026: "1 triple 9 plus 400 monthly until we get the first 3 to 5 clients
+ * everywhere." He gave a range, so never print a number of places or how many are left. $4,999 is only the price after them, never
+ * struck through. upnrunning.in keeps its own copy (sightPrice in the website repo, src/data/offer.ts): change both.
+ */
+export const SIGHT_PRICE = {
+  short: "$1,999 + $400 a month",
+  line: "$1,999 for the install, plus $400 a month for support.",
+  /** What the monthly part buys: only what section 8 of v1-scope.md (sight-runtime docs/client-install) says exists, in the words of /sight. */
+  terms: "Support means help when you need it, updates, and an alert to us if your system goes down. It runs for at least three months, and your own server, database and AI bills go to you directly.",
+  founding: "This is the founding price, for the first few companies. In return I ask for a case study, a short video testimonial and a reference call. After them the install is $4,999, one time.",
+};
