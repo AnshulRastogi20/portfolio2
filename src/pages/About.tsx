@@ -84,8 +84,8 @@ const About = () => {
               </div>
             </div>
             <div className="tray mx-auto w-full max-w-[460px]">
-              <div className="shot eye-open aspect-[4/5]" style={{ "--ex": "50%" } as CSSProperties}>
-                <img src="/media/hero-phone.webp" alt="Anshul Rastogi at his desk" width={960} height={1047} fetchPriority="high" className="settle object-[50%_20%]" />
+              <div className="shot eye-open aspect-square" style={{ "--ex": "50%" } as CSSProperties}>
+                <img src="/media/anshul-square.webp" alt="Anshul Rastogi at his desk, making a point with one hand" width={1080} height={1080} fetchPriority="high" className="settle" />
               </div>
             </div>
           </div>

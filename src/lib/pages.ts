@@ -21,11 +21,11 @@ const end = " | Sight of Anshul";
 export const PAGES: Record<string, PageMeta> = {
   "/": { title: "Anshul Rastogi: see the problem behind the problem", description: "I run several businesses on my own. Playbooks, tools and a one-hour call for founders, from $15." },
   "/products": { title: `Products and prices${end}`, description: "Four downloads and one live call, from $15. Each one comes from something I built or run. One price, paid once." },
-  "/one-chat": { title: `Run Your Company From One Chat, $19${end}`, description: "I run my companies from one chat. Watch it for a day, then copy the setup to your own computer.", image: "/og/one-chat.jpg" },
+  "/one-chat": { title: `Run Your Company From One Chat, $19${end}`, description: "I run my companies from one chat. Watch it for a day, then copy the setup to your own computer.", image: "/og/one-chat-hand.jpg" },
   "/ai-product": { title: `Build an AI Product Strangers Pay For, $25${end}`, description: "The real story of Trikaal, my own AI product, in 38 pages. What sold, what lost money, and five files to try it with your idea.", image: "/og/ai-product.jpg" },
   "/reel-factory": { title: `The Reel Factory, $19${end}`, description: "Type what the reel is about. Get a finished, captioned video, made on your own computer. No camera, no editing.", image: "/og/reel-factory.jpg" },
   "/comment-to-customer": { title: `Comment to Customer, $15${end}`, description: "Ten Instagram message flows, already written, and the method that turns a comment into a sale.", image: "/og/comment-to-customer.jpg" },
-  "/live-call": { title: `First Job Call, $99${end}`, description: "One hour, just you and me. You share your screen and we get one job working in your own Claude, with your company in it.", image: "/og/live-call.jpg" },
+  "/live-call": { title: `First Job Call, $99${end}`, description: "One hour, just you and me. You share your screen and we get one job working in your own Claude, with your company in it.", image: "/og/live-call-hand.jpg" },
   "/work": { title: `What I run${end}`, description: "Socioverse, Trikaal, Zotoloop, Lockmeter, Up N Running and BunkToBrains: what each one does, and Socioverse up close." },
   "/skills": { title: `Projects and skills${end}`, description: "Web and AI systems, video editing and graphic design: the projects I built and the tools I use." },
   "/services": { title: `Six systems I built for businesses${end}`, description: "Outreach, voice, content and proposal systems that Up N Running built for clients between June 2025 and June 2026." },

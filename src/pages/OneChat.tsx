@@ -98,18 +98,18 @@ const OneChat = () => {
   return (
     <>
       <section className="p-2 sm:p-3">
-        <div className="panel on-night relative isolate flex min-h-[calc(100svh-1rem)] flex-col justify-end md:min-h-[min(calc(100svh-1.5rem),54rem)] md:justify-center">
-          <picture className="eye-open absolute inset-x-0 top-0 -z-10 block h-[52%] overflow-hidden md:left-auto md:h-full md:w-[78%]" style={{ "--ex": "56%" } as CSSProperties}>
-            <source media="(min-width: 768px)" srcSet="/media/one-chat-hero.webp" />
-            <img src="/media/one-chat-hero-phone.webp" alt="Anshul at his desk, explaining with his hands" width={960} height={964} fetchPriority="high" className="settle h-full w-full object-cover object-[50%_10%] md:object-[0%_30%]" />
+        <div className="panel on-night relative isolate flex min-h-[calc(100svh-1rem)] flex-col justify-end lg:min-h-[min(calc(100svh-1.5rem),54rem)] lg:justify-center">
+          <picture className="eye-open absolute inset-x-0 top-0 -z-10 block aspect-square max-h-[100svh] w-full overflow-hidden lg:left-auto lg:aspect-auto lg:h-full lg:max-h-none lg:w-[78%]" style={{ "--ex": "56%" } as CSSProperties}>
+            <source media="(min-width: 1024px)" srcSet="/media/anshul-wide.webp" />
+            <img src="/media/anshul-square.webp" alt="Anshul at his desk, making a point with one hand" width={1080} height={1080} fetchPriority="high" className="settle h-full w-full object-cover lg:object-[85%_30%] xl:object-[100%_30%]" />
           </picture>
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#141210_50%,rgb(20_18_16/0.5)_60%,transparent_74%)] md:bg-[linear-gradient(to_right,#141210_18%,rgb(20_18_16/0.86)_36%,rgb(20_18_16/0.2)_56%,transparent_70%)]" />
-          <div className="mx-auto w-full max-w-[1320px] px-5 pb-7 sm:px-10 md:py-28 lg:px-16">
-            <h1 className="t-hero max-w-[15ch] !text-[clamp(2.45rem,1.75rem+2.7vw,4.25rem)]">
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 aspect-square max-h-[100svh] w-full bg-[linear-gradient(to_top,#141210,rgb(20_18_16/0.55)_20%,transparent_42%)] lg:inset-0 lg:aspect-auto lg:max-h-none lg:bg-[linear-gradient(to_right,#141210_22%,rgb(20_18_16/0.8)_32%,rgb(20_18_16/0.25)_44%,transparent_54%)]" />
+          <div className="mx-auto w-full max-w-[1320px] px-5 pb-7 pt-[min(calc(100vw-7rem),60svh)] sm:px-10 lg:px-16 lg:py-28">
+            <h1 className="t-hero max-w-[15ch] !text-[clamp(2.45rem,1.75rem+2.7vw,4.25rem)] lg:!text-[clamp(2.6rem,3.8vw,3.9rem)]">
               <span className="relative z-10 block">I run my companies from one chat.</span>
               <span className="behind-line block text-brand">Watch it for a day, then copy it.</span>
             </h1>
-            <p className="mt-4 max-w-[38ch] text-lg leading-relaxed text-muted-foreground md:mt-7 md:text-xl md:leading-relaxed">The film of one real day, and a small starter setup for your own Claude app. It works when you open it and ask.</p>
+            <p className="mt-4 max-w-[38ch] lg:max-w-[31ch] text-lg leading-relaxed text-muted-foreground md:mt-7 md:text-xl md:leading-relaxed">The film of one real day, and a small starter setup for your own Claude app. It works when you open it and ask.</p>
             <div id="first-buy" className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-9">
               <Price id={p.id} />
               <BuyButton product={p.id} arrow />
