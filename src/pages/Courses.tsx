@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Play } from "lucide-react";
+import { Answer } from "@/components/Answer";
 import { PageTop } from "@/components/PageParts";
 import { BtnArrow } from "@/components/motion";
 import { useLiveFetch } from "@/hooks/useLiveFetch";
@@ -50,7 +51,9 @@ const Courses = () => {
         </div>
       </PageTop>
 
-      <section className="wrap band">
+      <Answer path="/courses" />
+
+      <section id="lectures" className="wrap band">
         <h2 className="t-title">Or one lecture at a time</h2>
         <p className="t-lead mt-5">In the order they came out, from {COURSE.window}.</p>
         <ol className="mt-10 grid gap-x-14 md:mt-14 md:grid-cols-2">

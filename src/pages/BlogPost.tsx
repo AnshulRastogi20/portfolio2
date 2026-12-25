@@ -4,10 +4,13 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Share2, X } from "lucide-react";
 import { toast } from "sonner";
+import { Answer } from "@/components/Answer";
 import { SignupForm } from "@/components/SignupForm";
+import bodies from "@/content/post-bodies.json";
 import { useLiveFetch } from "@/hooks/useLiveFetch";
 import { plain } from "@/lib/plain";
 import { BLOG_POSTS } from "@/lib/posts";
+import { PAGES } from "@/lib/pages";
 import { usePage } from "@/lib/usePage";
 import { postDate } from "./Blog";
 import NotFound from "./NotFound";
@@ -28,12 +31,19 @@ interface PostData {
 /** The posts open with their own title as a heading. The page already shows it. */
 const withoutTitle = (md: string) => md.replace(/^\s*#\s[^\n]*\n+/, "");
 
+/** The post as it was when the site was built, whole. The database's copy replaces it when it answers. */
+const builtIn = (slug: string): PostData | null => {
+  const line = BLOG_POSTS.find((p) => p.slug === slug);
+  const body = (bodies as Record<string, { content: string; cover: string | null; images: string[] }>)[slug];
+  return line ? { ...line, ...body, content: plain(body?.content ?? "") } : null;
+};
+
 const PROSE =
   "text-lg leading-[1.75] [&_h1]:t-title [&_h2]:mb-4 [&_h2]:mt-14 [&_h2]:text-[1.7rem] [&_h2]:leading-tight [&_h3]:mb-3 [&_h3]:mt-10 [&_h3]:text-xl [&_p]:my-5 [&_a]:underline [&_a]:decoration-primary [&_a]:decoration-2 [&_a]:underline-offset-4 [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-2 [&_blockquote]:my-9 [&_blockquote]:font-display [&_blockquote]:text-2xl [&_blockquote]:leading-snug [&_code]:rounded [&_code]:bg-paper [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-paper [&_pre]:p-5 [&_img]:my-8 [&_img]:rounded-2xl";
 
 const Post = ({ slug }: { slug: string }) => {
-  const known = BLOG_POSTS.find((p) => p.slug === slug);
-  const [post, setPost] = useState<PostData | null>(known ?? null);
+  const [known] = useState(() => builtIn(slug));
+  const [post, setPost] = useState<PostData | null>(known);
   const [more, setMore] = useState<PostData[]>(BLOG_POSTS);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "failed">("loading");
   const [big, setBig] = useState<string | null>(null);
@@ -58,7 +68,7 @@ const Post = ({ slug }: { slug: string }) => {
     [slug],
   );
 
-  usePage(`/blog/${slug}`, post && { title: `${post.title} | Sight of Anshul`, description: post.excerpt });
+  usePage(`/blog/${slug}`, PAGES[`/blog/${slug}`] ?? (post && { title: `${post.title} | Sight of Anshul`, description: post.excerpt }));
 
   useEffect(() => {
     if (big) dialog.current?.showModal();
@@ -109,10 +119,12 @@ const Post = ({ slug }: { slug: string }) => {
           </div>
         </header>
         <div className="mx-auto max-w-[44rem] px-5 py-14 sm:px-8 md:py-20">
+          <Answer path={`/blog/${slug}`} narrow />
           {post.cover && <img src={post.cover} alt="" className="mb-12 w-full rounded-2xl" />}
           {post.content ? (
-            <div className={PROSE}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{withoutTitle(post.content)}</ReactMarkdown>
+            <div id="story" className={PROSE}>
+              {/* The page has its one main heading above. */}
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: "h2" }}>{withoutTitle(post.content)}</ReactMarkdown>
             </div>
           ) : (
             state === "failed" && <p className="text-lg">This post could not be loaded just now. Reload the page to try again.</p>

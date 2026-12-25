@@ -1,7 +1,9 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Nav } from "./Nav";
 import { Footer } from "./Footer";
+import { canonicalPath, ORIGIN } from "@/lib/pages";
+import { REVIEWS } from "@/lib/reviews";
 
 /**
  * Pages that bring their own small header and footer. /workbook is a capture page and part of the free course, which promises no pitch.
@@ -21,7 +23,7 @@ const useCanonical = (path: string) => {
       link.rel = "canonical";
       document.head.append(link);
     }
-    link.href = `https://www.sightofanshul.com${path.replace(/\/+$/, "") || "/"}`;
+    link.href = ORIGIN + canonicalPath(path, REVIEWS);
   }, [path]);
 };
 
@@ -30,10 +32,14 @@ export const Layout = () => {
   useCanonical(pathname);
   const bare = BARE_ROUTES.has(pathname);
 
-  // A new page starts at its top, or at the part the link named.
+  // A new page starts at its top, or at the part the link named. The first one is already on screen and may have been scrolled: leave it.
+  const landed = useRef(false);
   useEffect(() => {
+    const first = !landed.current;
+    landed.current = true;
     // Newer Chrome returns a Promise from scrollTo: never return it from here, React would call it as the cleanup.
     if (!hash) {
+      if (first) return;
       window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }

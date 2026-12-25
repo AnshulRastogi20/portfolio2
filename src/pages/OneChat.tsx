@@ -4,6 +4,7 @@ import { CATALOG, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
 import { CALL_CREDIT } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
+import { Answer } from "@/components/Answer";
 import { BuyButton, BuyPoint, priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { BtnArrow, Rise, useWait, Words } from "@/components/motion";
@@ -55,7 +56,7 @@ const Day = () => {
     return () => io.disconnect();
   }, []);
   return (
-    <section className={`day ${DAY[now].tone}`}>
+    <section id="day" className={`day ${DAY[now].tone}`}>
       <div className="wrap pb-24 pt-24 md:pb-40 md:pt-36">
         <h2 className="t-title max-w-[14ch]">One Tuesday, as it happened.</h2>
         <p className="soft t-lead mt-5">22 December 2026. My real messages, typos included. One chat app, with a thread for each subject. The system answering me is SIGHT, the full one I run my companies on. What you copy is a small starter version of how I work.</p>
@@ -118,6 +119,9 @@ const OneChat = () => {
           </div>
         </div>
       </section>
+
+      <Answer path={p.path} />
+      <div className="h-20 md:h-28" />
 
       <Day />
 

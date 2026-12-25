@@ -99,7 +99,7 @@ export const Footer = () => (
       </div>
       <div className="mt-14 flex flex-col-reverse gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="t-small flex flex-wrap items-center gap-x-5 gap-y-1">
-          <span className="py-1">
+          <span className="py-1" suppressHydrationWarning>
             © {new Date().getFullYear()} {SITE.fullName}
           </span>
           {LEGAL.map(([to, label]) => (

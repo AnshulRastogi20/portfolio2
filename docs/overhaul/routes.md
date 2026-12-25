@@ -53,7 +53,7 @@ SIGHT links to `https://www.upnrunning.in/sight`.
 
 ## Sitemap
 
-Live `/sitemap.xml` answers with the app's HTML, so search engines get nothing. The build writes a real one: every public page above, each blog post and each review, without `/admin`, `/unsubscribe` or any redirect.
+The build writes it ([../seo.md](../seo.md)): every public page above, each blog post and each review, without `/admin`, `/unsubscribe` or any redirect.
 
 ## Facts that override the brief
 

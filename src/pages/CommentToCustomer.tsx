@@ -1,6 +1,7 @@
 import { CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
+import { Answer } from "@/components/Answer";
 import { priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
@@ -65,7 +66,9 @@ const CommentToCustomer = () => {
         <FirstBuy id={p.id} />
       </PageTop>
 
-      <section className="wrap band">
+      <Answer path={p.path} />
+
+      <section id="path" className="wrap band">
         <h2 className="t-title max-w-[20ch]">A comment is a hand going up. Here is where it gets lost.</h2>
         <ol className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2">
           {PATH.map(([step, right, wrong], i) => (

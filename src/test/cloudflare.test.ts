@@ -32,6 +32,13 @@ describe("Cloudflare serves what Vercel serves", () => {
     expect(readFileSync("public/_redirects", "utf8").trim().split("\n")).toEqual(vercel.redirects.map((r) => `${r.source} ${r.destination} 301`));
   });
 
+  it("the same answer to an address that does not exist: 404.html, as a 404", () => {
+    const settings = readFileSync("wrangler.jsonc", "utf8");
+    expect(settings).toContain('"not_found_handling": "404-page"');
+    expect(settings).toContain('"html_handling": "drop-trailing-slash"');
+    expect({ rewrites: "rewrites" in vercel, trailingSlash: vercel.trailingSlash }).toEqual({ rewrites: false, trailingSlash: false });
+  });
+
   it("one lock file, so neither host installs from a stale one", () => {
     expect(existsSync("package-lock.json")).toBe(true);
     expect(["bun.lockb", "bun.lock", "yarn.lock", "pnpm-lock.yaml"].filter((f) => existsSync(f))).toEqual([]);

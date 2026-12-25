@@ -238,7 +238,7 @@ const Workbook = () => {
 
       {/* The site's own footer sells things, so it stays off this page. */}
       <footer className="mx-auto flex max-w-[1200px] flex-col gap-3 border-t border-border px-3 py-7 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-8">
-        <span>
+        <span suppressHydrationWarning>
           © {new Date().getFullYear()} {SITE.fullName}
         </span>
         <span className="flex gap-6">

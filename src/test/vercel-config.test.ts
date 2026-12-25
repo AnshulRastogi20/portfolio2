@@ -14,13 +14,12 @@ const RULE = ["source", "destination", "headers", "has", "missing", "permanent",
 describe("vercel.json", () => {
   it("holds only keys Vercel accepts", () => {
     expect(Object.keys(config).filter((k) => !TOP.includes(k))).toEqual([]);
-    const rules = [...config.headers, ...config.redirects, ...config.rewrites].flatMap((r) => Object.keys(r));
+    const rules = [...config.headers, ...config.redirects].flatMap((r) => Object.keys(r));
     expect(rules.filter((k) => !RULE.includes(k))).toEqual([]);
   });
 
-  it("leaves /api to the functions and sends every page to the app", () => {
-    const page = new RegExp(`^${config.rewrites[0].source}$`);
-    expect(["/", "/workbook", "/blog/a-new-beginning"].every((p) => page.test(p))).toBe(true);
-    expect(page.test("/api/region")).toBe(false);
+  it("sends no address to the app's front page: a page is a file, and anything else is a real 404", () => {
+    expect("rewrites" in config).toBe(false);
+    expect(config.trailingSlash).toBe(false);
   });
 });

@@ -9,8 +9,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
-    // Every address that is not a file is a page of the app.
-    "not_found_handling": "single-page-application",
+    // Every page is a file (scripts/prerender.mjs). Any other address gets 404.html, with a real 404.
+    "not_found_handling": "404-page",
     // Each page has its own folder in dist. /about must answer as /about, not move to /about/.
     "html_handling": "drop-trailing-slash",
     "run_worker_first": ["/api/*"]

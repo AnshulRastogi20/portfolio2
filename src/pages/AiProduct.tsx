@@ -1,6 +1,7 @@
 import { CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
+import { Answer } from "@/components/Answer";
 import { priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
@@ -46,6 +47,8 @@ const AiProduct = () => {
         <FirstBuy id={p.id} />
       </PageTop>
 
+      <Answer path={p.path} />
+
       <section className="wrap band">
         <p className="lit max-w-[24ch] font-display text-[clamp(2rem,1.2rem+3.4vw,4.2rem)] font-semibold leading-[1.06]">
           The first stranger paid on 4 September 2026, thirteen minutes after they got the free part.
@@ -60,7 +63,7 @@ const AiProduct = () => {
         </div>
       </section>
 
-      <section className="bg-paper">
+      <section id="chapters" className="bg-paper">
         <div className="wrap band grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14">
           <div>
             <div className="md:sticky md:top-32">

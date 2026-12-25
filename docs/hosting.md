@@ -5,7 +5,9 @@ The site is moving from Vercel to Cloudflare Workers (owner, 24 December 2026). 
 | | Vercel (today) | Cloudflare (Worker `soa`) |
 |---|---|---|
 | Settings file | `vercel.json` | `wrangler.jsonc` |
-| Pages | rewrite to `index.html` | `not_found_handling` |
+| Pages | one file each, written by the build ([seo.md](seo.md)) | the same files |
+| An address without a file | `404.html`, by itself | `404.html`, `not_found_handling` |
+| `/about/` | `trailingSlash` moves it to `/about` | `html_handling` moves it to `/about` |
 | Headers, redirects | `vercel.json` | `public/_headers`, `public/_redirects` |
 | `/api/*` | files in `api` | `cloudflare/worker.js` calls the same files |
 
