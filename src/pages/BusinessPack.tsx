@@ -58,7 +58,7 @@ const BusinessPack = () => {
       >
         <FirstBuy id={p.id} />
         <p className="mt-6 max-w-[50ch] leading-relaxed text-muted-foreground">
-          {PACK_SAVING} The guide comes only in the pack. {PACK_NO_FILM}
+          {PACK_SAVING} The guide comes only in the pack.
         </p>
       </PageTop>
 
@@ -144,8 +144,8 @@ const BusinessPack = () => {
             </ul>
             <dl className="border-t-2 border-foreground pt-5 text-lg">
               {[
-                ["The four, one by one", FOUR_SINGLY.usd, FOUR_SINGLY.inr],
-                ["The pack, with the guide", priceOf(p.id), inrPrice(productForSale(p.id))],
+                ["The four, one by one, with the One Chat film", FOUR_SINGLY.usd, FOUR_SINGLY.inr],
+                ["The pack, with the guide and without the film", priceOf(p.id), inrPrice(productForSale(p.id))],
               ].map(([label, usd, inr], i) => (
                 <div key={label} className={`flex items-baseline justify-between gap-6 py-2 ${i ? "font-semibold" : ""}`}>
                   <dt>{label}</dt>

@@ -64,7 +64,7 @@ const fourInr = four.reduce((sum, p) => sum + p.priceInr, 0);
 const pack = productForSale("business-pack");
 /** The four products bought singly. Worked out from the prices, so it stays true when one changes. The guide is given no value of its own. */
 export const FOUR_SINGLY = { usd: `$${fourUsd}`, inr: rupees(fourInr) };
-export const PACK_SAVING = `Bought one by one, the four products cost ${FOUR_SINGLY.usd}, or ${FOUR_SINGLY.inr} in India. The pack saves you $${fourUsd - pack.price}, or ${rupees(fourInr - pack.priceInr)}.`;
+export const PACK_SAVING = `Bought one by one, the four products cost ${FOUR_SINGLY.usd}, or ${FOUR_SINGLY.inr} in India. The pack saves you $${fourUsd - pack.price}, or ${rupees(fourInr - pack.priceInr)}. That counts One Chat at its full price, which covers its film too. The pack leaves the film out.`;
 export const PACK_NO_FILM = "The One Chat film is not in the pack.";
 
 export const LIVE_CALL = {
