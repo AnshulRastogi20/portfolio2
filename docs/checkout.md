@@ -80,8 +80,8 @@ All of these, then one change that sets both switches:
 
 - Every product can be bought, on sale or not. Add `?currency=INR` or `?currency=USD` to choose; on the live site that is ignored and the country decides.
 - **Order of switching on:** the CRM half first, then the test keys on the Worker. Without test keys the test shop sells nothing. A CRM that does not know `test` checks the payment with its live key, answers 401 and saves nothing.
-- The buy and order pages say it is a test shop, the First Job Call gives no booking link, and the address stays out of search.
-- The download is always `test/test-file.txt` from the same private bucket, never a paid file: anyone can type Razorpay's test card.
+- A strip on every page says it is a test shop, the First Job Call gives no booking link, and the address stays out of search.
+- The download is always `test/test-file.txt` from the same private bucket, written there by the test shop itself, never a paid file: anyone can type Razorpay's test card.
 - `POST /api/pay/test-refund?o=...&p=...&k=...`, with the order's own link, refunds the pretend payment. After that the link must be closed.
 - The visit is counted in `site_events` with `test: 1` on every row, and Meta's pixel does not load. `order_made` holds the order number, so a visit and its sale can be matched, there and on the live site. The Traffic tab leaves these rows out, and any visit opened with `utm_source=sight-test`. Delete them afterwards all the same.
 
