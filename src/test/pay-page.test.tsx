@@ -87,6 +87,18 @@ describe("the buy button", () => {
     expect(Object.keys(body!)).not.toContain("amount");
   });
 
+  it("in the test shop every page says so, and no page anywhere else", async () => {
+    const { TestShopNote } = await import("@/components/TestShopNote");
+    render(<TestShopNote />);
+    expect(screen.queryByRole("note")).toBeNull();
+    cleanup();
+    vi.stubGlobal("location", { hostname: "soa.upnrunning0.workers.dev" });
+    render(<TestShopNote />);
+    expect(screen.getByRole("note")).toHaveTextContent(/^Test shop: no real money/);
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("src/App.tsx", "utf8")).toMatch(/<TestShopNote \/>[\s\S]*<Routes>/);
+  });
+
   it("ties the visit to its order in the site's own count, only while tracking is on", async () => {
     const counted = () => calls.filter((c) => c.url.includes("/rest/v1/site_events")).flatMap((c) => c.body as unknown as Rec[]);
     await open("/one-chat");
@@ -125,7 +137,6 @@ describe("the buy button", () => {
     vi.resetModules();
     await open("/buy/one-chat", []);
     expect(await screen.findByRole("button", { name: /Pay/ })).toBeVisible();
-    expect(screen.getByText(/This is a test shop/)).toBeVisible();
   });
 
   it("is not there for a product that cannot be delivered, and its page says so", async () => {
@@ -172,7 +183,7 @@ describe("the buyer's page", () => {
     access = { status: 200, body: { state: "open", product: "one-chat", name: "Run Your Company From One Chat", files, booking: null } };
     await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat", "live-call"]);
     const link = await screen.findByRole("link", { name: /The setup folder/ });
-    expect(screen.queryByText(/This is a test shop/)).toBeNull();
+    expect(screen.getByText("It's yours.")).toBeVisible();
     expect(link.getAttribute("href")).toBe("/api/pay/download?o=one-chat&p=pay_1&k=abc&f=setup");
     const call = screen.getByRole("link", { name: /Book the call/ });
     expect(call.getAttribute("href")).toBe("/buy/live-call");
@@ -193,7 +204,8 @@ describe("the buyer's page", () => {
   it("says a test order is one, and offers no booking", async () => {
     access = { status: 200, body: { state: "open", product: "live-call", name: "First Job Call", files, booking: null, test: true } };
     await open("/order?o=live-call&p=pay_1&k=abc");
-    expect(await screen.findByText(/This is a test shop/)).toBeVisible();
+    expect(await screen.findByText("Test order. Nothing was bought.")).toBeVisible();
+    expect(screen.queryByText(/pick your hour/)).toBeNull();
     expect(screen.queryByText("Pick a time")).toBeNull();
   });
 
