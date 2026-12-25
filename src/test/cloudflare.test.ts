@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { ROUTES } from "../../cloudflare/worker.js";
 import vercel from "../../vercel.json";
 
-/** While the site moves, Vercel and Cloudflare must serve the same thing (docs/hosting.md). */
+/** Cloudflare serves the site and Vercel is the way back, so both must serve the same thing (docs/hosting.md). */
 const apiFiles = (dir = "api"): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? apiFiles(`${dir}/${e.name}`) : [`/${dir}/${e.name.replace(/\.js$/, "")}`]));
 

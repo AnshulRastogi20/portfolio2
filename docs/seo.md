@@ -59,7 +59,7 @@ Searches a month, SE Ranking, 25 December 2026. Difficulty is out of 100.
 | instagram dm sales script | 10 | not checked | 6 | `/comment-to-customer` |
 | free ai course for beginners | 70 | 110 | 53 to 90 | `/courses`: out of reach for now |
 
-On that day Google showed `anshulrastogi.com`, the same site under a second name, 6th and 8th for "anshul rastogi" in the US, and this site not at all on the first page. The second name has to forward here ([hosting.md](hosting.md), step 4).
+On that day Google showed `anshulrastogi.com`, the same site under a second name, 6th and 8th for "anshul rastogi" in the US, and this site not at all on the first page. Since that day the second name redirects to `www.sightofanshul.com` ([hosting.md](hosting.md#domains)).
 
 Judge it on Search Console after 28 days. If a page's answer has cost it clicks, take the answer out: Socioverse's profile-visits page fell from 0.82% to 0.39% in a week when its answer said everything.
 

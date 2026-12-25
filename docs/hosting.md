@@ -39,7 +39,14 @@ Both domains are in Cloudflare account `a5305b578ad7295c56543bf4ecf2fec3` (free 
 
 ### Way back
 
-Delete the Workers route. www is then served by Vercel again, through Cloudflare. Mail and the redirects do not change.
+Do both steps, in this order. Mail and the redirects do not change.
+
+1. Delete the Workers route. Vercel serves www again, still through Cloudflare.
+2. Right after, set the `www` CNAME to **DNS only**. While it is proxied, Vercel sees Cloudflare's address instead of the visitor's, so the country, the tracking consent and the currency can be wrong.
+
+Then check that `https://www.sightofanshul.com` opens without a certificate warning, that it answers `Server: Vercel`, and that `/api/region` gives your own country. While www is on Cloudflare, Vercel may not be able to renew its certificate; if it has run out, renew it in Vercel before step 1.
+
+To return to Cloudflare: add the route first, then set the CNAME to proxied.
 
 Keep the Vercel project until at least 1 January 2027. Removing it, `vercel.json` and its test is a separate decision.
 
