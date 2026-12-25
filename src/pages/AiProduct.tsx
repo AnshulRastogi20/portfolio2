@@ -68,7 +68,7 @@ const AiProduct = () => {
           <div>
             <div className="md:sticky md:top-32">
               <h2 className="t-title">Seven chapters. Each one ends with something finished.</h2>
-              <p className="t-lead mt-5">38 pages. If you only have an hour, read chapter six first.</p>
+              <p className="t-lead mt-5">47 pages. If you only have an hour, read chapter six first.</p>
             </div>
           </div>
           <ol>
@@ -102,7 +102,7 @@ const AiProduct = () => {
         <p className="t-lead mt-8">Every file also comes filled in for a made-up product, so you can see what a finished one looks like.</p>
       </section>
 
-      <GetIt id={p.id} title="The book and the five files" text="A 38-page PDF and a zip folder. Read it in an evening, then start with the idea check.">
+      <GetIt id={p.id} title="The book and the five files" text="A 47-page PDF and a zip folder. Read it in an evening, then start with the idea check.">
         <ClaudePrompt does="It does the idea check with you." className="mt-6" />
       </GetIt>
 
