@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { CATALOG, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
+import { CALL_CREDIT } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
 import { BuyButton, BuyPoint, priceOf, StickyBuy } from "@/components/Buy";
@@ -178,12 +179,13 @@ const OneChat = () => {
             </div>
             <div className="panel on-plum flex flex-col p-7 sm:p-12">
               <p className="font-display text-6xl font-semibold tabular-nums">{priceOf("live-call")}</p>
-              <h3 className="t-name mt-5">Live setup call, just you and me</h3>
+              <h3 className="t-name mt-5">{LIVE_CALL.name}, just you and me</h3>
               <p className="mt-2 leading-relaxed text-muted-foreground">
                 {LIVE_CALL.line} The {priceOf(p.id)} product is included, film and all.
               </p>
               <p className="mt-4 font-medium leading-relaxed">{LIVE_CALL.done}</p>
-              <p className="mb-8 mt-4 border-t border-border pt-4 leading-relaxed text-muted-foreground">{LIVE_CALL.refund}</p>
+              <p className="mt-4 border-t border-border pt-4 leading-relaxed text-muted-foreground">{LIVE_CALL.refund}</p>
+              <p className="mb-8 mt-4 leading-relaxed">{CALL_CREDIT}</p>
               <Link to={LIVE_CALL.path} className="btn btn-line mt-8 self-start md:mt-auto">
                 See the call <BtnArrow />
               </Link>
@@ -202,7 +204,7 @@ const OneChat = () => {
             { q: "Does it work on a phone?", a: "No. You need a Mac or Windows computer. You write no code." },
             { q: "Is this SIGHT?", a: "No. SIGHT is the full system you see in the film, and it is connected to my ads, code and email. This is a small starter version of how I work. It is connected to nothing: you paste things in, it does the work, and you send it." },
             { q: "How long does the setup take?", a: "About ten minutes. In both timed runs on my own site, the first finished page took about four of them." },
-            { q: "How do refunds work?", a: `For the ${priceOf(p.id)} product, ask within 24 hours of paying and I refund it in full. Your access ends when you are refunded. The live call has its own rule: ${LIVE_CALL.refund}` },
+            { q: "How do refunds work?", a: `For the ${priceOf(p.id)} product, ask within 24 hours of paying and I refund it in full. Your access ends when you are refunded. The First Job Call has its own rule: ${LIVE_CALL.refund}` },
           ]}
         />
       </section>

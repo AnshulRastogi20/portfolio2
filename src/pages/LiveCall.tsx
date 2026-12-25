@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { CATALOG, LIVE_CALL } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
-import { CALL_REFUND, CALL_WORKING } from "@/lib/saleTerms";
+import { CALL_CREDIT, CALL_CREDIT_REFUNDED, CALL_REFUND, CALL_WORKING } from "@/lib/saleTerms";
 import { useProductView } from "@/tracking";
 import { BuyPoint, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
@@ -17,7 +17,7 @@ const HOUR: [string, string][] = [
 ];
 
 const READY = [
-  "A Mac or Windows computer you can install apps on",
+  "A Mac or Windows computer you can add apps to",
   "A paid Claude plan, already active. Pro is $20 a month, paid to Anthropic, not to me",
   "Your website address, or five sentences about what you sell",
   "Two real messages you owe replies to, with private details removed",
@@ -33,7 +33,7 @@ const LiveCall = () => {
         tone="on-morning"
         title="One hour."
         behind="Just you and me."
-        lead={<p>You share your screen. We put a small starter setup in your own Claude app, with your company in it. After the call it works whenever you open it and ask.</p>}
+        lead={<p><b className="font-semibold text-foreground">The First Job Call.</b> You share your screen, and we get one job working in your own Claude app: a small starter setup with your company in it. After the call it works whenever you open it and ask.</p>}
         aside={
           <Rise>
             <div className="tray">
@@ -80,9 +80,9 @@ const LiveCall = () => {
         <div id="get" className="panel on-amber grid gap-10 p-7 sm:p-12 md:grid-cols-2 md:gap-14 lg:p-16">
           <div>
             <Price id={id} className="text-7xl md:text-8xl" />
-            <h2 className="t-title mt-8">The call, and the starter setup</h2>
+            <h2 className="t-title mt-8">{LIVE_CALL.name}</h2>
             <p className="mt-4 max-w-[44ch] leading-relaxed text-muted-foreground md:text-lg">
-              One buyer at a time. <Link to={CATALOG["one-chat"].path} className="underline underline-offset-4">Run Your Company From One Chat</Link> is included.
+              The hour, and the starter setup. One buyer at a time. <Link to={CATALOG["one-chat"].path} className="underline underline-offset-4">Run Your Company From One Chat</Link> is included.
             </p>
             <h3 className="mt-8 text-lg">Have these ready</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
@@ -98,6 +98,9 @@ const LiveCall = () => {
               <Link to="/refund-policy" className="underline underline-offset-4">
                 Refund policy
               </Link>
+            </p>
+            <p className="mt-4 leading-relaxed">
+              {CALL_CREDIT} {CALL_CREDIT_REFUNDED}
             </p>
           </div>
         </div>

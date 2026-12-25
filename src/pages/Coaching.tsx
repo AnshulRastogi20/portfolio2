@@ -55,10 +55,10 @@ const Coaching = () => {
             <div className="self-end">
               <h3 className="t-name">Not the same as the $99 call</h3>
               <p className="mt-3 max-w-[46ch] leading-relaxed text-foreground/80">
-                This session builds one thing you chose. The live setup call puts my starter setup in your Claude, with your company in it.
+                This session builds one thing you chose. The First Job Call gets one job working in your own Claude, from my starter setup, with your company in it.
               </p>
               <Link to="/live-call" className="link mt-4 inline-block py-1 font-semibold">
-                See the live setup call
+                See the First Job Call
               </Link>
             </div>
           </div>
