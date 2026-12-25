@@ -27,7 +27,7 @@ export const CATALOG: Record<Exclude<ProductId, "live-call" | "business-pack">, 
     path: "/ai-product",
     name: "Build an AI Product Strangers Pay For",
     line: "You can build things with AI. This is how you sell one to somebody who owes you nothing.",
-    inside: "The real story of Trikaal in 38 pages, and five files for your own idea",
+    inside: "The real story of Trikaal in 47 pages, and five files for your own idea",
     image: { src: "/media/cover-ai-product.webp", alt: "Cover of Build an AI Product Strangers Pay For", width: 700, height: 950 },
   },
   "reel-factory": {
@@ -54,8 +54,8 @@ export const BUSINESS_PACK: CatalogEntry = {
   path: "/business-pack",
   name: "The All-in-One Business Pack",
   line: "All four products, and a guide to the steps they leave out.",
-  inside: "The Missing Pieces, a 39-page guide you only get here, its five files, and the four products",
-  image: { src: "/media/cover-business-pack.webp", alt: "Cover of the guide, The Missing Pieces", width: 700, height: 950 },
+  inside: "The Missing Pieces, a 41-page guide you only get here, its five files, and the four products",
+  image: { src: "/media/cover-missing-pieces.webp", alt: "Cover of the guide, The Missing Pieces", width: 700, height: 950 },
 };
 
 const four = Object.values(CATALOG).map((p) => productForSale(p.id));

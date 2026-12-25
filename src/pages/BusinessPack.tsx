@@ -8,7 +8,7 @@ import { Faq } from "@/components/Faq";
 import { ClaudePrompt, FirstBuy, GetIt, PageTop } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
 
-/** The steps and who covers them are the guide's own gap map, pages 4 and 5 (Sight job fce1dfc3). */
+/** The steps and who covers them are the guide's own gap map, page 7. */
 type Cover = "product" | "partly" | "guide";
 const STEPS: [string, [string, Cover][]][] = [
   ["Decide", [["Choose the problem", "partly"], ["Write the offer", "partly"], ["Set the price", "product"], ["Pick a name", "guide"], ["Business and tax basics", "guide"]]],
@@ -51,7 +51,7 @@ const BusinessPack = () => {
         lead={<p>I counted 19 steps from no idea to a business that runs. The four products cover four of them, touch five and leave ten out. This pack adds the guide for those ten.</p>}
         aside={
           <div className="relative mx-auto h-[24rem] w-full max-w-[440px] md:h-[33rem]">
-            <img src="/media/page-business-pack.webp" alt="Page 6 of the guide: a map of how the parts of a business connect" width={700} height={950} className="absolute right-0 top-10 w-[56%] rotate-[7deg] rounded-lg shadow-[0_30px_60px_-20px_rgb(80_50_0/0.5)]" />
+            <img src="/media/page-missing-pieces.webp" alt="Page 8 of the guide: follow one buyer, from a reel or an ad to your page, the checkout and the emails" width={700} height={950} className="absolute right-0 top-10 w-[56%] rotate-[7deg] rounded-lg shadow-[0_30px_60px_-20px_rgb(80_50_0/0.5)]" />
             <img src={p.image.src} alt={p.image.alt} width={700} height={950} fetchPriority="high" className="settle absolute left-0 top-2 w-[62%] -rotate-[5deg] rounded-lg shadow-[0_30px_60px_-18px_rgb(80_50_0/0.6)]" />
           </div>
         }
@@ -101,7 +101,7 @@ const BusinessPack = () => {
       <section className="wrap band">
         <h2 className="t-title max-w-[18ch]">The new part: The Missing Pieces.</h2>
         <p className="t-lead mt-5">
-          A 39-page guide. For each step: what to do, which tool, a free or cheaper choice, the cost, what it hands to the next step, and how you know it is done. It ends with a plan for the first month.
+          A 41-page guide. For each step: what to do, which tool, a free or cheaper choice, the cost, what it hands to the next step, and how you know it is done. It ends with a plan for the first month.
         </p>
         <h3 className="t-name mt-14">Five files come with it</h3>
         <ul className="mt-6 grid gap-4 md:grid-cols-6">
