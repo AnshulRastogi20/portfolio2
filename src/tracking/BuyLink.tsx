@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
 import { toast } from "sonner";
-import { buyPath, useCheckout, useOffers } from "@/lib/checkout";
+import { buyPath, useBuyAddress, useCheckout, useOffers } from "@/lib/checkout";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 
 interface Props extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
@@ -12,7 +12,7 @@ interface Props extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
  * checkout as a page of its own: a new tab opens it, and it takes over when a payment is already there or could not be confirmed.
  */
 export const BuyLink = ({ product, children, onClick, ...rest }: Props) => {
-  const { checkoutUrl } = productForSale(product);
+  const checkoutUrl = useBuyAddress(product);
   const { pay, busy, kept } = useCheckout(product, {
     failed: () => toast.error("The payment did not go through. If money left your account, email me before you try again."),
     unconfirmed: () => window.location.assign(buyPath(product)),

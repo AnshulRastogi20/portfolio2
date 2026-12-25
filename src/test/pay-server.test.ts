@@ -4,6 +4,7 @@ import { GET as access } from "../../api/pay/access.js";
 import { GET as download } from "../../api/pay/download.js";
 import { GET as offers } from "../../api/pay/offers.js";
 import { POST as makeOrder } from "../../api/pay/order.js";
+import { POST as testRefund } from "../../api/pay/test-refund.js";
 import { POST as verify } from "../../api/pay/verify.js";
 import { CATALOGUE, currencyFor, onSale } from "../../server/pay/catalogue.js";
 import { orderNotes } from "../../server/pay/rules.js";
@@ -63,6 +64,10 @@ beforeEach(() => {
         return reply(o);
       }
       if (kind === "orders") return orders[id] ? reply(orders[id]) : reply({}, 404);
+      if (action === "refund") {
+        payments[id] = { ...payments[id], status: "refunded", refund_status: "full" };
+        return reply({ id: "rfnd_1", status: "processed" });
+      }
       if (action === "capture") payments[id] = { ...payments[id], status: "captured" };
       return payments[id] ? reply(payments[id]) : reply({}, 404);
     }
@@ -152,11 +157,66 @@ describe("a sale, from order to file", () => {
     expect(await (await check(proof)).json()).toEqual(first);
   });
 
-  it("does not tell the CRM about a test-mode payment", async () => {
+  it("on the live site is never marked as a test", async () => {
+    expect((await check((await pay("one-chat", "IN")).proof)).status).toBe(200);
+    expect(crm).toHaveLength(1);
+    expect(crm[0]).not.toHaveProperty("test");
+  });
+});
+
+/** The live build at any other address: pretend money only (docs/checkout.md). */
+describe("the test shop", () => {
+  const TEST = "https://soa.upnrunning0.workers.dev";
+  const there = (path: string, body?: unknown, headers: Rec = {}) =>
+    new Request(`${TEST}${path}`, { method: body ? "POST" : "GET", headers: { origin: TEST, host: "soa.upnrunning0.workers.dev", ...headers }, body: body ? JSON.stringify(body) : undefined });
+  beforeEach(() => {
+    asShipped();
+    vi.stubEnv("RAZORPAY_TEST_KEY_ID", "rzp_test_x");
+    vi.stubEnv("RAZORPAY_TEST_KEY_SECRET", "pretend");
+  });
+
+  it.each(PRICES.flatMap(([id, USD, INR]) => [[id, "USD", USD], [id, "INR", INR]] as [string, string, number][]))(
+    "sells %s in %s for pretend money, hands out only the test file, and closes on a refund",
+    async (product, currency, amount) => {
+      const order = await (await makeOrder(there("/api/pay/order", { product, currency, fbclid: "CLICK" }))).json();
+      expect([order.amount, order.currency, order.key_id]).toEqual([amount, currency, "rzp_test_x"]);
+      payments.pay_TEST12345 = { id: "pay_TEST12345", order_id: order.order_id, amount, currency, status: "captured", refund_status: null, email: "me@example.com" };
+      const proof = { product, order_id: order.order_id, payment_id: "pay_TEST12345", signature: sign(order.order_id, "pay_TEST12345", "pretend") };
+      const { order: link } = await (await verify(there("/api/pay/verify", proof))).json();
+      expect(crm).toHaveLength(1);
+      expect(crm[0]).toMatchObject({ test: true, product_id: product, amount_minor: amount, currency, fbclid: "CLICK", purchase_event_id: "purchase-pay_TEST12345" });
+
+      const query = link.split("?")[1];
+      // The owner's hour is real, so pretend money never reaches the booking page.
+      const page = await (await access(there(`/api/pay/access?${query}`))).json();
+      expect([page.state, page.test, page.booking]).toEqual(["open", true, null]);
+      const file = `/api/pay/download?${query}&f=${CATALOGUE[product].files[0].id}`;
+      expect((await download(there(file))).status).toBe(302);
+      expect(signed).toEqual(["/storage/v1/object/sign/paid-products/test/test-file.txt"]);
+      expect((await (await testRefund(there(`/api/pay/test-refund?${query}`, {}))).json()).status).toBe("processed");
+      expect((await download(there(file))).status).toBe(403);
+      // The live site does not know this order, and a real order's link opens nothing here.
+      expect((await access(get(`/api/pay/access?${query}`))).status).toBe(403);
+    },
+  );
+
+  it("is the only place pretend money works, and never takes real money", async () => {
+    const opened = async (request: Request) => (await (await offers(request)).json()) as Rec;
+    expect((await opened(there("/api/pay/offers"))).test).toBe(true);
+    expect(await opened(get("/api/pay/offers"))).not.toHaveProperty("test");
+    // The live site: nothing on sale, no test refund, and test keys put there by mistake count as none.
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(409);
+    expect((await testRefund(get("/api/pay/test-refund"))).status).toBe(404);
+    set(CATALOGUE["one-chat"], "sellable", true);
     vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_x");
-    const { proof } = await pay("one-chat", "IN");
-    expect((await check(proof)).status).toBe(200);
-    expect(crm).toEqual([]);
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(503);
+    // Any other address: live keys are never used, not even when they are all there is.
+    vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
+    for (const id of ["", "rzp_live_x"]) {
+      vi.stubEnv("RAZORPAY_TEST_KEY_ID", id);
+      expect((await makeOrder(there("/api/pay/order", { product: "one-chat" }))).status).toBe(503);
+    }
+    expect(orders).toEqual({});
   });
 });
 
@@ -259,8 +319,6 @@ describe("what is on sale", () => {
     expect((await shown("IN")).offers["one-chat"].price).toBe("Rs 1,699");
     expect((await shown("US")).offers["live-call"].price).toBe("$99");
     expect((await shown("US", "?currency=INR")).currency).toBe("USD");
-    vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_x");
-    expect((await shown("US", "?currency=INR")).currency).toBe("INR");
     expect([currencyFor(null, null, false), currencyFor("in", null, false)]).toEqual(["USD", "INR"]);
   });
 

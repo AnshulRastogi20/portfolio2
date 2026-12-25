@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BuyLink, Price as VisitorPrice } from "@/tracking";
+import { useBuyAddress } from "@/lib/checkout";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { SignupForm } from "./SignupForm";
 import { BtnArrow } from "./motion";
 
 export const priceOf = (id: ProductId) => `$${productForSale(id).price}`;
-export const isOpen = (id: ProductId) => productForSale(id).checkoutUrl !== null;
+const useIsOpen = (id: ProductId) => useBuyAddress(id) !== null;
 
 /** A buy button names the amount the payment window will show: rupees in India, dollars elsewhere. */
 const GetItFor = ({ product, say = "Get it for" }: { product: ProductId; say?: string }) => (
@@ -19,7 +20,7 @@ const GetItFor = ({ product, say = "Get it for" }: { product: ProductId; say?: s
  * never a button that promises a purchase and cannot make it.
  */
 export const BuyButton = ({ product, className = "", arrow = false, children }: { product: ProductId; className?: string; arrow?: boolean; children?: ReactNode }) =>
-  isOpen(product) ? (
+  useIsOpen(product) ? (
     <BuyLink product={product} className={`btn btn-main ${className}`}>
       {children ?? <GetItFor product={product} />} {arrow && <BtnArrow />}
     </BuyLink>
@@ -31,7 +32,7 @@ export const BuyButton = ({ product, className = "", arrow = false, children }: 
 
 /** The buying point itself: the button, or the form that stands in for it. */
 export const BuyPoint = ({ product, say }: { product: ProductId; say?: string }) =>
-  isOpen(product) ? (
+  useIsOpen(product) ? (
     <BuyLink product={product} className="btn btn-main w-full">
       <GetItFor product={product} say={say} />
     </BuyLink>
@@ -41,6 +42,7 @@ export const BuyPoint = ({ product, say }: { product: ProductId; say?: string })
 
 /** Name, price and the button, once the first one has scrolled away. Gone again while the buying point or the footer is on screen. */
 export const StickyBuy = ({ product, name, after }: { product: ProductId; name: string; after: string }) => {
+  const open = useIsOpen(product);
   const [show, setShow] = useState(false);
   const seen = useRef({ first: true, get: false, foot: false });
   useEffect(() => {
@@ -66,7 +68,7 @@ export const StickyBuy = ({ product, name, after }: { product: ProductId; name: 
       <div className="flex items-center justify-between gap-4 py-2 pl-6 pr-2">
         <p className="min-w-0 leading-tight">
           <span className="hidden font-medium sm:block">{name}</span>
-          <span className="font-display text-xl font-semibold">{isOpen(product) ? <VisitorPrice product={product} /> : priceOf(product)}</span>
+          <span className="font-display text-xl font-semibold">{open ? <VisitorPrice product={product} /> : priceOf(product)}</span>
         </p>
         <BuyButton product={product} className="btn-sm" />
       </div>

@@ -83,6 +83,7 @@ beforeEach(() => {
   document.cookie = "_fbc=; max-age=0";
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     if (url === "/api/region") return Promise.resolve({ json: () => Promise.resolve({ country }) });
+    if (url.startsWith("/api/pay/offers")) return Promise.resolve(Response.json({ currency: "USD", offers: {} }));
     siteRows.push(...(JSON.parse(String(init?.body)) as SiteRow[]));
     return Promise.resolve({ ok: true });
   });
@@ -157,6 +158,16 @@ describe("the pixel id", () => {
     expect(sent()).toHaveLength(0);
     expect(pixelCalls()).toHaveLength(0);
     expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("in the test shop marks every row as a test and never loads the pixel", async () => {
+    vi.doMock("@/tracking/config", async (original) => ({ ...(await original<typeof import("@/tracking/config")>()), PIXEL_ID: "", onTestHost: () => true }));
+    await load("/one-chat");
+    vi.doUnmock("@/tracking/config");
+    expect(rows("page_view").map((r) => r.props)).toEqual([{ test: 1 }]);
+    expect(document.querySelector('script[src*="facebook"]')).toBeNull();
+    const { isCounted, isTestHost } = await import("@/tracking/config");
+    expect(["soa.upnrunning0.workers.dev", "x-soa.upnrunning0.workers.dev", "www.sightofanshul.com"].map((h) => [isTestHost(h), isCounted(h)])).toEqual([[true, true], [false, false], [false, false]]);
   });
 });
 

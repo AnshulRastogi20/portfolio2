@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import type { ProductId } from "@/lib/productsForSale";
+import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { orderTags } from "@/tracking/attribution";
 import { newId, track, trackingOn } from "@/tracking/track";
 
@@ -60,37 +60,49 @@ export function windowDisplay(currency: string): Record<string, unknown> {
   };
 }
 
-/** A tester may ask for a currency with ?currency=INR. It counts only on Razorpay test keys; otherwise the country decides. */
+/** A tester may ask for a currency with ?currency=INR. It counts only in the test shop; on the live site the country decides. */
 const askedCurrency = () => new URLSearchParams(window.location.search).get("currency");
 
 export type Offers = Record<string, { price: string; open: boolean }>;
-let offersOnce: Promise<Offers> | null = null;
-const loadOffers = () =>
-  (offersOnce ??= fetch(`/api/pay/offers${askedCurrency() ? `?currency=${askedCurrency()}` : ""}`)
+/** `test` is true only in the test shop, where the server sells everything for pretend money (docs/checkout.md). */
+interface Shop {
+  offers: Offers;
+  test: boolean;
+}
+let shopOnce: Promise<Shop> | null = null;
+const loadShop = () =>
+  (shopOnce ??= fetch(`/api/pay/offers${askedCurrency() ? `?currency=${askedCurrency()}` : ""}`)
     .then(async (r) => {
-      const { offers } = (await r.json()) as { offers?: Offers };
+      const { offers, test } = (await r.json()) as Partial<Shop>;
       if (!r.ok || !offers) throw new Error("no prices");
-      return offers;
+      return { offers, test: test === true };
     })
     .catch((e) => {
-      offersOnce = null;
+      shopOnce = null;
       throw e;
     }));
 
 /** What this visitor pays and what can be bought right now, asked once per page load. */
-export function useOffers(): { offers: Offers | null; failed: boolean } {
-  const [state, setState] = useState<{ offers: Offers | null; failed: boolean }>({ offers: null, failed: false });
+export function useOffers(): { offers: Offers | null; test: boolean; failed: boolean } {
+  const [state, setState] = useState<{ offers: Offers | null; test: boolean; failed: boolean }>({ offers: null, test: false, failed: false });
   useEffect(() => {
     let gone = false;
-    loadOffers().then(
-      (offers) => !gone && setState({ offers, failed: false }),
-      () => !gone && setState({ offers: null, failed: true }),
+    loadShop().then(
+      (shop) => !gone && setState({ ...shop, failed: false }),
+      () => !gone && setState({ offers: null, test: false, failed: true }),
     );
     return () => {
       gone = true;
     };
   }, []);
   return state;
+}
+
+/** Where a product's buy button leads, or null while it cannot be bought. In the test shop everything can be. */
+export function useBuyAddress(id: ProductId): string | null {
+  const { checkoutUrl } = productForSale(id);
+  const { offers, test } = useOffers();
+  return checkoutUrl ?? (test && offers?.[id]?.open ? buyPath(id) : null);
 }
 
 /** A payment this browser knows of. `order` is the buyer's own link, once the server has checked the payment. */
@@ -190,6 +202,8 @@ export function useCheckout(id: ProductId, on: { failed?: () => void; unconfirme
       const order = (await res.json()) as { order_id?: string; amount?: number; currency?: string; key_id?: string; name?: string };
       if (!res.ok || !order.order_id || !order.key_id || !order.currency) throw new Error("no order");
       step = "window";
+      // The one line that ties a visit to its sale: the CRM's sale row holds the same order number.
+      track("order_made", { product: id, order: order.order_id, currency: order.currency });
       let refused = false;
       const checkout = new (razorpayWindow()!)({
         key: order.key_id,
