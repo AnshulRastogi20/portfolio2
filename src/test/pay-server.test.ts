@@ -20,7 +20,10 @@ let orders: Record<string, Rec>;
 let payments: Record<string, Rec>;
 let crm: Rec[];
 let signed: string[];
+let uploads: string[];
 let razorpayDown: number;
+let busyFor: number;
+let asked: number;
 let crmStatus: number;
 
 /** Changes the catalogue for one test; `asShipped` puts back what is in the file. */
@@ -42,7 +45,10 @@ beforeEach(() => {
   payments = {};
   crm = [];
   signed = [];
+  uploads = [];
   razorpayDown = 0;
+  busyFor = 0;
+  asked = 0;
   crmStatus = 200;
   vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
   vi.stubEnv("RAZORPAY_KEY_SECRET", SECRET);
@@ -53,9 +59,15 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   for (const p of Object.values(CATALOGUE)) set(p, "sellable", true);
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
-    const body = init.body ? JSON.parse(String(init.body)) : null;
     const [, host, path] = url.match(/^https:\/\/([^/]+)(.*)$/)!;
+    if (path === "/storage/v1/object/paid-products/test/test-file.txt") {
+      uploads.push(String(init.body));
+      return reply({});
+    }
+    const body = init.body ? JSON.parse(String(init.body)) : null;
     if (host === "api.razorpay.com") {
+      asked++;
+      if (busyFor-- > 0) return reply({}, 429);
       if (razorpayDown) return reply({}, razorpayDown);
       const [, , kind, id, action] = path.split("/");
       if (kind === "orders" && init.method === "POST") {
@@ -141,6 +153,7 @@ describe("a sale, from order to file", () => {
         expect(res.status).toBe(302);
         expect(res.headers.get("location")).toMatch(/\/object\/sign\/paid-products\/.+\?token=t&download=/);
       }
+      expect(uploads).toEqual([]);
       expect(signed).toEqual(CATALOGUE[id].files.map((f) => `/storage/v1/object/sign/paid-products/${f.path}`));
     },
   );
@@ -148,6 +161,23 @@ describe("a sale, from order to file", () => {
   it("takes no price or currency from the browser", async () => {
     const { order } = await pay("ai-product", "US", {}, { amount: 100, currency: "INR", minor: 1 });
     expect([order.amount, order.currency]).toEqual([2500, "USD"]);
+  });
+
+  it("waits and asks again when Razorpay has too many requests, and gives up after a few", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(-0.49);
+    busyFor = 3;
+    expect((await pay("one-chat", "IN")).order.amount).toBe(169900);
+    expect([asked, Object.keys(orders).length]).toEqual([4, 1]);
+    busyFor = 99;
+    asked = 0;
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(502);
+    expect(asked).toBe(4);
+    // Any other refusal is final.
+    busyFor = 0;
+    asked = 0;
+    razorpayDown = 400;
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(502);
+    expect(asked).toBe(1);
   });
 
   it("serves the buyer when the CRM is down, and files a repeat the same way", async () => {
@@ -195,6 +225,7 @@ describe("the test shop", () => {
       const file = `/api/pay/download?${query}&f=${CATALOGUE[product].files[0].id}`;
       expect((await download(there(file))).status).toBe(302);
       expect(signed).toEqual(["/storage/v1/object/sign/paid-products/test/test-file.txt"]);
+      expect(uploads).toEqual([expect.stringContaining("test shop's file")]);
       expect((await (await testRefund(there(`/api/pay/test-refund?${query}`, {}))).json()).status).toBe("processed");
       expect((await download(there(file))).status).toBe(403);
       // The live site does not know this order, and a real order's link opens nothing here.

@@ -3,6 +3,7 @@ import { lazy, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Layout } from "@/components/Layout";
+import { TestShopNote } from "@/components/TestShopNote";
 import { Tracking } from "@/tracking";
 import { MOVED } from "@/lib/pages";
 import { Page, ROUTE_PATHS } from "@/lib/routes";
@@ -26,6 +27,7 @@ const pageRoute = (path: (typeof ROUTE_PATHS)[number]) => {
 export const Site = () => (
   <>
     {typeof window === "undefined" ? null : <Tracking />}
+    {typeof window === "undefined" ? null : <TestShopNote />}
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />

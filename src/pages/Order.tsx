@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
-import { TestShopNote } from "@/components/TestShopNote";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { refundLine } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
@@ -78,8 +77,7 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
   const isCall = order.product === "live-call";
   return (
     <>
-      {order.test && <TestShopNote />}
-      <Title>{isCall ? "Paid. Now pick your hour." : "It's yours."}</Title>
+      <Title>{order.test ? "Test order. Nothing was bought." : isCall ? "Paid. Now pick your hour." : "It's yours."}</Title>
       <p className="t-lead mb-8">{order.name}</p>
 
       {order.booking && (

@@ -18,7 +18,10 @@ export function razorpayKeys(request) {
 /** Everything a sale needs is in place. Without the file store or the CRM a paid buyer could not be served, so nothing is offered. */
 export const ready = (request) => Boolean(razorpayKeys(request) && env("SUPABASE_SERVICE_ROLE_KEY") && env("SITE_INTAKE_KEY"));
 
-export async function razorpay(keys, method, path, body) {
+/** Waits before asking again when Razorpay says "too many requests": several buyers in the same second. */
+const WAITS = [400, 900, 1600];
+
+export async function razorpay(keys, method, path, body, tries = 0) {
   const res = await fetch(`https://api.razorpay.com/v1${path}`, {
     method,
     headers: {
@@ -28,6 +31,11 @@ export async function razorpay(keys, method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10000),
   });
+  if (res.status === 429 && tries < WAITS.length) {
+    // Refused before anything was made, so asking again can never charge or refund twice. The random part keeps waiting buyers apart.
+    await new Promise((go) => setTimeout(go, WAITS[tries] * (0.5 + Math.random())));
+    return razorpay(keys, method, path, body, tries + 1);
+  }
   if (!res.ok) throw Object.assign(new Error(`razorpay ${method} ${path.split("/")[1]} answered ${res.status}`), { status: res.status });
   return res.json();
 }
@@ -68,9 +76,20 @@ export async function signedFile(paid, test) {
   const file = test ? { path: TEST_FILE, name: `TEST-${paid.name}.txt` } : paid;
   const key = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!key) throw new Error("the file store has no key");
+  const auth = { apikey: key, authorization: `Bearer ${key}` };
+  if (test) {
+    // Put there by the test itself, so the bucket never has to be filled by hand and the test shows the key can write and read.
+    const put = await fetch(`${STORE}/object/paid-products/${TEST_FILE}`, {
+      method: "POST",
+      headers: { ...auth, "content-type": "text/plain", "x-upsert": "true" },
+      body: "This is the test shop's file. A real order downloads the real one.\n",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!put.ok) throw new Error(`the file store answered ${put.status} to the test file`);
+  }
   const res = await fetch(`${STORE}/object/sign/paid-products/${file.path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", apikey: key, authorization: `Bearer ${key}` },
+    headers: { "content-type": "application/json", ...auth },
     body: JSON.stringify({ expiresIn: LINK_SECONDS }),
     signal: AbortSignal.timeout(10000),
   });
