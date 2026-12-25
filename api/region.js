@@ -1,5 +1,5 @@
 /**
- * The visitor's country, from Vercel's own header, so the site knows whether it must ask before tracking (src/tracking/consent.ts).
+ * The visitor's country, from the host's own header (on Cloudflare, cloudflare/worker.js sets it), so the site knows whether it must ask before tracking (src/tracking/consent.ts).
  * Nothing is stored, and the answer is never cached: it is different for every visitor.
  */
 export function GET(request) {

@@ -45,6 +45,7 @@ export const PAGES: Record<string, PageMeta> = {
   "/refund-policy": { title: `Refunds and cancellation${end}`, description: "When you get your money back for the downloads and the First Job Call, and how to ask." },
   "/delivery": { title: `Delivery${end}`, description: "How the files and the First Job Call reach you. Nothing is posted." },
   "/privacy": { title: `Privacy${end}`, description: "What this site collects, why, and how to have it deleted." },
+  "/order": { title: `Your order${end}`, description: "Your files, and the booking link if you bought the call.", hidden: true },
   "/unsubscribe": { title: `Unsubscribe${end}`, description: "How to stop getting email from me.", hidden: true },
 };
 for (const p of BLOG_POSTS) PAGES[`/blog/${p.slug}`] = { title: `${p.title}${end}`, description: p.excerpt };

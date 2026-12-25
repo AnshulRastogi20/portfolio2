@@ -1,4 +1,4 @@
-import { inrPrice, productForSale } from "./productsForSale";
+import { inrPrice, productForSale, type ProductId } from "./productsForSale";
 
 /**
  * The refund and call terms, once. The owner's decisions of 24 December 2026: 24 hours for the four downloads ("make it 24hrs for
@@ -16,6 +16,9 @@ export const CALL_REFUND_IF = [
 ];
 export const CALL_NO_REFUND = "No refund if you don't turn up.";
 export const CALL_REFUND = `Full refund if ${CALL_REFUND_IF.join(", or if ")}. ${CALL_NO_REFUND}`;
+
+/** The refund rule of one product. */
+export const refundLine = (id: ProductId): string => (id === "live-call" ? CALL_REFUND : DOWNLOAD_REFUND);
 
 const call = productForSale("live-call");
 /** The owner, 25 December 2026: what a buyer paid for the call comes off SIGHT. He set no expiry and no limit, so never write one. */

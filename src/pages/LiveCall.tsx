@@ -92,7 +92,7 @@ const LiveCall = () => {
             </ul>
           </div>
           <div className="self-end">
-            <BuyPoint product={id}>Book the call for $99</BuyPoint>
+            <BuyPoint product={id} say="Book the call for" />
             <p className="mt-6 border-t border-border pt-5 leading-relaxed">
               {CALL_REFUND}{" "}
               <Link to="/refund-policy" className="underline underline-offset-4">

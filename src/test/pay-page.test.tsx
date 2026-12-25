@@ -1,0 +1,175 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+
+/** The buy button, the checkout page and the buyer's page, with the server and Razorpay's window played by the test. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Rec = Record<string, any>;
+let currency: "INR" | "USD";
+let verified: boolean;
+let calls: { url: string; body: Rec | null }[];
+let windows: Rec[];
+let access: { status: number; body: Rec };
+
+beforeEach(() => {
+  vi.resetModules();
+  currency = "INR";
+  verified = true;
+  calls = [];
+  windows = [];
+  localStorage.clear();
+  sessionStorage.clear();
+  vi.stubGlobal("Razorpay", class {
+    constructor(public options: Rec) {}
+    on() {}
+    open() {
+      windows.push(this.options);
+    }
+  });
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+    calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
+    const json = (b: unknown, status = 200) => Promise.resolve(Response.json(b, { status }));
+    if (url.startsWith("/api/pay/offers")) return json({ currency, offers: { "one-chat": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true } } });
+    if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "Run Your Company From One Chat" });
+    if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=one-chat&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
+    if (url.startsWith("/api/pay/access")) return json(access.body, access.status);
+    return json({});
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.doUnmock("@/lib/productsForSale");
+  vi.restoreAllMocks();
+});
+
+async function open(path: string, sold: string[] = ["one-chat"]) {
+  vi.doMock("@/lib/productsForSale", async (original) => {
+    const real = await original<typeof import("@/lib/productsForSale")>();
+    const list = real.PRODUCTS_FOR_SALE.map((p) => ({ ...p, checkoutUrl: sold.includes(p.id) ? `/buy/${p.id}` : null }));
+    return { ...real, PRODUCTS_FOR_SALE: list, productForSale: (id: string) => list.find((p) => p.id === id)! };
+  });
+  window.history.replaceState(null, "", path);
+  const checkout = await import("@/lib/checkout");
+  const { BuyLink, Price } = await import("@/tracking");
+  const { default: Buy } = await import("@/pages/Buy");
+  const { default: Order } = await import("@/pages/Order");
+  await act(async () => {
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/buy/:id" element={<Buy />} />
+          <Route path="/order" element={<Order />} />
+          <Route path="*" element={<><Price product="one-chat" /><BuyLink product="one-chat">Get it</BuyLink></>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  });
+  return checkout;
+}
+const paid = { razorpay_payment_id: "pay_1", razorpay_order_id: "order_1", razorpay_signature: "s" };
+const click = async (name: string) => act(async () => void fireEvent.click(screen.getByText(name)));
+
+describe("the buy button", () => {
+  it("opens the window on the page, UPI apps first in India, with the price shown", async () => {
+    await open("/one-chat");
+    expect(screen.getByText("Rs 1,699")).toBeVisible();
+    await click("Get it");
+    await waitFor(() => expect(windows).toHaveLength(1));
+    expect(windows[0]).toMatchObject({ order_id: "order_1", currency: "INR", amount: 169900 });
+    const display = windows[0].config.display;
+    expect(display.sequence).toEqual(["block.upi_apps"]);
+    expect(display.blocks.upi_apps.instruments[0]).toMatchObject({ method: "upi", flows: ["intent", "qr"] });
+    const { body } = calls.find((c) => c.url === "/api/pay/order")!;
+    expect(body).toMatchObject({ product: "one-chat", landing_path: "/one-chat" });
+    expect(Object.keys(body!)).not.toContain("amount");
+  });
+
+  it("shows cards first abroad", async () => {
+    currency = "USD";
+    await open("/one-chat");
+    expect(screen.getByText("$19")).toBeVisible();
+    await click("Get it");
+    await waitFor(() => expect(windows).toHaveLength(1));
+    expect(windows[0].config.display.sequence).toEqual(["block.cards"]);
+  });
+
+  it("is not there for a product that cannot be delivered, and its page says so", async () => {
+    await open("/one-chat", []);
+    expect(screen.queryByText("Get it")).toBeNull();
+    cleanup();
+    vi.resetModules();
+    await open("/buy/one-chat", []);
+    expect(await screen.findByText("This is not on sale yet.")).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText(/within 24 hours of paying. Your access ends when you are refunded/)).toBeVisible();
+  });
+});
+
+describe("a payment", () => {
+  it("that cannot be confirmed is checked again, never paid again", async () => {
+    verified = false;
+    await open("/buy/one-chat");
+    await act(async () => void fireEvent.click(await screen.findByRole("button", { name: /Pay/ })));
+    await waitFor(() => expect(windows).toHaveLength(1));
+    await act(async () => windows[0].handler(paid));
+    expect(await screen.findByText("Check my payment")).toBeVisible();
+    expect(screen.getByText("pay_1")).toBeVisible();
+    expect(screen.getByText(/Don't pay twice/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Pay/ })).toBeNull();
+    await click("Check my payment");
+    expect(calls.filter((c) => c.url === "/api/pay/verify")).toHaveLength(2);
+    expect(calls.filter((c) => c.url === "/api/pay/order")).toHaveLength(1);
+  });
+
+  it("that is confirmed is kept, so the page offers the order next time", async () => {
+    localStorage.setItem("soa.order.one-chat", JSON.stringify({ r: paid, order: "/order?o=one-chat&p=pay_1&k=abc" }));
+    await open("/buy/one-chat");
+    expect(screen.getByText("Open my order")).toBeVisible();
+    await click("Buy it again");
+    expect(await screen.findByRole("button", { name: /Pay/ })).toBeVisible();
+  });
+});
+
+describe("the buyer's page", () => {
+  const files = [{ id: "setup", label: "The setup folder", name: "one-chat.zip" }];
+
+  it("gives the files, then offers the call", async () => {
+    access = { status: 200, body: { state: "open", product: "one-chat", name: "Run Your Company From One Chat", files, booking: null } };
+    await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat", "live-call"]);
+    const link = await screen.findByRole("link", { name: /The setup folder/ });
+    expect(link.getAttribute("href")).toBe("/api/pay/download?o=one-chat&p=pay_1&k=abc&f=setup");
+    const call = screen.getByRole("link", { name: /Book the call/ });
+    expect(call.getAttribute("href")).toBe("/buy/live-call");
+    // This page's address opens the files: the payment window must not open here.
+    await act(async () => void fireEvent.click(call));
+    expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
+    expect(windows).toEqual([]);
+  });
+
+  it("gives a call buyer the booking, and no second call", async () => {
+    access = { status: 200, body: { state: "open", product: "live-call", name: "First Job Call", files, booking: "https://www.socioverse.io/b?payment_id=pay_1" } };
+    await open("/order?o=live-call&p=pay_1&k=abc", ["live-call"]);
+    expect((await screen.findByRole("link", { name: "Pick a time" })).getAttribute("href")).toContain("payment_id=pay_1");
+    expect(screen.queryByText(/Book the call/)).toBeNull();
+    expect(screen.getByText(/If you later buy SIGHT, what you paid for this call comes off its price/)).toBeVisible();
+  });
+
+  it("is closed after a refund and for a broken link", async () => {
+    access = { status: 403, body: { state: "refunded" } };
+    await open("/order?o=one-chat&p=pay_1&k=abc");
+    expect(await screen.findByText("This order was refunded.")).toBeVisible();
+    expect(screen.queryByText(/SIGHT/)).toBeNull();
+    expect(screen.queryByRole("link", { name: /Download/ })).toBeNull();
+    cleanup();
+    vi.resetModules();
+    access = { status: 403, body: { state: "invalid" } };
+    await open("/order");
+    expect(await screen.findByText("This link does not open an order.")).toBeVisible();
+  });
+
+  it("is never tracked", async () => {
+    const { isPrivatePath } = await import("@/tracking/config");
+    expect([isPrivatePath("/order"), isPrivatePath("/orders-of-magnitude"), isPrivatePath("/buy/one-chat")]).toEqual([true, false, false]);
+  });
+});

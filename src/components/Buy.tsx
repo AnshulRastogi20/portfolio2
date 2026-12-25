@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BuyLink } from "@/tracking";
+import { BuyLink, Price as VisitorPrice } from "@/tracking";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { SignupForm } from "./SignupForm";
 import { BtnArrow } from "./motion";
 
 export const priceOf = (id: ProductId) => `$${productForSale(id).price}`;
 export const isOpen = (id: ProductId) => productForSale(id).checkoutUrl !== null;
+
+/** A buy button names the amount the payment window will show: rupees in India, dollars elsewhere. */
+const GetItFor = ({ product, say = "Get it for" }: { product: ProductId; say?: string }) => (
+  <span>
+    {say} <VisitorPrice product={product} />
+  </span>
+);
 
 /**
  * The one action of a product page. With a working checkout it buys. Without one it goes to the "tell me" form at #get, so there is
@@ -14,7 +21,7 @@ export const isOpen = (id: ProductId) => productForSale(id).checkoutUrl !== null
 export const BuyButton = ({ product, className = "", arrow = false, children }: { product: ProductId; className?: string; arrow?: boolean; children?: ReactNode }) =>
   isOpen(product) ? (
     <BuyLink product={product} className={`btn btn-main ${className}`}>
-      {children ?? `Get it for ${priceOf(product)}`} {arrow && <BtnArrow />}
+      {children ?? <GetItFor product={product} />} {arrow && <BtnArrow />}
     </BuyLink>
   ) : (
     <a href="#get" className={`btn btn-main ${className}`}>
@@ -23,10 +30,10 @@ export const BuyButton = ({ product, className = "", arrow = false, children }: 
   );
 
 /** The buying point itself: the button, or the form that stands in for it. */
-export const BuyPoint = ({ product, children }: { product: ProductId; children?: ReactNode }) =>
+export const BuyPoint = ({ product, say }: { product: ProductId; say?: string }) =>
   isOpen(product) ? (
     <BuyLink product={product} className="btn btn-main w-full">
-      {children ?? `Get it for ${priceOf(product)}`}
+      <GetItFor product={product} say={say} />
     </BuyLink>
   ) : (
     <SignupForm context={`product:${product}`} ctaLabel="Tell me when it opens" label="It is not on sale yet. Leave your email:" />
@@ -59,7 +66,7 @@ export const StickyBuy = ({ product, name, after }: { product: ProductId; name: 
       <div className="flex items-center justify-between gap-4 py-2 pl-6 pr-2">
         <p className="min-w-0 leading-tight">
           <span className="hidden font-medium sm:block">{name}</span>
-          <span className="font-display text-xl font-semibold">{priceOf(product)}</span>
+          <span className="font-display text-xl font-semibold">{isOpen(product) ? <VisitorPrice product={product} /> : priceOf(product)}</span>
         </p>
         <BuyButton product={product} className="btn-sm" />
       </div>

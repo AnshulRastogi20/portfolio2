@@ -1,15 +1,19 @@
 // sightofanshul.com on Cloudflare Workers (owner, 24 Dec 2026: moving from Vercel). Cloudflare builds every branch itself.
-// Visitors still come through Vercel (vercel.json).
+// Visitors still come through Vercel (vercel.json). How to move, and what is set where: docs/hosting.md.
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "soa",
+  "main": "cloudflare/worker.js",
   "compatibility_date": "2026-09-01",
+  // The payment functions read process.env and node:crypto, as they do on Vercel.
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
     // Every address that is not a file is a page of the app.
     "not_found_handling": "single-page-application",
     // Each page has its own folder in dist. /about must answer as /about, not move to /about/.
-    "html_handling": "drop-trailing-slash"
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true },
   "workers_dev": true,

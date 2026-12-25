@@ -17,8 +17,8 @@ const LIVE_HOSTS = (
 ).split(",");
 export const isLiveHost = (hostname: string): boolean => LIVE_HOSTS.includes(hostname);
 
-/** The owner's own dashboard. Nothing there is ever tracked. */
-export const isPrivatePath = (path: string): boolean => /^\/admin(\/|$)/.test(path);
+/** The owner's dashboard, and a buyer's own order: its address opens paid files, so no tracker may ever see it. */
+export const isPrivatePath = (path: string): boolean => /^\/(admin|order)(\/|$)/.test(path);
 
 /**
  * Routes that only forward to another page. They are not a page view: the page they land on is. Add a route here when it becomes a
