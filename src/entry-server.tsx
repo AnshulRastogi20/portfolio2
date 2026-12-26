@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { renderToPipeableStream } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import { Providers, Site } from "./App";
 
 export { ORIGIN, PAGES, APP_ONLY, MOVED, canonicalPath, pageFiles, sitemapXml } from "./lib/pages";
