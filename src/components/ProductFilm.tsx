@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
-import { FILMS, type Film, type FilmId } from "@/lib/films";
+import { FILMS, type BuyerFilm, type Film, type FilmId } from "@/lib/films";
+import type { ProductId } from "@/lib/productsForSale";
 import { trackFilm } from "@/tracking";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-const Player = ({ id, film }: { id: FilmId; film: Film }) => {
+/** `kind` is the film's name in the site's counts (tracking/track.ts). */
+export const Player = ({ id, film, kind, label }: { id: ProductId; film: BuyerFilm & Partial<Film>; kind: "sales film" | "buyer film"; label: string }) => {
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
-  useEffect(() => trackFilm(video.current!, "sales film", id), [id]);
+  useEffect(() => trackFilm(video.current!, kind, id), [id, kind]);
 
   const play = (from?: number) => {
     const v = video.current!;
@@ -27,10 +29,10 @@ const Player = ({ id, film }: { id: FilmId; film: Film }) => {
   };
 
   return (
-    <div data-place="sales film" className="w-full">
+    <div data-place={kind} className="w-full">
       <div className="tray">
         <div className="shot relative aspect-video !bg-black">
-          <video ref={video} src={film.video} poster={film.poster} controls={started} tabIndex={-1} playsInline preload="none" aria-label="The film about this product" className="h-full w-full object-contain">
+          <video ref={video} src={film.video} poster={film.poster} controls={started} tabIndex={-1} playsInline preload="none" aria-label={label} className="h-full w-full object-contain">
             <track kind="captions" src={film.captions} srcLang="en" label="English" default />
           </video>
           {!started && (
@@ -43,7 +45,7 @@ const Player = ({ id, film }: { id: FilmId; film: Film }) => {
           )}
         </div>
       </div>
-      {film.chapters.length > 0 && (
+      {!!film.chapters?.length && (
         <ol aria-label="Chapters" className="mt-3">
           {film.chapters.map(([start, title]) => (
             <li key={start} className="border-b border-border last:border-0">
@@ -62,5 +64,5 @@ const Player = ({ id, film }: { id: FilmId; film: Film }) => {
 /** The product's sales film, or nothing at all while it has none (lib/films.ts). Nothing of the film loads before Watch. */
 export const ProductFilm = ({ id }: { id: FilmId }) => {
   const film = FILMS[id];
-  return film && <Player id={id} film={film} />;
+  return film && <Player id={id} film={film} kind="sales film" label="The film about this product" />;
 };

@@ -6,7 +6,7 @@ import { cleanPath, isCounted, isPrivatePath, isRedirectPath } from "./config";
 import { decide, readChoice, readNotrack, saveChoice, type Choice } from "./consent";
 import { ASK_AGAIN } from "./hooks";
 import { flushSiteEvents } from "./siteEvents";
-import { startTracking, stopTracking, trackPageView, trackingOn } from "./track";
+import { allowCounting, startTracking, stopTracking, trackPageView, trackingOn } from "./track";
 
 /**
  * The whole of the site's tracking. Rendered once, inside the router and before the routes, so a page's view is counted before anything on
@@ -69,6 +69,7 @@ export const Tracking = () => {
       if (decision !== "wait") forgetLanding();
       return;
     }
+    allowCounting();
     const countPage = () => {
       if (counted.current === path) return;
       counted.current = path;

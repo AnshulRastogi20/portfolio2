@@ -28,6 +28,21 @@ Then, for each film, one change:
 
 On `/one-chat` the film takes the place of the opening photo. While `waitsForFilm` is set, that page also says "The film is not finished yet", which means the paid film; read the two together before adding the sales film there.
 
+## The film about SIGHT on the order page
+
+A second list in the same file, `BUYER_FILMS`: one entry per product (the six and `business-pack`) and `shared`. A buyer sees their product's own file, or `shared` when it has none. All are `null` on 26 December 2026: not recorded yet. **While both are `null` the order page shows no trace of a film.** The First Job Call's order page never has one.
+
+It is one film with a different first line per product, so each version is a file of its own on Bunny. Add it as above, with two differences: no `chapters` (the free call stands directly under the film), and files named `film-sight-<product>` or `film-sight`:
+
+```ts
+shared: { video: `${BUNNY}/<video id>/play_720p.mp4`, poster: "/media/film-sight.webp", seconds: 120, captions: "/media/film-sight.vtt" },
+"ai-product": { video: `${BUNNY}/<video id>/play_720p.mp4`, poster: "/media/film-sight-ai-product.webp", seconds: 121, captions: "/media/film-sight-ai-product.vtt" },
+```
+
+The files stay above it and are never held back. The film and its panel name no price; the page does, below them, from `SIGHT_PRICE`.
+
+It is counted as `props.film = "buyer film"`, and the click under it as `link_click` with `props.place = "sight step"`. There is no page view of an order page to divide by ([tracking/README.md](tracking/README.md)).
+
 ## Why it is built this way
 
 - **Bunny, the library the sales videos of upnrunning.in are in:** it is paid for and sends a phone's video quickly. YouTube's own player would show other people's videos, and this site could not count plays in it.

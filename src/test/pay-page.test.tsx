@@ -246,7 +246,7 @@ describe("the buyer's page", () => {
     expect(await screen.findByText("This link does not open an order.")).toBeVisible();
   });
 
-  it("is never tracked", async () => {
+  it("is private to the trackers", async () => {
     const { isPrivatePath } = await import("@/tracking/config");
     expect([isPrivatePath("/order"), isPrivatePath("/unsubscribe"), isPrivatePath("/orders-of-magnitude"), isPrivatePath("/buy/one-chat")]).toEqual([true, true, false, false]);
   });

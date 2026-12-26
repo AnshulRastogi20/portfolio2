@@ -1,4 +1,4 @@
-import { PIXEL_ID, isPrivatePath, onTestHost } from "./config";
+import { PIXEL_ID, cleanPath, isPrivatePath, onTestHost } from "./config";
 import { keptTags, persistLanding, withAdTags } from "./attribution";
 import { sendPixel, startPixel, stopPixel, type MetaEvent } from "./pixel";
 import { dropSiteEvents, queueSiteEvent } from "./siteEvents";
@@ -17,6 +17,8 @@ export interface TrackedProduct {
 }
 
 let on = false;
+/** The visitor's yes on its own, without the pixel: all that a buyer's order page may use (trackOrderPage). */
+let allowed = false;
 let listeners: Array<() => void> = [];
 const checkoutsOpened = new Set<string>();
 
@@ -38,6 +40,7 @@ export function whenTracking(fn: () => void): () => void {
 export function startTracking(first: () => void) {
   if (on) return;
   on = true;
+  allowed = true;
   persistLanding();
   if (PIXEL_ID) startPixel(PIXEL_ID);
   first();
@@ -46,9 +49,15 @@ export function startTracking(first: () => void) {
   waiting.forEach((fn) => fn());
 }
 
+/** Counting is allowed, but nothing starts: for a page opened directly on a private address. */
+export const allowCounting = () => {
+  allowed = true;
+};
+
 export function stopTracking() {
-  if (!on) return;
+  if (!allowed) return;
   on = false;
+  allowed = false;
   stopPixel();
   dropSiteEvents();
 }
@@ -91,13 +100,28 @@ function campaign(): Record<string, string> {
   return named as Record<string, string>;
 }
 
-export function track(event: string, props: Record<string, string | number> = {}, meta?: { event: MetaEvent; params?: Record<string, unknown> }) {
+type Props = Record<string, string | number>;
+const marked = (props: Props): Props => (onTestHost() ? { ...props, test: 1 } : props);
+
+/** True when it was counted. */
+export function track(event: string, props: Props = {}, meta?: { event: MetaEvent; params?: Record<string, unknown> }): boolean {
   const { pathname, search, hash } = window.location;
-  if (!on || isPrivatePath(pathname)) return;
+  if (!on || isPrivatePath(pathname)) return false;
   const id = newId();
   // Meta's script sends the whole address with every event, so an address that holds an email is not reported to it.
   if (meta && PIXEL_ID && !EMAIL.test(search + hash)) sendPixel(meta.event, meta.params ?? {}, id);
-  queueSiteEvent({ id, event, visit_id: visitId(), path: scrub(pathname), referrer: referrer(), utm: campaign(), props: onTestHost() ? { ...props, test: 1 } : props });
+  queueSiteEvent({ id, event, visit_id: visitId(), path: scrub(pathname), referrer: referrer(), utm: campaign(), props: marked(props) });
+  return true;
+}
+
+/**
+ * The only two things counted on a buyer's order page: the SIGHT film and the click to the free call. Site analytics only, and never the
+ * page's address, which opens the files. The page itself stays private (config.ts): no page view, and Meta's pixel does not start there.
+ */
+export function trackOrderPage(event: string, props: Props): boolean {
+  if (!allowed || cleanPath(window.location.pathname) !== "/order") return false;
+  queueSiteEvent({ id: newId(), event, visit_id: visitId(), path: "/order", referrer: null, utm: campaign(), props: marked(props) });
+  return true;
 }
 
 const productParams = (p: TrackedProduct) => ({
@@ -128,17 +152,18 @@ export function trackCheckoutOpened(p: TrackedProduct, place: string) {
 
 /**
  * Play, 25, 50, 75 percent and the end of a <video>, once each. Returns the clean-up. Site analytics only.
+ * The "buyer film" is the one on the order page, where only trackOrderPage may count.
  * A step counts the different seconds really played: jumping ahead reaches none, and playing one part twice counts it once.
  */
 export function trackFilm(video: HTMLVideoElement, film: string, product?: string): () => void {
+  const count = film === "buyer film" ? trackOrderPage : track;
   const done = new Set<string>();
   const played = new Set<number>();
   let last = video.currentTime;
   const once = (event: string) => {
     // A silent loop playing by itself is not somebody watching.
-    if (!on || video.loop || done.has(event)) return;
-    done.add(event);
-    track(event, product ? { film, product } : { film });
+    if (video.loop || done.has(event)) return;
+    if (count(event, product ? { film, product } : { film })) done.add(event);
   };
   const share = () => played.size / Math.ceil(video.duration);
   const onPlay = () => once("film_play");
