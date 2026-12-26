@@ -3,4 +3,4 @@ export { Price } from "./BuyLink";
 export { Tracking } from "./Tracking";
 export { BuyLink } from "./BuyLink";
 export { askAgain, useProductView } from "./hooks";
-export { checkoutAddress, trackFilm, trackForm } from "./track";
+export { checkoutAddress, trackFilm, trackForm, trackOrderPage } from "./track";

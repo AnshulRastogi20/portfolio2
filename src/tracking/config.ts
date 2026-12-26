@@ -27,7 +27,7 @@ export const isCounted = (hostname: string): boolean => LIVE_HOSTS.includes(host
 
 /**
  * The owner's dashboard; a buyer's own order, whose address opens paid files; and the unsubscribe page, whose address ends that person's
- * emails. No tracker may ever see these.
+ * emails. No tracker may ever see these. The one count made on an order page holds nothing of its address: trackOrderPage in track.ts.
  */
 export const isPrivatePath = (path: string): boolean => /^\/(admin|order|unsubscribe)(\/|$)/.test(path);
 

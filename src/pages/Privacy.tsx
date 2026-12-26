@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { PolicyPage, PolicySection as Section, SellerDetails, SellerEmail } from "@/components/PolicyPage";
 import { SITE } from "@/lib/data";
-import { FILMS } from "@/lib/films";
+import { BUYER_FILMS, FILMS } from "@/lib/films";
 import { PAYMENT_OPEN } from "@/lib/productsForSale";
 import { askAgain } from "@/tracking";
 import { MARKETING_CONSENT_WORDING } from "./Workbook";
@@ -95,6 +95,8 @@ const Privacy = () => (
         tags in the link. It never holds your name, your email or anything you typed, and
         the id is gone when you close the tab. If you start a payment, one record also
         holds the order number, so I can see which visit led to a sale.
+        On your order page I count only two things: how far the film about SIGHT was watched, and a click on the
+        link to the free call. The address of that page is never recorded.
       </p>
       <p className="mb-4">
         <strong className="text-foreground">The Meta pixel.</strong> Meta (Facebook and
@@ -193,7 +195,7 @@ const Privacy = () => (
         Socioverse is a product I built. Nobody else has access to those records, and
         none of them are sold, rented or shared. Who sees order details is under "When you buy something". What the Meta pixel collects goes to Meta
         and is held by Meta. Payments are handled and recorded by Razorpay.
-        {Object.values(FILMS).some(Boolean) && " The films on the product pages come from Bunny, a video host. When you press Watch, it sees your IP address and browser."}
+        {[...Object.values(FILMS), ...Object.values(BUYER_FILMS)].some(Boolean) && " The films about my products and SIGHT come from Bunny, a video host. When you press Watch, it sees your IP address and browser."}
       </p>
     </Section>
 

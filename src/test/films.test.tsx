@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import type { ComponentType } from "react";
 import { CATALOG } from "@/lib/catalog";
-import { BUNNY, FILMS, type Film, type FilmId } from "@/lib/films";
+import { BUNNY, BUYER_FILMS, FILMS, type BuyerFilm, type Film, type FilmId } from "@/lib/films";
 import AiProduct from "@/pages/AiProduct";
 import ClaudeCampaigns from "@/pages/ClaudeCampaigns";
 import CommentToCustomer from "@/pages/CommentToCustomer";
@@ -82,12 +82,13 @@ describe("the sales films", () => {
   });
 
   it("each finished one is complete: on Bunny, with its files in the site and chapters in order", () => {
-    for (const [id, film] of Object.entries(real)) {
+    const all: [string, (BuyerFilm & Partial<Film>) | null][] = [...Object.entries(real), ...Object.entries(BUYER_FILMS).map(([id, film]): [string, BuyerFilm | null] => [`sight ${id}`, film])];
+    for (const [id, film] of all) {
       if (!film) continue;
       expect(film.video, id).toMatch(/^https:\/\/vz-a3b2d507-ba6\.b-cdn\.net\/[0-9a-f-]{36}\/play_\d+p\.mp4$/);
       expect(film.captions, id).toMatch(/\.vtt$/);
       for (const file of [film.poster, film.captions]) expect(existsSync(`public${file}`), `${id}: public${file}`).toBe(true);
-      const starts = film.chapters.map(([start]) => start);
+      const starts = (film.chapters ?? []).map(([start]) => start);
       expect(starts, id).toEqual([...new Set(starts)].sort((a, b) => a - b));
       expect(starts[0] ?? 0, id).toBe(0);
       expect(starts.at(-1) ?? 0, id).toBeLessThan(film.seconds);

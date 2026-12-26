@@ -15,6 +15,8 @@ One module, `src/tracking`, rendered once in `src/App.tsx`. Pages do not report 
 
 Page views, product views and checkouts opened carry the same id in both places. Every page and link today: [audit.md](audit.md).
 
+`/order`, `/unsubscribe` and `/admin` are private: no page view, no clicks, and the pixel does not start there. One exception, by name: on `/order`, `trackOrderPage` counts the film about SIGHT (`film_*`, `props.film = "buyer film"`) and the click on the free call (`link_click`, `props.place = "sight step"`), both with the product. The path is written as `/order`; the address, which opens the files, is in no row. It needs the same permission, and nobody is asked on that page.
+
 ## Building a page
 
 ```tsx

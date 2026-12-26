@@ -2,15 +2,17 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
+import { Player } from "@/components/ProductFilm";
 import { SIGHT_PRICE, sightCallUrl } from "@/lib/catalog";
+import { buyerFilm } from "@/lib/films";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { refundLine } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
-import { Price } from "@/tracking";
+import { Price, trackOrderPage } from "@/tracking";
 
 /**
  * The buyer's own page: right after paying, and again any time from the same link. The address is the proof of purchase, so this route is
- * never tracked (tracking/config.ts), sends no address to other sites and is kept out of search (vercel.json).
+ * private to the trackers (tracking/config.ts; only the SIGHT film and the click under it are counted, without the address), sends no address to other sites and is kept out of search (vercel.json).
  */
 interface Open {
   state: "open";
@@ -76,8 +78,57 @@ const Title = ({ children }: { children: React.ReactNode }) => (
   <h1 className="t-title mb-5">{children}</h1>
 );
 
+/**
+ * The one step to SIGHT. With a film (lib/films.ts) it is the film, the free call directly under it, and the price outside the film's
+ * panel. Without one, One Chat's buyers read it instead and the others get no step.
+ */
+const SightStep = ({ order, film }: { order: Open; film: ReturnType<typeof buyerFilm> }) => {
+  const name = film ? "Book the free 15-minute call" : "Pick a time";
+  const count = () => trackOrderPage("link_click", { label: name, to: "www.upnrunning.in/sight/call", place: "sight step", product: order.product });
+  const call = (
+    <a href={sightCallUrl(order.product, order.ref)} onClick={count} onAuxClick={(e) => e.button === 1 && count()} className={film ? "btn btn-main" : "btn btn-line"}>
+      {name}
+    </a>
+  );
+  const price = (
+    <>
+      <p className="mb-2 font-medium">{SIGHT_PRICE.line}</p>
+      <p className="mb-4 text-sm text-muted-foreground">
+        {SIGHT_PRICE.terms} {SIGHT_PRICE.founding}
+      </p>
+    </>
+  );
+  const heading = order.product === "one-chat" ? "This folder waits for you to ask. SIGHT doesn't." : "What I use when I don't want to do the work myself.";
+  if (film)
+    return (
+      <>
+        <div className="panel on-morning mt-16 p-4 sm:p-10">
+          <h2 className="t-name mb-5 px-3 pt-3 sm:p-0">{heading}</h2>
+          <Player id={order.product} film={film} kind="buyer film" label="The film about SIGHT" />
+          <p className="mt-6 px-1 pb-2 sm:p-0">{call}</p>
+        </div>
+        <div className="mt-8">
+          <h3 className="mb-2 font-medium">What SIGHT costs</h3>
+          {price}
+        </div>
+      </>
+    );
+  return (
+    <div className="panel on-morning mt-6 p-7 sm:p-10">
+      <h2 className="t-name mb-3">{heading}</h2>
+      <p className="mb-4 text-muted-foreground">
+        SIGHT is the full system I run my own companies on: an AI operator on your own server that knows your business and does the work.
+      </p>
+      {price}
+      <p className="mb-6 text-muted-foreground">I don't know yet if it fits yours. Pick a time for a free fifteen-minute call, and I'll tell you.</p>
+      {call}
+    </div>
+  );
+};
+
 const Bought = ({ order, query }: { order: Open; query: string }) => {
   const isCall = order.product === "live-call";
+  const film = buyerFilm(order.product);
   return (
     <>
       <Title>{order.test ? "Test order. Nothing was bought." : isCall ? "Paid. Now pick your hour." : "It's yours."}</Title>
@@ -112,6 +163,8 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         {refundLine(order.product)} Write to <SellerEmail />.
       </p>
 
+      {film && <SightStep order={order} film={film} />}
+
       {!isCall && productForSale("live-call").checkoutUrl && (
         <div className="panel on-amber mt-16 p-7 sm:p-10">
           <h2 className="t-name mb-3">Want us to do the first job together?</h2>
@@ -127,20 +180,7 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         </div>
       )}
 
-      {order.product === "one-chat" && (
-        <div className="panel on-morning mt-6 p-7 sm:p-10">
-          <h2 className="t-name mb-3">This folder waits for you to ask. SIGHT doesn't.</h2>
-          <p className="mb-4 text-muted-foreground">
-            SIGHT is the full system I run my own companies on: an AI operator on your own server that knows your business and does the work.
-          </p>
-          <p className="mb-2 font-medium">{SIGHT_PRICE.line}</p>
-          <p className="mb-4 text-sm text-muted-foreground">
-            {SIGHT_PRICE.terms} {SIGHT_PRICE.founding}
-          </p>
-          <p className="mb-6 text-muted-foreground">I don't know yet if it fits yours. Pick a time for a free fifteen-minute call, and I'll tell you.</p>
-          <a href={sightCallUrl(order.ref)} className="btn btn-line">Pick a time</a>
-        </div>
-      )}
+      {!film && order.product === "one-chat" && <SightStep order={order} film={null} />}
 
       {order.product === "one-chat" && (
         <p className="mt-8 text-sm text-muted-foreground">

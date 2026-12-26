@@ -1,4 +1,5 @@
 import type { CATALOG } from "./catalog";
+import type { ProductId } from "./productsForSale";
 
 export interface Film {
   /** The MP4 on Bunny: `${BUNNY}/<video id>/play_720p.mp4`. Never a file in this repo. */
@@ -30,3 +31,25 @@ export const FILMS: Record<FilmId, Film | null> = {
   "zero-to-50": null,
   "ads-with-claude": null,
 };
+
+/** No chapters: on the order page the link to the free call stands directly under the film. */
+export type BuyerFilm = Omit<Film, "chapters">;
+export type BuyerFilmId = Exclude<ProductId, "live-call">;
+
+/**
+ * The film about SIGHT on a buyer's order page. One film whose opening differs per product: a product without its own file plays
+ * `shared`, and while that is null too, the order page shows no trace of a film. Never a price in it.
+ */
+export const BUYER_FILMS: Record<BuyerFilmId | "shared", BuyerFilm | null> = {
+  shared: null,
+  "one-chat": null,
+  "ai-product": null,
+  "reel-factory": null,
+  "comment-to-customer": null,
+  "zero-to-50": null,
+  "ads-with-claude": null,
+  "business-pack": null,
+};
+
+/** The call's buyer has already booked an hour with Anshul, so that order page has no film. */
+export const buyerFilm = (id: ProductId): BuyerFilm | null => (id === "live-call" ? null : BUYER_FILMS[id] ?? BUYER_FILMS.shared);

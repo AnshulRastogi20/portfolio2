@@ -53,7 +53,7 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 
 ## After a One Chat sale
 
-- **The order page** shows the files, then the First Job Call while it is on sale, then SIGHT with the free 15-minute call. The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=onechat_buyer` and an anonymous code of the sale in `utm_term` (`buyerRef`).
+- **The order page** shows the files, then the First Job Call while it is on sale, then SIGHT with the free 15-minute call. Once the film about SIGHT is set, it takes the place of that text, moves up to right under the files, and every download buyer gets it, not only One Chat's: [films.md](films.md#the-film-about-sight-on-the-order-page). The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=onechat_buyer` (the product's id without hyphens, then `_buyer`) and an anonymous code of the sale in `utm_term` (`buyerRef`).
 - **Four emails over ten days** come from the CRM (`growth-intake/upsell.ts`, repo upnrunning-crm). They are off until the owner switches them on in the CRM: Mail, Mailboxes, "Emails after a purchase". They stop on a refund, an unsubscribe, a booked call or a reply.
 - **Unsubscribe:** `/unsubscribe?u=<token>` has the button, `POST /api/unsubscribe?u=<token>` does it, also for the mail app's own button. It needs no secret on the host.
 - **Order of release:** the CRM half (upnrunning-crm PR 260) goes live first. Until then nobody holds an unsubscribe link, and the button answers "did not go through" with an address to write to. Before the emails are switched on, open one real token on the live page and see it say "Stopped."
