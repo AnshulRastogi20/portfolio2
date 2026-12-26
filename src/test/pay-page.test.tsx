@@ -235,7 +235,6 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     expect(words).toMatch(/Bought another product before, with the same email address\? Open this page from the link in your email/);
     expect(words).not.toMatch(/install|operator|hurry|only today|[\u2013\u2014]/i);
     expect(document.querySelector('a[href*="sight/call"]')).toBeNull();
-    expect(screen.getByText(/Every one has a link that stops them/)).toBeVisible();
     // This page's address opens the files: the payment window must not open here, and the address goes to the checkout only through storage.
     expect(pack.getAttribute("href")).toBe("/buy/pack-upgrade");
     expect(localStorage.getItem("soa.upgrade")).toBe("o=one-chat&p=pay_1&k=abc");
@@ -243,6 +242,22 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
     expect(windows).toEqual([]);
   });
+
+  it("says which emails this buyer may get, and promises none", async () => {
+    const start = "one on getting started, ";
+    const rest = "one about the First Job Call and one about SIGHT.";
+    const single = `I may also send you up to four emails over about ten days: ${start}one about The All-in-One Business Pack, ${rest} If you buy the pack later, its own emails take over from there. Every one has a link that stops them.`;
+    const pack = `I may also send you up to three emails over about ten days: ${start}${rest} Every one has a link that stops them.`;
+    const call = "I may also send you one email about SIGHT, the day after your call. It has a link that stops these emails.";
+    const singles = ["one-chat", "ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
+    for (const [id, line] of [...singles.map((s) => [s, single]), ["business-pack", pack], ["pack-upgrade", pack], ["live-call", call]]) {
+      access = order(id);
+      await open(`/order?o=${id}&p=pay_1&k=abc`, []);
+      expect((await screen.findByText(/^I may also send you/)).textContent, id).toBe(line);
+      cleanup();
+      vi.resetModules();
+    }
+  }, 60000);
 
   it("says how many products count and never which, and the lowest price without a wrong sum", async () => {
     access = order("zero-to-50");
@@ -270,7 +285,8 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
       upgrade = answer;
       await open("/order?o=comment-to-customer&p=pay_1&k=abc", []);
       expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
-      expect(screen.queryByText(/pack/i)).toBeNull();
+      expect(document.querySelector('[data-place="pack step"], a[href*="pack"]')).toBeNull();
+      expect(screen.queryByText(/Get the/)).toBeNull();
       expect(screen.queryByText(/Book the call/)).toBeNull();
       expect(localStorage.getItem("soa.upgrade")).toBeNull();
       cleanup();

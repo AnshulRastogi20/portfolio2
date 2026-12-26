@@ -68,7 +68,7 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **Tell products apart by the order's `offer` note, never by price.** `one-chat`, `reel-factory` and the agency's `copy-my-ai-setup` all cost 1900 USD cents on the same account. The hourly catch-up's `listCapturedPayments` picks the offer by price today, so it must be changed for these.
 - **Meta:** the Purchase goes to dataset 1824206505534137, only when the order carries `fbp`, `fbc` or `fbclid`. The site adds those only while the visitor's tracking is on.
 - **The link in the email:** `https://www.sightofanshul.com/order?o=<product>&p=<payment id>&k=<key>`, where the key is the hex HMAC-SHA256 of `soa-order|<product>|<payment id>` under the Razorpay key secret.
-- **A pack upgrade** has `product_id: "pack-upgrade"` and the note `upgrade_of`; the CRM keeps the payment ids in it. It is one Purchase with what was really paid, and starts no follow-up emails.
+- **A pack upgrade** has `product_id: "pack-upgrade"` and the note `upgrade_of`; the CRM keeps the payment ids in it. It is one Purchase with what was really paid, and moves the buyer to the pack's follow-up emails ([below](#the-emails-after-a-sale)).
 - **`soa_upgrade_basis`** is a question, not a sale: `product_id`, `payment_id` and `order_key` (the `k` of that buyer's order link), `mail_key` (its `m`, when there is one), plus `test`. The answer is `{ basis: [{ product, payment_id }], packs: [payment ids], mailbox }`; 403 for a wrong key, 404 while the order is not filed.
 - **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off SIGHT's price if they later buy it. On the invoice, take it off the one-time part, not the monthly support. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
 - **`test: true`** comes only from the test shop (below). The CRM then checks the payment with its own copy of the test keys, marks everything it saves as a test, writes the link with the test shop's address, emails only the owner's own addresses, sends the Purchase only with a code from Meta's Test Events tab, and issues no numbered invoice.
@@ -85,13 +85,23 @@ The owner, 26 December 2026: the free call is pitched once people know us and ha
 
 Each offer shows only while it can be bought. The SIGHT film: [films.md](films.md#the-film-about-sight-on-the-order-page). The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=businesspack_buyer` (the product's id without hyphens, then `_buyer`) and an anonymous code of the sale in `utm_term` (`buyerRef`).
 
-## After a One Chat sale
+## The emails after a sale
 
-- **Four emails over ten days** come from the CRM (`growth-intake/upsell.ts`, repo upnrunning-crm). They are off until the owner switches them on in the CRM: Mail, Mailboxes, "Emails after a purchase". They stop on a refund, an unsubscribe, a booked call or a reply.
+They come from the CRM (repo upnrunning-crm: `growth-intake/upsell.ts`, words in `upsellTexts.ts`, rule in its AGENTS.md). They are off until the owner switches them on there: Mail, Mailboxes, "Emails after a purchase".
+
+| They bought | Emails, counted from the payment |
+|---|---|
+| One of the six products | Up to four: getting started (day 1), the pack at their price (day 3), the First Job Call (day 6), SIGHT (day 10) |
+| The pack, or the upgrade | Up to three: getting started with the pack (day 1), the First Job Call (day 6), SIGHT (day 10) |
+| The First Job Call | One: SIGHT, a day after the call has ended. Nothing until a call is booked |
+
+- **Buying more later:** the pack, its upgrade or the call moves the buyer to that path while the SIGHT email is still to come. With the pack that can make five in total, later than ten days after the first purchase. A second single product starts nothing new. No email goes to the same buyer twice.
+- **Left out:** what the buyer already has (looked up by email address, by contact in the CRM and by the payments an upgrade counted), and an offer that is not on sale at that moment.
+- **They stop** on a refund of any purchase, an unsubscribe, a booked SIGHT call or a reply. Booking the First Job Call does not stop them.
 - **Unsubscribe:** `/unsubscribe?u=<token>` has the button, `POST /api/unsubscribe?u=<token>` does it, also for the mail app's own button. It needs no secret on the host.
 - **Order of release:** the CRM half (upnrunning-crm PR 260) goes live first. Until then nobody holds an unsubscribe link, and the button answers "did not go through" with an address to write to. Before the emails are switched on, open one real token on the live page and see it say "Stopped."
-- An upgrade to the pack neither stops these emails nor starts them again.
-- The privacy page and the order page say all this. If the emails change, change both.
+- **Order of release for every product:** this rule is on the CRM branch `sight/buyer-emails-order`. The pages that describe it, and that branch, must both be live before the emails are switched on.
+- The order page (`emailsLine` in `src/pages/Order.tsx`) and the privacy page say which emails a buyer may get. If the emails change, change both.
 
 ## Settings (on the host, never in this repo: [hosting.md](hosting.md))
 
@@ -114,7 +124,7 @@ All of these, then one change that sets both switches:
 2. The CRM half is live, so the buyer gets the email that `/delivery` promises.
 3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
 4. For `business-pack`: the owner has accepted the guide and all six products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
-5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout. The same goes for the emails after a One Chat sale: the UK and EU also want a chance to refuse them while buying, which the payment window does not offer yet.
+5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout. The same goes for the emails after a sale: the UK and EU also want a chance to refuse them while buying, which the payment window does not offer yet.
 6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. With the pack on sale the upgrade is too, so the CRM must also know `pack-upgrade` (its migration `growth_pack_upgrade`). It refuses a payment it does not know. Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
 7. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
 

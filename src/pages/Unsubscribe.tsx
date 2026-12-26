@@ -59,7 +59,7 @@ const StopEmails = ({ token }: { token: string }) => {
   return (
     <>
       <Title>Stop these emails?</Title>
-      <p className="mt-7 text-lg leading-relaxed">You get them because you bought Run Your Company From One Chat. What you bought keeps working either way.</p>
+      <p className="mt-7 text-lg leading-relaxed">You get them because you bought something from me on this site. What you bought keeps working either way.</p>
       <button type="button" className="btn btn-main mt-9" disabled={state === "working"} onClick={() => void stop()}>
         Stop these emails
       </button>

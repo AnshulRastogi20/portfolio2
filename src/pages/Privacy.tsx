@@ -154,11 +154,23 @@ const Privacy = () => (
         newsletter.
         {productForSale("business-pack").checkoutUrl && " To lower the price of the pack for you, I look up what was already bought with your email address."}
       </p>
+      <p className="mb-3">
+        <strong className="text-foreground">Emails after you buy.</strong> I may send you a few. Which ones depends on what you bought:
+      </p>
+      <ul className="list-disc pl-5 space-y-2 mb-4">
+        <li>One of the six products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT.</li>
+        <li>The pack: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.</li>
+        <li>The First Job Call: one about SIGHT, the day after your call.</li>
+      </ul>
       <p className="mb-4">
-        <strong className="text-foreground">Emails after you buy One Chat.</strong> I may send up to four over the ten days after you
-        buy Run Your Company From One Chat: two on getting it working, one about the First Job Call and one about SIGHT. Each has a link that
-        stops them. They also stop if you are refunded, book a call or reply. To know when to stop, I check my own mailbox and bookings. The links
-        to SIGHT in them, and on the order page of the pack or the call, carry a code for your order, not your name or email.
+        If you buy the pack after a single product, the pack's emails take over. Then it can be five in total, and later than ten days after
+        your first purchase. An offer that is not on sale is left out.
+      </p>
+      <p className="mb-4">
+        Each email has a link that stops them. They also stop if you are refunded for anything you bought here, book the free SIGHT call or
+        reply. To know when to stop, I check my own mailbox and bookings. I also look up what else was bought with your email address, or is
+        filed under you in my customer system, to leave out what you already have. The links to the First Job Call and SIGHT in the emails,
+        and to SIGHT on the order page of the pack or the call, carry a code for your order, not your name or email.
       </p>
       <p className="mb-4">
         <strong className="text-foreground">Meta.</strong> If analytics is on for you, Meta is also told that a sale
