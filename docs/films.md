@@ -6,7 +6,7 @@ These films are free to watch and also go on the owner's YouTube. The paid film 
 
 ## Adding a finished film
 
-Once only, before the first one: **let this site play from the library.** In Bunny, Stream, library "SIGHT VSL" (816938), Security, Allowed referrers, add `www.sightofanshul.com` and `soa.upnrunning0.workers.dev`. On 26 December 2026 both still got 403. It is a setting of the Bunny account; the key Sight holds is for the videos only. Check:
+**This site may play from the library** since 26 December 2026: `www.sightofanshul.com` and the test shop `soa.upnrunning0.workers.dev` both get the video, other sites get 403. The list is in Bunny, Stream, library "SIGHT VSL" (816938), Security, Allowed referrers. It is a setting of the Bunny account; the key Sight holds is for the videos only. Check:
 
 ```
 curl -s -o /dev/null -w "%{http_code}\n" -r 0-99 -e https://www.sightofanshul.com/ https://vz-a3b2d507-ba6.b-cdn.net/<video id>/play_720p.mp4
