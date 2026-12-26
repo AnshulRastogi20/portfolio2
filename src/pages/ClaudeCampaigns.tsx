@@ -48,6 +48,7 @@ const ClaudeCampaigns = () => {
   return (
     <>
       <PageTop
+        film={p.id}
         tone="on-amber"
         title="My first ads cost Rs 1,501."
         behind="Nobody bought."
