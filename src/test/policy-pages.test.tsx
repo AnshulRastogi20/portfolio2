@@ -132,6 +132,21 @@ describe("the pages a buyer needs", () => {
     }
   });
 
+  it("say on the privacy page which emails every buyer may get, when they stop and what is looked up", () => {
+    const text = textOf(Privacy);
+    for (const part of [
+      "Emails after you buy. I may send you a few.",
+      "One of the six products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT.",
+      "The pack: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.",
+      "The First Job Call: one about SIGHT, the day after your call.",
+      "it can be five in total, and later than ten days after your first purchase",
+      "An offer that is not on sale is left out.",
+      "refunded for anything you bought here, book the free SIGHT call or reply",
+      "I also look up what else was bought with your email address",
+    ]) expect(text).toContain(part);
+    expect(text).not.toContain("Emails after you buy One Chat");
+  });
+
   it("name the seller and how to reach him", () => {
     for (const Page of [Terms, RefundPolicy, Privacy, Contact]) {
       const text = textOf(Page);

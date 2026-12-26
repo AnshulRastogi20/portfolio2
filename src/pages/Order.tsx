@@ -202,6 +202,14 @@ const SightStep = ({ order, film }: { order: Open; film: ReturnType<typeof buyer
   );
 };
 
+/** Which emails may follow, by what was bought. The CRM sends them (docs/checkout.md, "The emails after a sale"): change both together. */
+const emailsLine = (id: OrderId): string => {
+  const stop = "Every one has a link that stops them.";
+  if (id === "live-call") return "I may also send you one email about SIGHT, the day after your call. It has a link that stops these emails.";
+  if (leadsToSight(id)) return `I may also send you up to three emails over about ten days: one on getting started, one about the First Job Call and one about SIGHT. ${stop}`;
+  return `I may also send you up to four emails over about ten days: one on getting started, one about ${BUSINESS_PACK.name}, one about the First Job Call and one about SIGHT. If you buy the pack later, its own emails take over from there. ${stop}`;
+};
+
 const Bought = ({ order, query }: { order: Open; query: string }) => {
   const isCall = order.product === "live-call";
   // Buyers of the pack or the call are led to SIGHT, everyone else to the pack. One main offer at a time.
@@ -245,11 +253,7 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
       {!isCall && <CallStep main={invested} />}
       {invested && <SightStep order={order} film={buyerFilm(order.product)} />}
 
-      {order.product === "one-chat" && (
-        <p className="mt-8 text-sm text-muted-foreground">
-          I may also send you up to four emails over ten days: two on getting this working, one about the First Job Call and one about SIGHT. Every one has a link that stops them.
-        </p>
-      )}
+      <p className="mt-8 text-sm text-muted-foreground">{emailsLine(order.product)}</p>
 
       <p className="mt-12 text-sm">
         <Link to="/" className="link">Back to the site</Link>

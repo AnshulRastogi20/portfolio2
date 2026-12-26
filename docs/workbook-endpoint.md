@@ -197,7 +197,7 @@ Still check it on a real phone before the announcement.
   which no longer exists. Delete it from the Supabase dashboard; nothing calls it.
 - `/unsubscribe` does not touch the course list. Socioverse owns that one and its emails carry
   the real one-click header; without a token the page says so and routes to you. Opened with a
-  token (`?u=`), it stops the emails that follow a One Chat purchase ([checkout.md](checkout.md)).
+  token (`?u=`), it stops the emails that follow a purchase ([checkout.md](checkout.md)).
 - Optional, so the newsletter box elsewhere on the site writes into Socioverse `leads`: set
   `SOCIOVERSE_SUPABASE_URL`, `SOCIOVERSE_SERVICE_KEY` and `SOCIOVERSE_TENANT_ID`
   (`b67b61a3-9ae2-45d4-9481-43f74b8add12`) as Supabase function secrets. Unset, consent is

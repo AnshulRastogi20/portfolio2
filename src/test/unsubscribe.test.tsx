@@ -27,6 +27,8 @@ describe("the unsubscribe page", () => {
     const calls = answer(200, { state: "stopped" });
     open("?u=tok-1");
     expect(calls).toEqual([]);
+    // Buyers of every product get these emails, not only of One Chat.
+    expect(screen.getByText(/because you bought something from me on this site/)).toBeVisible();
     await press();
     expect(calls).toEqual([["/api/unsubscribe?u=tok-1", "POST"]]);
     expect(screen.getByText("Stopped.")).toBeVisible();
