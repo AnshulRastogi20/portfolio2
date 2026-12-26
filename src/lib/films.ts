@@ -32,17 +32,25 @@ export const FILMS: Record<FilmId, Film | null> = {
   "ads-with-claude": null,
 };
 
-/** No chapters: on the order page the link to the free call stands directly under the film. */
-export type BuyerFilm = Omit<Film, "chapters">;
+/** No chapters: on the order page the link to the free call stands directly under the film. `captions: null` only when the subtitles are in the picture. */
+export type BuyerFilm = Omit<Film, "chapters" | "captions"> & { captions: string | null };
 export type BuyerFilmId = "business-pack" | "live-call";
+
+/** The free-call film of 24 December 2026: the owner's choice until the 2-minute buyer film is recorded. */
+const FREE_CALL_FILM: BuyerFilm = {
+  video: `${BUNNY}/7940baa8-3d49-42a5-94a9-3922469e770b/play_720p.mp4`,
+  poster: "/media/film-sight.webp",
+  seconds: 540,
+  captions: null,
+};
 
 /**
  * The film about SIGHT on a buyer's order page, for the two purchases that lead to the free SIGHT call: the pack and the First Job Call.
  * The two may be the same file. null: that order page shows no trace of a film. Never a price in it.
  */
 export const BUYER_FILMS: Record<BuyerFilmId, BuyerFilm | null> = {
-  "business-pack": null,
-  "live-call": null,
+  "business-pack": FREE_CALL_FILM,
+  "live-call": FREE_CALL_FILM,
 };
 
 /** Single-product orders are outside this film's audience. Their pack upgrade offer is a separate change. */

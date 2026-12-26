@@ -82,12 +82,13 @@ describe("the sales films", () => {
   });
 
   it("each finished one is complete: on Bunny, with its files in the site and chapters in order", () => {
-    const all: [string, (BuyerFilm & Partial<Film>) | null][] = [...Object.entries(real), ...Object.entries(BUYER_FILMS).map(([id, film]): [string, BuyerFilm | null] => [`sight ${id}`, film])];
+    const all: [string, (BuyerFilm & Partial<Pick<Film, "chapters">>) | null][] = [...Object.entries(real), ...Object.entries(BUYER_FILMS).map(([id, film]): [string, BuyerFilm | null] => [`sight ${id}`, film])];
     for (const [id, film] of all) {
       if (!film) continue;
       expect(film.video, id).toMatch(/^https:\/\/vz-a3b2d507-ba6\.b-cdn\.net\/[0-9a-f-]{36}\/play_\d+p\.mp4$/);
-      expect(film.captions, id).toMatch(/\.vtt$/);
-      for (const file of [film.poster, film.captions]) expect(existsSync(`public${file}`), `${id}: public${file}`).toBe(true);
+      // Only a buyer film may have its subtitles in the picture instead of a file.
+      if (film.captions !== null || !id.startsWith("sight ")) expect(film.captions, id).toMatch(/\.vtt$/);
+      for (const file of [film.poster, film.captions].filter((f) => f !== null)) expect(existsSync(`public${file}`), `${id}: public${file}`).toBe(true);
       const starts = (film.chapters ?? []).map(([start]) => start);
       expect(starts, id).toEqual([...new Set(starts)].sort((a, b) => a - b));
       expect(starts[0] ?? 0, id).toBe(0);

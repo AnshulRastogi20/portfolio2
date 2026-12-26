@@ -99,6 +99,13 @@ describe("the film about SIGHT on the order page", () => {
     }
   }, 60000);
 
+  it("has a subtitle track, or none when the subtitles are in the picture", async () => {
+    await open("live-call", { "live-call": made("live-call") });
+    expect(film()!.querySelectorAll("track")).toHaveLength(1);
+    await open("live-call", { "live-call": { ...made("live-call"), captions: null } });
+    expect(film()!.querySelectorAll("track")).toHaveLength(0);
+  });
+
   it("missing: no player, no Watch, no placeholder; the files work, and One Chat keeps the step it had", async () => {
     for (const id of [...BUYERS, ...SINGLE]) {
       await open(id);
