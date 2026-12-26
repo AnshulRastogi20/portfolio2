@@ -5,10 +5,11 @@ import { GET as download } from "../../api/pay/download.js";
 import { GET as offers } from "../../api/pay/offers.js";
 import { POST as makeOrder } from "../../api/pay/order.js";
 import { POST as testRefund } from "../../api/pay/test-refund.js";
+import { GET as upgrade } from "../../api/pay/upgrade.js";
 import { POST as verify } from "../../api/pay/verify.js";
 import { POST as unsubscribe } from "../../api/unsubscribe.js";
-import { CATALOGUE, currencyFor, onSale } from "../../server/pay/catalogue.js";
-import { orderNotes } from "../../server/pay/rules.js";
+import { CATALOGUE, currencyFor, onSale, SINGLES, upgradeMinor } from "../../server/pay/catalogue.js";
+import { countedNote, orderKey, orderNotes } from "../../server/pay/rules.js";
 import { PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
 import { refundLine } from "@/lib/saleTerms";
 
@@ -26,6 +27,9 @@ let razorpayDown: number;
 let busyFor: number;
 let asked: number;
 let crmStatus: number;
+/** What the CRM says a buyer may count (growth_pack_upgrade_basis there), and what it was asked. */
+let basis: { basis: { product: string; payment_id: string }[]; packs: string[]; mailbox?: boolean } | null;
+let basisAsked: Rec[];
 
 /** Changes the catalogue for one test; `asShipped` puts back what is in the file. */
 let undo: (() => void)[] = [];
@@ -51,6 +55,8 @@ beforeEach(() => {
   busyFor = 0;
   asked = 0;
   crmStatus = 200;
+  basis = null;
+  basisAsked = [];
   vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
   vi.stubEnv("RAZORPAY_KEY_SECRET", SECRET);
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "store-key");
@@ -70,6 +76,10 @@ beforeEach(() => {
       asked++;
       if (busyFor-- > 0) return reply({}, 429);
       if (razorpayDown) return reply({}, razorpayDown);
+      if (path.startsWith("/v1/orders?")) {
+        const receipt = new URLSearchParams(path.split("?")[1]).get("receipt");
+        return reply({ items: Object.values(orders).filter((o) => o.receipt === receipt) });
+      }
       const [, , kind, id, action] = path.split("/");
       if (kind === "orders" && init.method === "POST") {
         const o = { id: `order_${Object.keys(orders).length + 1}`, ...body, status: "created" };
@@ -85,6 +95,10 @@ beforeEach(() => {
       return payments[id] ? reply(payments[id]) : reply({}, 404);
     }
     if (path.endsWith("/growth-intake")) {
+      if (body.kind === "soa_upgrade_basis") {
+        basisAsked.push(body);
+        return basis ? reply({ mailbox: Boolean(body.mail_key), ...basis }) : reply({}, crmStatus === 200 ? 404 : crmStatus);
+      }
       crm.push({ key: (init.headers as Rec)["x-site-key"], ...body });
       return reply({}, crmStatus);
     }
@@ -199,6 +213,214 @@ describe("a sale, from order to file", () => {
   });
 });
 
+/** The pack for a buyer of single products (server/pay/upgrade.js). */
+describe("the pack upgrade", () => {
+  const PAY: Record<string, string> = Object.fromEntries(SINGLES.map((id, i) => [id, `pay_First0000${i}`]));
+  const link = (id: string, payment: string, secret = SECRET) => new URLSearchParams({ o: id, p: payment, k: orderKey(id, payment, secret) }).toString();
+  /** Paid orders of these products by one buyer. Gives the link of the first. */
+  function own(ids: string[], currency: "USD" | "INR" = "USD") {
+    for (const id of ids) payments[PAY[id]] = { id: PAY[id], order_id: `order_of_${id}`, amount: CATALOGUE[id].minor[currency], currency, status: "captured", refund_status: null, email: "buyer@example.com" };
+    basis = { basis: ids.map((product) => ({ product, payment_id: PAY[product] })), packs: [] };
+    return link(ids[0], PAY[ids[0]]);
+  }
+  const offer = async (from: string) => (await (await upgrade(get(`/api/pay/upgrade?${from}`))).json()).offer;
+  const order = (from: string | undefined, more: Rec = {}) => makeOrder(post("/api/pay/order", { product: "pack-upgrade", from, ...more }));
+  const no = async (from: string) => expect([await offer(from), (await order(from)).status]).toEqual([null, 409]);
+  /** Orders, pays and verifies an upgrade; gives its own link. */
+  async function buy(from: string, paymentId = "pay_Upgrade001") {
+    const o = (await (await order(from)).json()) as Rec;
+    payments[paymentId] = { id: paymentId, order_id: o.order_id, amount: o.amount, currency: o.currency, status: "captured", refund_status: null, email: "buyer@example.com" };
+    orders[o.order_id].status = "paid";
+    const res = await check({ product: "pack-upgrade", order_id: o.order_id, payment_id: paymentId, signature: sign(o.order_id, paymentId) });
+    return { status: res.status, link: String(((await res.json()) as Rec).order).split("?")[1] };
+  }
+
+  it.each([
+    [["comment-to-customer"], 6400, 580000],
+    [["one-chat"], 6000, 550000],
+    [["reel-factory"], 6000, 550000],
+    [["zero-to-50"], 6000, 550000],
+    [["ai-product"], 5400, 490000],
+    [["ads-with-claude"], 5400, 490000],
+    [["one-chat", "ads-with-claude"], 3500, 320100],
+    // $79 less $69 would be $10.
+    [["one-chat", "ai-product", "ads-with-claude"], 1500, 139900],
+    [["one-chat", "ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"], 1500, 139900],
+  ])("for a buyer of %j costs the pack less what they cost, and never under the floor", async (ids, usd, inr) => {
+    for (const [currency, amount] of [["USD", usd], ["INR", inr]] as const) {
+      const made = (await (await order(own(ids, currency), { currency: currency === "USD" ? "INR" : "USD", amount: 1 })).json()) as Rec;
+      expect([made.amount, made.currency]).toEqual([amount, currency]);
+      orders = {};
+    }
+  });
+
+  it("one product and its upgrade always add up to the price of the pack, in both currencies", () => {
+    expect(SINGLES).toHaveLength(6);
+    for (const id of SINGLES) for (const c of ["USD", "INR"] as const) expect(CATALOGUE[id].minor[c] + upgradeMinor([id], c), `${id} ${c}`).toBe(CATALOGUE["business-pack"].minor[c]);
+  });
+
+  it("is offered to the order link with a price and a count, and never says which other products were bought", async () => {
+    const from = own(["one-chat", "ads-with-claude"], "INR");
+    expect(await offer(from)).toEqual({ price: "Rs 3,201", pack: "Rs 7,199", singles: "Rs 3,998", least: false, count: 2, usd: 35, mailbox: false });
+    expect(await offer(`${from}&m=from-the-email`)).toMatchObject({ mailbox: true });
+    expect(basisAsked[1]).toMatchObject({ mail_key: "from-the-email" });
+    expect(await offer(own(["one-chat", "ai-product", "ads-with-claude"]))).toMatchObject({ price: "$15", least: true });
+    expect(basisAsked[0]).toEqual({ kind: "soa_upgrade_basis", product_id: "one-chat", payment_id: PAY["one-chat"], order_key: orderKey("one-chat", PAY["one-chat"], SECRET) });
+  });
+
+  it("needs a good order link: none, a wrong key, or the link of another product ask nobody anything", async () => {
+    own(["one-chat"]);
+    for (const from of ["", "o=one-chat&p=" + PAY["one-chat"], link("one-chat", PAY["one-chat"], "other"), link("one-chat", PAY["one-chat"]).replace("one-chat", "ai-product")]) await no(from);
+    expect((await order(undefined)).status).toBe(409);
+    expect(basisAsked).toEqual([]);
+    expect(orders).toEqual({});
+  });
+
+  it("is not there for a refunded order, a pack, a call or an upgrade", async () => {
+    const from = own(["one-chat"]);
+    payments[PAY["one-chat"]].status = "refunded";
+    await no(from);
+    for (const id of ["business-pack", "live-call", "pack-upgrade"]) {
+      payments.pay_Other0001 = { id: "pay_Other0001", order_id: "order_x", currency: "USD", status: "captured" };
+      orders.order_x = { id: "order_x", notes: { upgrade_of: countedNote([{ product: "one-chat", payment_id: PAY["ai-product"] }]) } };
+      payments[PAY["ai-product"]] = { id: PAY["ai-product"], status: "captured" };
+      await no(link(id, "pay_Other0001"));
+    }
+    expect(basisAsked).toEqual([]);
+  });
+
+  it("is not there for a buyer who holds a pack, and is again once that pack was refunded", async () => {
+    const from = own(["one-chat"]);
+    basis!.packs = ["pay_ThePack01"];
+    payments.pay_ThePack01 = { id: "pay_ThePack01", status: "captured" };
+    await no(from);
+    payments.pay_ThePack01.refund_status = "full";
+    expect((await offer(from)).price).toBe("$60");
+  });
+
+  it("counts no refunded purchase, even when the CRM has not heard of the refund", async () => {
+    const from = own(["one-chat", "ads-with-claude"]);
+    payments[PAY["ads-with-claude"]].refund_status = "full";
+    expect(await offer(from)).toMatchObject({ price: "$60", count: 1 });
+  });
+
+  it("is not there when an earlier upgrade used this purchase, or the CRM does not know the order yet", async () => {
+    const from = own(["one-chat"]);
+    basis = { basis: [{ product: "ai-product", payment_id: PAY["ai-product"] }], packs: [] };
+    payments[PAY["ai-product"]] = { id: PAY["ai-product"], status: "captured" };
+    await no(from);
+    basis = null;
+    await no(from);
+  });
+
+  it("no answer from the CRM or Razorpay makes no order, and the files stay open", async () => {
+    const from = own(["one-chat"]);
+    basis = null;
+    crmStatus = 500;
+    expect([(await upgrade(get(`/api/pay/upgrade?${from}`))).status, (await order(from)).status]).toEqual([502, 502]);
+    expect((await access(get(`/api/pay/access?${from}`))).status).toBe(200);
+    own(["one-chat"]);
+    razorpayDown = 503;
+    await no(from);
+    expect(orders).toEqual({});
+  });
+
+  it("is hidden and refused while the pack is not on sale, whatever else is", async () => {
+    asShipped();
+    set(CATALOGUE["one-chat"], "sellable", true);
+    const from = own(["one-chat"]);
+    set(CATALOGUE["business-pack"], "sellable", false);
+    await no(from);
+    expect([basisAsked, orders]).toEqual([[], {}]);
+    set(CATALOGUE["business-pack"], "sellable", true);
+    expect((await offer(from)).price).toBe("$60");
+  });
+
+  it("two open windows get the same order, and a paid one ends the offer before the CRM knows", async () => {
+    const from = own(["one-chat"]);
+    const ids = [];
+    for (let i = 0; i < 2; i++) ids.push(((await (await order(from)).json()) as Rec).order_id);
+    expect(ids[0]).toBe(ids[1]);
+    // Another answer about tracking, or another price, is another order.
+    expect(((await (await order(from, { fbp: "fb.1.1.2" })).json()) as Rec).order_id).not.toBe(ids[0]);
+    expect(((await (await order(own(["one-chat", "zero-to-50"]))).json()) as Rec).amount).toBe(4100);
+    own(["one-chat"]);
+    orders[ids[0]].status = "paid";
+    await no(from);
+  });
+
+  it("paid: the pack's files open, and the CRM hears of its own product with its real value and what it counted", async () => {
+    const { status, link: mine } = await buy(own(["one-chat", "ads-with-claude"]));
+    expect(status).toBe(200);
+    expect(crm).toHaveLength(1);
+    expect(crm[0]).toMatchObject({
+      kind: "soa_payment", product_id: "pack-upgrade", offer: "soa-pack-upgrade", amount_minor: 3500, currency: "USD", purchase_event_id: "purchase-pay_Upgrade001",
+      upgrade_of: `one-chat:${PAY["one-chat"]},ads-with-claude:${PAY["ads-with-claude"]}`,
+    });
+    const page = await (await access(get(`/api/pay/access?${mine}`))).json();
+    expect([page.state, page.product, page.files.length]).toEqual(["open", "pack-upgrade", 1]);
+    expect((await download(get(`/api/pay/download?${mine}&f=pack`))).status).toBe(302);
+    expect(signed).toEqual(CATALOGUE["business-pack"].files.map((f) => `/storage/v1/object/sign/paid-products/${f.path}`));
+  });
+
+  it("a payment is refused when its order was not at the price its purchases give", async () => {
+    const from = own(["one-chat"]);
+    const o = (await (await order(from)).json()) as Rec;
+    const proof = { product: "pack-upgrade", order_id: o.order_id, payment_id: "pay_Upgrade001", signature: sign(o.order_id, "pay_Upgrade001") };
+    const good = { ...orders[o.order_id] };
+    const wrong: Rec[] = [{ amount: 100 }, { notes: { ...good.notes, upgrade_of: undefined } }, { notes: { ...good.notes, upgrade_of: `one-chat:${PAY["one-chat"]},one-chat:${PAY["one-chat"]}` } }, { notes: { ...good.notes, offer: "soa-business-pack" } }, { currency: "EUR" }];
+    for (const change of wrong) {
+      orders[o.order_id] = { ...good, ...change };
+      payments.pay_Upgrade001 = { id: "pay_Upgrade001", order_id: o.order_id, amount: 6000, currency: "USD", status: "captured", ...(change.amount ? { amount: change.amount } : {}), ...(change.currency ? { currency: change.currency } : {}) };
+      expect((await check(proof)).status).toBe(400);
+    }
+    // The pack itself is not sold at the upgrade's price either.
+    orders[o.order_id] = { ...good, notes: { offer: "soa-business-pack" } };
+    expect((await check({ ...proof, product: "business-pack" })).status).toBe(400);
+    expect(crm).toEqual([]);
+  });
+
+  describe("refunds", () => {
+    const state = async (q: string, file: string) => [(await (await access(get(`/api/pay/access?${q}`))).json()).state, (await download(get(`/api/pay/download?${q}&f=${file}`))).status];
+
+    it("of the upgrade closes only the pack, and the purchase it counted is not used again", async () => {
+      const from = own(["one-chat"]);
+      const { link: mine } = await buy(from);
+      payments.pay_Upgrade001.refund_status = "full";
+      expect(await state(mine, "pack")).toEqual(["refunded", 403]);
+      expect(await state(from, "setup")).toEqual(["open", 302]);
+      await no(from);
+    });
+
+    it("of a product that lowered its price closes the pack too, any one of them; a part refund does not", async () => {
+      const from = own(["one-chat", "ads-with-claude"]);
+      const { link: mine } = await buy(from);
+      payments[PAY["ads-with-claude"]].refund_status = "partial";
+      expect(await state(mine, "pack")).toEqual(["open", 302]);
+      payments[PAY["ads-with-claude"]].refund_status = "full";
+      expect(await state(mine, "pack")).toEqual(["linked", 403]);
+      expect(await state(from, "setup")).toEqual(["open", 302]);
+    });
+
+    it("cannot be read while Razorpay is down: the buyer is let in, as with every order", async () => {
+      const { link: mine } = await buy(own(["one-chat"]));
+      razorpayDown = 503;
+      expect(await state(mine, "pack")).toEqual(["open", 302]);
+    });
+  });
+
+  it("its order holds no more than Razorpay's 15 notes of 256 characters, with everything on it", async () => {
+    const everything = Object.fromEntries(["event_id", "landing_path", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "ad_id", "adset_id", "campaign_id", "fbclid", "fbp", "fbc"].map((k) => [k, "x".repeat(200)]));
+    const o = (await (await order(own([...SINGLES]), everything)).json()) as Rec;
+    const notes = Object.values(orders[o.order_id].notes as Record<string, string>);
+    expect(notes.length).toBeLessThanOrEqual(15);
+    expect(Math.max(...notes.map((n) => n.length))).toBeLessThanOrEqual(256);
+    expect(orders[o.order_id].receipt.length).toBeLessThanOrEqual(40);
+    // The longest payment id Razorpay makes today has 18 characters.
+    expect(countedNote(SINGLES.map((product) => ({ product, payment_id: "pay_" + "A".repeat(14) }))).length).toBeLessThanOrEqual(256);
+  });
+});
+
 /** The live build at any other address: pretend money only (docs/checkout.md). */
 describe("the test shop", () => {
   const TEST = "https://soa.upnrunning0.workers.dev";
@@ -235,6 +457,26 @@ describe("the test shop", () => {
       expect((await access(get(`/api/pay/access?${query}`))).status).toBe(403);
     },
   );
+
+  it("sells the pack upgrade for pretend money while the pack is on sale nowhere, and says so to the CRM", async () => {
+    const first = "pay_TESTFIRST1";
+    payments[first] = { id: first, order_id: "order_first", amount: 169900, currency: "INR", status: "captured", refund_status: null };
+    basis = { basis: [{ product: "one-chat", payment_id: first }], packs: [] };
+    const from = new URLSearchParams({ o: "one-chat", p: first, k: orderKey("one-chat", first, "pretend") }).toString();
+    expect((await (await upgrade(there(`/api/pay/upgrade?${from}`))).json()).offer).toMatchObject({ price: "Rs 5,500", count: 1 });
+    expect(basisAsked[0]).toMatchObject({ test: true });
+    const order = await (await makeOrder(there("/api/pay/order", { product: "pack-upgrade", from }))).json();
+    expect([order.amount, order.currency, order.key_id]).toEqual([550000, "INR", "rzp_test_x"]);
+    payments.pay_TESTUPGR1 = { id: "pay_TESTUPGR1", order_id: order.order_id, amount: 550000, currency: "INR", status: "captured", refund_status: null };
+    const proof = { product: "pack-upgrade", order_id: order.order_id, payment_id: "pay_TESTUPGR1", signature: sign(order.order_id, "pay_TESTUPGR1", "pretend") };
+    const { order: link } = await (await verify(there("/api/pay/verify", proof))).json();
+    expect(crm[0]).toMatchObject({ test: true, product_id: "pack-upgrade", amount_minor: 550000, upgrade_of: `one-chat:${first}` });
+    const query = link.split("?")[1];
+    expect((await download(there(`/api/pay/download?${query}&f=pack`))).status).toBe(302);
+    expect(signed).toEqual(["/storage/v1/object/sign/paid-products/test/test-file.txt"]);
+    // The same pretend link means nothing on the live site.
+    expect((await (await upgrade(get(`/api/pay/upgrade?${from}`))).json()).offer).toBeNull();
+  });
 
   it("is the only place pretend money works, and never takes real money", async () => {
     const opened = async (request: Request) => (await (await offers(request)).json()) as Rec;

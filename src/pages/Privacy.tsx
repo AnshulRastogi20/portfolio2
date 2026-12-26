@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { PolicyPage, PolicySection as Section, SellerDetails, SellerEmail } from "@/components/PolicyPage";
 import { SITE } from "@/lib/data";
 import { BUYER_FILMS, FILMS } from "@/lib/films";
-import { PAYMENT_OPEN } from "@/lib/productsForSale";
+import { PAYMENT_OPEN, productForSale } from "@/lib/productsForSale";
 import { askAgain } from "@/tracking";
 import { MARKETING_CONSENT_WORDING } from "./Workbook";
 
@@ -152,12 +152,13 @@ const Privacy = () => (
         I use this to send your files or booking link, answer you, make refunds, issue invoices and keep my accounts. Orders
         sit in my own customer system, on Supabase, and call bookings sit in Socioverse. My accountant sees the invoices. Paying does not put you on the
         newsletter.
+        {productForSale("business-pack").checkoutUrl && " To lower the price of the pack for you, I look up what was already bought with your email address."}
       </p>
       <p className="mb-4">
         <strong className="text-foreground">Emails after you buy One Chat.</strong> I may send up to four over the ten days after you
         buy Run Your Company From One Chat: two on getting it working, one about the First Job Call and one about SIGHT. Each has a link that
         stops them. They also stop if you are refunded, book a call or reply. To know when to stop, I check my own mailbox and bookings. The links
-        to SIGHT in them, and on your order page, carry a code for your order, not your name or email.
+        to SIGHT in them, and on the order page of the pack or the call, carry a code for your order, not your name or email.
       </p>
       <p className="mb-4">
         <strong className="text-foreground">Meta.</strong> If analytics is on for you, Meta is also told that a sale

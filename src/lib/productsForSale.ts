@@ -2,6 +2,11 @@ import type { TrackedProduct } from "@/tracking/track";
 
 export type ProductId = "one-chat" | "ai-product" | "reel-factory" | "comment-to-customer" | "zero-to-50" | "ads-with-claude" | "business-pack" | "live-call";
 
+/** The pack for a buyer of single products, at its price less theirs. Only the server knows that price (server/pay/upgrade.js), so it is not in the list below. */
+export const PACK_UPGRADE = "pack-upgrade";
+/** Everything an order can be for. */
+export type OrderId = ProductId | typeof PACK_UPGRADE;
+
 /**
  * What is sold on this site. Ids are the product routes; the server Purchase uses the same ids (docs/tracking/server-purchase.md).
  *

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { FILMS, type BuyerFilm, type Film, type FilmId } from "@/lib/films";
-import type { ProductId } from "@/lib/productsForSale";
+import type { OrderId } from "@/lib/productsForSale";
 import { trackFilm } from "@/tracking";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** `kind` is the film's name in the site's counts (tracking/track.ts). */
-export const Player = ({ id, film, kind, label }: { id: ProductId; film: BuyerFilm & Partial<Pick<Film, "chapters">>; kind: "sales film" | "buyer film"; label: string }) => {
+export const Player = ({ id, film, kind, label }: { id: OrderId; film: BuyerFilm & Partial<Pick<Film, "chapters">>; kind: "sales film" | "buyer film"; label: string }) => {
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   useEffect(() => trackFilm(video.current!, kind, id), [id, kind]);

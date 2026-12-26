@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { BuyerFilm, BuyerFilmId } from "@/lib/films";
-import type { ProductId } from "@/lib/productsForSale";
 
 /** The film about SIGHT on the buyer's own page (/order): where it stands, whose file plays, and what is counted. */
 interface Row {
@@ -11,8 +10,8 @@ interface Row {
   referrer: string | null;
   props: Record<string, unknown>;
 }
-const BUYERS: BuyerFilmId[] = ["business-pack", "live-call"];
-const SINGLE: ProductId[] = ["one-chat", "ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
+const INVESTED = ["business-pack", "pack-upgrade", "live-call"];
+const SINGLES = ["one-chat", "ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
 /** The part of the address that opens the files. */
 const OPENER = "abc-opens-the-files";
 let rows: Row[];
@@ -52,7 +51,7 @@ afterEach(() => {
 });
 
 /** A fresh load of the buyer's own link, as after paying, with only these films set. */
-async function open(product: string, films: Partial<Record<BuyerFilmId, BuyerFilm>> = {}, answer: typeof access = bought(product)) {
+async function open(product: string, films: Partial<Record<BuyerFilmId | "shared", BuyerFilm>> = {}, answer: typeof access = bought(product)) {
   cleanup();
   vi.resetModules();
   delete (window as never as { fbq?: unknown }).fbq;
@@ -60,7 +59,7 @@ async function open(product: string, films: Partial<Record<BuyerFilmId, BuyerFil
   const path = `/order?o=${product}&p=pay_1&k=${OPENER}`;
   window.history.replaceState(null, "", path);
   const { BUYER_FILMS } = await import("@/lib/films");
-  for (const id of Object.keys(BUYER_FILMS) as BuyerFilmId[]) BUYER_FILMS[id] = films[id] ?? null;
+  for (const id of Object.keys(BUYER_FILMS) as (BuyerFilmId | "shared")[]) BUYER_FILMS[id] = films[id] ?? null;
   const { Tracking } = await import("@/tracking");
   const { default: Order } = await import("@/pages/Order");
   await act(async () => void render(<MemoryRouter initialEntries={[path]}><Tracking /><Order /></MemoryRouter>));
@@ -83,10 +82,10 @@ const click = (link: HTMLElement) => {
 const clickCall = () => click(callLinks()[0]);
 
 describe("the film about SIGHT on the order page", () => {
-  it("set: files first, then the film, then the free call directly under it, for the pack and the First Job Call", async () => {
-    for (const id of BUYERS) {
-      await open(id, { "business-pack": made("business-pack"), "live-call": made("live-call") });
-      expect(film()!.getAttribute("src"), id).toBe(`https://films.test/${id}.mp4`);
+  it("set: files first, then the film, then the free call directly under it, for buyers of the pack and the call", async () => {
+    for (const id of INVESTED) {
+      await open(id, { shared: made("shared") });
+      expect(film()!.getAttribute("src"), id).toBe("https://films.test/shared.mp4");
       expect(film()!.autoplay, id).toBe(false);
       expect(callLinks(), id).toHaveLength(1);
       const [call] = callLinks();
@@ -100,49 +99,56 @@ describe("the film about SIGHT on the order page", () => {
   }, 60000);
 
   it("has a subtitle track, or none when the subtitles are in the picture", async () => {
-    await open("live-call", { "live-call": made("live-call") });
+    await open("live-call", { shared: made("shared") });
     expect(film()!.querySelectorAll("track")).toHaveLength(1);
-    await open("live-call", { "live-call": { ...made("live-call"), captions: null } });
+    await open("live-call", { shared: { ...made("shared"), captions: null } });
     expect(film()!.querySelectorAll("track")).toHaveLength(0);
   });
 
-  it("missing: no player, no Watch, no placeholder; the files work, and One Chat keeps the step it had", async () => {
-    for (const id of [...BUYERS, ...SINGLE]) {
+  it("missing: no player, no Watch, no placeholder; the files work, and the step is there to read", async () => {
+    for (const id of INVESTED) {
       await open(id);
       expect(film(), id).toBeNull();
       expect(document.querySelector('[data-place="buyer film"]'), id).toBeNull();
       expect(screen.queryByRole("button"), id).toBeNull();
       expect(document.body.textContent, id).not.toMatch(/coming soon/i);
       expect(file().getAttribute("href"), id).toBe(`/api/pay/download?o=${id}&p=pay_1&k=${OPENER}&f=a`);
-      expect(callLinks(), id).toHaveLength(id === "one-chat" ? 1 : 0);
+      expect(callLinks(), id).toHaveLength(1);
     }
   }, 60000);
 
-  it("is never on the order of a single product, even when both buyer films are configured", async () => {
-    for (const id of SINGLE) {
-      await open(id, { "business-pack": made("business-pack"), "live-call": made("live-call") });
-      expect(file(), id).toBeVisible();
-      expect(film(), id).toBeNull();
-      expect(callLinks(), id).toHaveLength(id === "one-chat" ? 1 : 0);
-    }
+  it("never on the page of a single product, film or not: SIGHT comes after the pack", async () => {
+    for (const id of SINGLES)
+      for (const films of [{}, { shared: made("shared") }]) {
+        await open(id, films);
+        expect(file(), id).toBeVisible();
+        expect([film(), callLinks().length], id).toEqual([null, 0]);
+      }
   }, 60000);
 
-  it("comes after the booking a First Job Call buyer paid for", async () => {
-    const paid = bought("live-call");
-    await open("live-call", { "live-call": made("live-call") }, { ...paid, body: { ...paid.body, booking: "https://book.test/" } });
-    expect(follows(screen.getByRole("link", { name: "Pick a time" }), film()!)).toBe(true);
+  it("plays the product's own file, and the shared one for a product without", async () => {
+    const films = { shared: made("shared"), "business-pack": made("business-pack") };
+    for (const id of ["business-pack", "pack-upgrade"]) {
+      await open(id, films);
+      expect(film()!.getAttribute("src"), id).toBe("https://films.test/business-pack.mp4");
+    }
+    await open("live-call", films);
+    expect(film()!.getAttribute("src")).toBe("https://films.test/shared.mp4");
+    await open("live-call", { "business-pack": made("business-pack") });
+    expect(film()).toBeNull();
   });
 
   it("is not on a refunded order or a broken link", async () => {
-    for (const state of ["refunded", "invalid"]) {
-      await open("business-pack", { "business-pack": made("business-pack") }, { status: 403, body: { state } });
+    const films = { shared: made("shared") };
+    for (const state of ["refunded", "linked", "invalid"]) {
+      await open("business-pack", films, { status: 403, body: { state } });
       expect(screen.getByRole("heading", { level: 1 }), state).toBeVisible();
       expect([film(), callLinks().length], state).toEqual([null, 0]);
     }
   });
 
   it("counts the play and the call click with the product, and never the address or Meta", async () => {
-    await open("business-pack", { "business-pack": made("business-pack") });
+    await open("business-pack", { shared: made("shared") });
     fireEvent.click(screen.getByRole("button", { name: "Watch 2:00" }));
     clickCall();
     // Any other click on this page stays uncounted.
@@ -156,15 +162,15 @@ describe("the film about SIGHT on the order page", () => {
     expect((window as never as { fbq?: unknown }).fbq).toBeUndefined();
   });
 
-  it("counts One Chat's call click also without a film", async () => {
-    await open("one-chat");
+  it("counts the call click also without a film", async () => {
+    await open("pack-upgrade");
     clickCall();
-    expect(sent().map((r) => [r.event, r.props.product])).toEqual([["link_click", "one-chat"]]);
+    expect(sent().map((r) => [r.event, r.props.product])).toEqual([["link_click", "pack-upgrade"]]);
   });
 
   it("counts nothing where the law asks first, or after a no", async () => {
     const tryAll = async () => {
-      await open("business-pack", { "business-pack": made("business-pack") });
+      await open("business-pack", { shared: made("shared") });
       fireEvent.click(screen.getByRole("button", { name: /^Watch/ }));
       clickCall();
       return sent();

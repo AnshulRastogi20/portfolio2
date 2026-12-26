@@ -1,5 +1,5 @@
 import type { CATALOG } from "./catalog";
-import type { ProductId } from "./productsForSale";
+import { PACK_UPGRADE, type OrderId } from "./productsForSale";
 
 export interface Film {
   /** The MP4 on Bunny: `${BUNNY}/<video id>/play_720p.mp4`. Never a file in this repo. */
@@ -36,22 +36,22 @@ export const FILMS: Record<FilmId, Film | null> = {
 export type BuyerFilm = Omit<Film, "chapters" | "captions"> & { captions: string | null };
 export type BuyerFilmId = "business-pack" | "live-call";
 
-/** The free-call film of 24 December 2026: the owner's choice until the 2-minute buyer film is recorded. */
-const FREE_CALL_FILM: BuyerFilm = {
-  video: `${BUNNY}/7940baa8-3d49-42a5-94a9-3922469e770b/play_720p.mp4`,
-  poster: "/media/film-sight.webp",
-  seconds: 540,
-  captions: null,
-};
-
 /**
- * The film about SIGHT on a buyer's order page, for the two purchases that lead to the free SIGHT call: the pack and the First Job Call.
- * The two may be the same file. null: that order page shows no trace of a film. Never a price in it.
+ * The film about SIGHT on a buyer's order page. Only buyers of the pack or the First Job Call see it (owner, 26 December 2026): SIGHT is
+ * for people who know the work by then, so a single product's page never has it. A product without its own file plays `shared`, and while
+ * that is null too, the page shows no trace of a film. Never a price in it.
  */
-export const BUYER_FILMS: Record<BuyerFilmId, BuyerFilm | null> = {
-  "business-pack": FREE_CALL_FILM,
-  "live-call": FREE_CALL_FILM,
+export const BUYER_FILMS: Record<BuyerFilmId | "shared", BuyerFilm | null> = {
+  // The 9-minute free-call film of 24 December 2026: the owner's choice until the 2-minute buyer film is recorded.
+  shared: { video: `${BUNNY}/7940baa8-3d49-42a5-94a9-3922469e770b/play_720p.mp4`, poster: "/media/film-sight.webp", seconds: 540, captions: null },
+  "business-pack": null,
+  "live-call": null,
 };
 
-/** Single-product orders are outside this film's audience. Their pack upgrade offer is a separate change. */
-export const buyerFilm = (id: ProductId): BuyerFilm | null => (id === "business-pack" || id === "live-call" ? BUYER_FILMS[id] : null);
+/** Whose order page leads to SIGHT. An upgrade is the pack. */
+const sightStepOf = (id: OrderId): BuyerFilmId | null => (id === "business-pack" || id === PACK_UPGRADE ? "business-pack" : id === "live-call" ? id : null);
+export const leadsToSight = (id: OrderId): boolean => sightStepOf(id) !== null;
+export const buyerFilm = (id: OrderId): BuyerFilm | null => {
+  const film = sightStepOf(id);
+  return film && (BUYER_FILMS[film] ?? BUYER_FILMS.shared);
+};
