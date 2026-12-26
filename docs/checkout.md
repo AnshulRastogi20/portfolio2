@@ -62,6 +62,8 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 
 While one is missing, or a key is of the wrong kind for its address, every product reads as not on sale there and the order route answers 503.
 
+**Are the keys good?** `GET /api/pay/health` asks Razorpay to list one order and answers `mode` (`live` or `test`), `accepted`, Razorpay's `status` (null: no usable keys, or no answer) and `checked_at`. It makes no order, moves no money and shows no key or order. Each running copy of the site keeps its answer for a minute. Open it after changing a key: on the live site it must say `live`, `true`, `200`.
+
 ## Putting a product on sale
 
 All of these, then one change that sets both switches:
