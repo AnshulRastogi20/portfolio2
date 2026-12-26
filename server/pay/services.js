@@ -84,6 +84,25 @@ export async function tellCrm(payload) {
   return outcome;
 }
 
+/**
+ * What the holder of this order link may count towards the pack: their unrefunded single products that no upgrade has used, the oldest first,
+ * and the packs they hold. The CRM looks under the payment's email address. Null while it has not filed the order yet.
+ * @returns {Promise<{ basis: { product: string, payment_id: string }[], packs: string[] } | null>}
+ */
+export async function countable(product, paymentId, orderKey, test) {
+  const res = await fetch(env("GROWTH_INTAKE_URL") ?? INTAKE, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-site-key": env("SITE_INTAKE_KEY") ?? "" },
+    body: JSON.stringify({ kind: "soa_upgrade_basis", product_id: product, payment_id: paymentId, order_key: orderKey, ...(test ? { test } : {}) }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`the CRM answered ${res.status} to a pack upgrade`);
+  const { basis, packs } = await res.json();
+  if (!Array.isArray(basis) || !Array.isArray(packs)) throw new Error("the CRM sent no list for a pack upgrade");
+  return { basis, packs };
+}
+
 const STORE = "https://ddpubhkgcbcwncyeebzc.supabase.co/storage/v1";
 const LINK_SECONDS = 300;
 

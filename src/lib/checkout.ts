@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { productForSale, type ProductId } from "@/lib/productsForSale";
+import { productForSale, type OrderId, type ProductId } from "@/lib/productsForSale";
 import { orderTags } from "@/tracking/attribution";
 import { newId, track, trackingOn } from "@/tracking/track";
 
@@ -21,7 +21,7 @@ interface RazorpayFailure {
 type RazorpayCtor = new (options: Record<string, unknown>) => { open: () => void; on: (event: string, cb: (r?: RazorpayFailure) => void) => void };
 const razorpayWindow = () => (window as unknown as { Razorpay?: RazorpayCtor }).Razorpay;
 
-export const buyPath = (id: ProductId) => `/buy/${id}`;
+export const buyPath = (id: OrderId) => `/buy/${id}`;
 
 let script: Promise<void> | null = null;
 function loadWindow(): Promise<void> {
@@ -105,22 +105,76 @@ export function useBuyAddress(id: ProductId): string | null {
   return checkoutUrl ?? (test && offers?.[id]?.open ? buyPath(id) : null);
 }
 
+/** The pack for this buyer: its price, the pack's own, what their products cost on their own and how many count. `least`: the price cannot go lower. */
+export interface PackOffer {
+  price: string;
+  pack: string;
+  singles: string;
+  least: boolean;
+  count: number;
+  /** The price in dollars, for the statistics. */
+  usd: number;
+}
+
+/** Asks the server for the pack's price with a buyer's order link. No answer counts as no offer. */
+export function usePackOffer(order: string | null): { offer: PackOffer | null; loading: boolean; failed: boolean } {
+  const [state, setState] = useState<{ offer: PackOffer | null; loading: boolean; failed: boolean }>({ offer: null, loading: order !== null, failed: false });
+  useEffect(() => {
+    if (order === null) return;
+    let gone = false;
+    fetch(`/api/pay/upgrade?${order}`, { cache: "no-store" })
+      .then(async (r) => {
+        const { offer } = (await r.json()) as { offer?: PackOffer | null };
+        if (!r.ok) throw new Error("no answer");
+        return offer ?? null;
+      })
+      .then(
+        (offer) => !gone && setState({ offer, loading: false, failed: false }),
+        () => !gone && setState({ offer: null, loading: false, failed: true }),
+      );
+    return () => {
+      gone = true;
+    };
+  }, [order]);
+  return state;
+}
+
+/**
+ * The order link an upgrade starts from, handed from the order page to /buy/pack-upgrade. In this browser's storage and never in that page's
+ * address, which the trackers read. The browser already keeps the link of every order made in it the same way.
+ */
+const UPGRADE_FROM = "soa.upgrade";
+export function keepUpgradeFrom(order: string) {
+  try {
+    localStorage.setItem(UPGRADE_FROM, order);
+  } catch {
+    // Blocked storage: the checkout then says to open it from the order page.
+  }
+}
+export function upgradeFrom(): string | null {
+  try {
+    return localStorage.getItem(UPGRADE_FROM);
+  } catch {
+    return null;
+  }
+}
+
 /** A payment this browser knows of. `order` is the buyer's own link, once the server has checked the payment. */
 interface Kept {
   r: RazorpayResponse;
   order?: string;
 }
-const keyOf = (id: ProductId) => `soa.order.${id}`;
+const keyOf = (id: OrderId) => `soa.order.${id}`;
 const memory = new Map<string, string>();
 const watchers = new Set<() => void>();
-function rawKept(id: ProductId): string | null {
+function rawKept(id: OrderId): string | null {
   try {
     return localStorage.getItem(keyOf(id)) ?? memory.get(id) ?? null;
   } catch {
     return memory.get(id) ?? null;
   }
 }
-function keep(id: ProductId, value: Kept | null) {
+function keep(id: OrderId, value: Kept | null) {
   if (value) memory.set(id, JSON.stringify(value));
   else memory.delete(id);
   try {
@@ -149,7 +203,8 @@ export const openOrder = (path: string) => window.location.assign(path);
 
 export type PayState = "idle" | "starting" | "open" | "checking" | "failed" | "unconfirmed";
 
-export function useCheckout(id: ProductId, on: { failed?: () => void; unconfirmed?: () => void } = {}) {
+/** `from` is the order link a pack upgrade starts from. */
+export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?: () => void } = {}, from: string | null = null) {
   const [state, setState] = useState<PayState>("idle");
   const kept = parse(useSyncExternalStore(watch, () => rawKept(id), () => null));
 
@@ -192,6 +247,7 @@ export function useCheckout(id: ProductId, on: { failed?: () => void; unconfirme
           body: JSON.stringify({
             ...orderTags(trackingOn()),
             product: id,
+            from: from ?? undefined,
             currency: askedCurrency() ?? undefined,
             event_id: newId(),
             landing_path: window.location.pathname,
@@ -236,7 +292,7 @@ export function useCheckout(id: ProductId, on: { failed?: () => void; unconfirme
       failed({ stage: step });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `on` is written inline by the caller
-  }, [id, verify]);
+  }, [id, from, verify]);
 
   return {
     state,

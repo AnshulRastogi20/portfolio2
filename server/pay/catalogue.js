@@ -90,8 +90,29 @@ export const CATALOGUE = {
   },
 };
 
-/** @param {unknown} id @returns {Product | null} */
-export const productOf = (id) => (typeof id === "string" && Object.prototype.hasOwnProperty.call(CATALOGUE, id) ? CATALOGUE[id] : null);
+export const PACK = "business-pack";
+/** The six products sold on their own: what a pack upgrade can count. */
+export const SINGLES = Object.keys(CATALOGUE).filter((id) => id !== PACK && id !== "live-call");
+
+/**
+ * The pack for a buyer who owns some of the six (owner, 26 Dec 2026): its price less theirs. It is not in the catalogue because it has no
+ * price of its own and nobody can buy it without an order (upgrade.js). It is on sale exactly while the pack is.
+ */
+export const PACK_UPGRADE = "pack-upgrade";
+/** Never cheaper than this, however much they own: the guide comes only in the pack. Sight's choice; the CRM holds the same two numbers. */
+const UPGRADE_FLOOR = { USD: 1500, INR: 139900 };
+const UPGRADE = { name: "The All-in-One Business Pack (upgrade)", files: CATALOGUE[PACK].files, booking: null };
+
+/** What the products in `owned` cost on their own. @param {string[]} owned @param {Currency} currency */
+export const singlesMinor = (owned, currency) => owned.reduce((sum, id) => sum + CATALOGUE[id].minor[currency], 0);
+/** @param {string[]} owned ids of SINGLES, each once @param {Currency} currency */
+export const upgradeMinor = (owned, currency) => Math.max(UPGRADE_FLOOR[currency], CATALOGUE[PACK].minor[currency] - singlesMinor(owned, currency));
+
+/** @param {unknown} id */
+export const productOf = (id) => {
+  if (id === PACK_UPGRADE) return UPGRADE;
+  return typeof id === "string" && Object.prototype.hasOwnProperty.call(CATALOGUE, id) ? CATALOGUE[id] : null;
+};
 
 /**
  * On sale means the buyer gets everything: a call without a booking link is not for sale, whatever the flag says.

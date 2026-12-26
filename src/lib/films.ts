@@ -1,5 +1,5 @@
 import type { CATALOG } from "./catalog";
-import type { ProductId } from "./productsForSale";
+import { PACK_UPGRADE, type OrderId } from "./productsForSale";
 
 export interface Film {
   /** The MP4 on Bunny: `${BUNNY}/<video id>/play_720p.mp4`. Never a file in this repo. */
@@ -34,22 +34,23 @@ export const FILMS: Record<FilmId, Film | null> = {
 
 /** No chapters: on the order page the link to the free call stands directly under the film. */
 export type BuyerFilm = Omit<Film, "chapters">;
-export type BuyerFilmId = Exclude<ProductId, "live-call">;
+export type BuyerFilmId = "business-pack" | "live-call";
 
 /**
- * The film about SIGHT on a buyer's order page. One film whose opening differs per product: a product without its own file plays
- * `shared`, and while that is null too, the order page shows no trace of a film. Never a price in it.
+ * The film about SIGHT on a buyer's order page. Only buyers of the pack or the First Job Call see it (owner, 26 December 2026): SIGHT is
+ * for people who know the work by then, so a single product's page never has it. A product without its own file plays `shared`, and while
+ * that is null too, the page shows no trace of a film. Never a price in it.
  */
 export const BUYER_FILMS: Record<BuyerFilmId | "shared", BuyerFilm | null> = {
   shared: null,
-  "one-chat": null,
-  "ai-product": null,
-  "reel-factory": null,
-  "comment-to-customer": null,
-  "zero-to-50": null,
-  "ads-with-claude": null,
   "business-pack": null,
+  "live-call": null,
 };
 
-/** The call's buyer has already booked an hour with Anshul, so that order page has no film. */
-export const buyerFilm = (id: ProductId): BuyerFilm | null => (id === "live-call" ? null : BUYER_FILMS[id] ?? BUYER_FILMS.shared);
+/** Whose order page leads to SIGHT. An upgrade is the pack. */
+const sightStepOf = (id: OrderId): BuyerFilmId | null => (id === "business-pack" || id === PACK_UPGRADE ? "business-pack" : id === "live-call" ? id : null);
+export const leadsToSight = (id: OrderId): boolean => sightStepOf(id) !== null;
+export const buyerFilm = (id: OrderId): BuyerFilm | null => {
+  const film = sightStepOf(id);
+  return film && (BUYER_FILMS[film] ?? BUYER_FILMS.shared);
+};

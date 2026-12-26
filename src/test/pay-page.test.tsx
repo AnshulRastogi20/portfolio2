@@ -11,6 +11,8 @@ let testShop: boolean;
 let calls: { url: string; body: Rec | null }[];
 let windows: Rec[];
 let access: { status: number; body: Rec };
+/** What /api/pay/upgrade answers. */
+let upgrade: { status: number; body: Rec };
 
 beforeEach(() => {
   vi.resetModules();
@@ -19,6 +21,7 @@ beforeEach(() => {
   testShop = false;
   calls = [];
   windows = [];
+  upgrade = { status: 200, body: { offer: null } };
   localStorage.clear();
   sessionStorage.clear();
   vi.stubGlobal("Razorpay", class {
@@ -35,6 +38,7 @@ beforeEach(() => {
     if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "Run Your Company From One Chat" });
     if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=one-chat&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
     if (url.startsWith("/api/pay/access")) return json(access.body, access.status);
+    if (url.startsWith("/api/pay/upgrade")) return json(upgrade.body, upgrade.status);
     return json({});
   });
 });
@@ -176,45 +180,127 @@ describe("a payment", () => {
   });
 });
 
+describe("the checkout of a pack upgrade", () => {
+  const FROM = "o=one-chat&p=pay_1&k=abc";
+
+  it("shows this buyer's price and sends their order link, never a price", async () => {
+    localStorage.setItem("soa.upgrade", FROM);
+    upgrade.body = { offer: { price: "$60", pack: "$79", singles: "$19", least: false, count: 1, usd: 60 } };
+    await open("/buy/pack-upgrade");
+    const button = await screen.findByRole("button", { name: "Pay $60" });
+    expect(calls.find((c) => c.url.startsWith("/api/pay/upgrade"))!.url).toBe(`/api/pay/upgrade?${FROM}`);
+    expect(screen.getByText(/closes only the pack/)).toBeVisible();
+    expect(screen.getByText(/The One Chat film is not in the pack/)).toBeVisible();
+    await act(async () => void fireEvent.click(button));
+    await waitFor(() => expect(windows).toHaveLength(1));
+    const { body } = calls.find((c) => c.url === "/api/pay/order")!;
+    expect(body).toMatchObject({ product: "pack-upgrade", from: FROM });
+    expect(Object.keys(body!)).not.toContain("amount");
+    // The address the trackers read holds nothing of the order.
+    expect(window.location.href).toMatch(/\/buy\/pack-upgrade$/);
+  });
+
+  it("sells nothing without an order link or without an offer", async () => {
+    await open("/buy/pack-upgrade");
+    expect(await screen.findByText(/Open this from your order page/)).toBeVisible();
+    expect(calls.filter((c) => c.url.startsWith("/api/pay/upgrade"))).toEqual([]);
+    cleanup();
+    vi.resetModules();
+    localStorage.setItem("soa.upgrade", FROM);
+    await open("/buy/pack-upgrade");
+    expect(await screen.findByText("There is no pack price for your order right now.")).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
 describe("the buyer's page", () => {
   const files = [{ id: "setup", label: "The setup folder", name: "one-chat.zip" }];
 
-  it("gives the files, then offers the call, then SIGHT's free call with buyer tags", async () => {
-    access = { status: 200, body: { state: "open", product: "one-chat", name: "Run Your Company From One Chat", files, booking: null, ref: "abc123def456" } };
-    await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat", "live-call"]);
+const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const order = (product: string, name = product) => ({ status: 200, body: { state: "open", product, name, files, booking: null, ref: "abc123def456" } });
+  const SIXTY = { price: "$60", pack: "$79", singles: "$19", least: false, count: 1, usd: 60 };
+
+  it("gives a single product's buyer the files, then the pack, then the call as a small second option, and no SIGHT", async () => {
+    access = order("one-chat");
+    upgrade.body = { offer: SIXTY };
+    await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat", "live-call", "business-pack"]);
     const link = await screen.findByRole("link", { name: /The setup folder/ });
-    expect(screen.getByText("It's yours.")).toBeVisible();
     expect(link.getAttribute("href")).toBe("/api/pay/download?o=one-chat&p=pay_1&k=abc&f=setup");
+    const pack = await screen.findByRole("link", { name: "Get the pack for $60" });
     const call = screen.getByRole("link", { name: /Book the call/ });
-    expect(call.getAttribute("href")).toBe("/buy/live-call");
-    const sight = screen.getByRole("link", { name: "Pick a time" });
-    expect(sight.getAttribute("href")).toBe(
-      "https://www.upnrunning.in/sight/call?utm_source=sightofanshul&utm_medium=buyer_page&utm_campaign=onechat_buyer&utm_content=order_page&utm_term=abc123def456",
-    );
-    const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect([after(link, call), after(call, sight)]).toEqual([true, true]);
-    expect(screen.getByText("$1,999 for the install, plus $400 a month for support.")).toBeVisible();
-    // The price never stands without its terms.
-    const terms = screen.getByText(/This is the founding price/).textContent;
-    for (const part of [/at least three months/, /server, database and AI bills go to you/, /case study/]) expect(terms).toMatch(part);
+    expect([after(link, pack), after(pack, call)]).toEqual([true, true]);
+    expect([pack.className.includes("btn-main"), call.className.includes("btn-main")]).toEqual([true, false]);
+    const words = pack.closest(".panel")!.textContent!;
+    for (const part of [/for \$60 more/, /other five products and The Missing Pieces/, /costs \$79. Your product cost \$19/, /The One Chat film is not in the pack. You keep yours/, /24 hours from this payment/, /closes only the pack/]) expect(words).toMatch(part);
+    expect(words).not.toMatch(/install|operator|hurry|only today|[\u2013\u2014]/i);
+    expect(document.querySelector('a[href*="sight/call"]')).toBeNull();
     expect(screen.getByText(/Every one has a link that stops them/)).toBeVisible();
-    // This page's address opens the files: the payment window must not open here.
+    // This page's address opens the files: the payment window must not open here, and the address goes to the checkout only through storage.
+    expect(pack.getAttribute("href")).toBe("/buy/pack-upgrade");
+    expect(localStorage.getItem("soa.upgrade")).toBe("o=one-chat&p=pay_1&k=abc");
     await act(async () => void fireEvent.click(call));
     expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
     expect(windows).toEqual([]);
   });
 
-  it("shows SIGHT to a One Chat buyer also while the call is not on sale, and to no other download buyer", async () => {
-    access = { status: 200, body: { state: "open", product: "one-chat", name: "Run Your Company From One Chat", files, booking: null, ref: "abc123def456" } };
-    await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat"]);
-    expect(await screen.findByRole("link", { name: "Pick a time" })).toBeVisible();
-    expect(screen.queryByText(/Book the call/)).toBeNull();
+  it("says how many products count and never which, and the lowest price without a wrong sum", async () => {
+    access = order("zero-to-50");
+    upgrade.body = { offer: { price: "Rs 3,201", pack: "Rs 7,199", singles: "Rs 3,998", least: false, count: 2, usd: 35 } };
+    await open("/order?o=zero-to-50&p=pay_1&k=abc", []);
+    const words = (await screen.findByRole("link", { name: "Get the pack for Rs 3,201" })).closest(".panel")!.textContent!;
+    expect(words).toMatch(/the four products you don't have, and The Missing Pieces/);
+    expect(words).toMatch(/Your 2 products cost Rs 3,998/);
+    expect(words).toMatch(/The One Chat film is not in the pack/);
+    expect(words).not.toMatch(/You keep yours/);
     cleanup();
     vi.resetModules();
-    access = { status: 200, body: { ...access.body, product: "comment-to-customer", name: "Comment to Customer" } };
-    await open("/order?o=comment-to-customer&p=pay_1&k=abc", ["comment-to-customer"]);
-    expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
-    expect(screen.queryByText(/SIGHT/)).toBeNull();
+    upgrade.body = { offer: { price: "$15", pack: "$79", singles: "$122", least: true, count: 6, usd: 15 } };
+    await open("/order?o=zero-to-50&p=pay_1&k=abc", []);
+    const least = (await screen.findByRole("link", { name: "Get the pack for $15" })).closest(".panel")!.textContent!;
+    expect(least).toMatch(/You get The Missing Pieces/);
+    expect(least).toMatch(/With what you already own, you pay \$15/);
+    expect(least).not.toContain("$122");
+  });
+
+  it("shows no trace of the pack without an offer, or when it could not be worked out, and the files are there all the same", async () => {
+    for (const answer of [{ status: 200, body: { offer: null } }, { status: 502, body: { error: "x" } }]) {
+      access = order("comment-to-customer");
+      upgrade = answer;
+      await open("/order?o=comment-to-customer&p=pay_1&k=abc", []);
+      expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
+      expect(screen.queryByText(/pack/i)).toBeNull();
+      expect(screen.queryByText(/Book the call/)).toBeNull();
+      expect(localStorage.getItem("soa.upgrade")).toBeNull();
+      cleanup();
+      vi.resetModules();
+    }
+  });
+
+  it("gives a pack buyer the call as the main offer, then SIGHT with its price and terms, and asks for no pack", async () => {
+    for (const id of ["business-pack", "pack-upgrade"]) {
+      access = order(id);
+      await open(`/order?o=${id}&p=pay_1&k=abc`, ["live-call", "business-pack"]);
+      const call = await screen.findByRole("link", { name: /Book the call/ });
+      expect(call.className, id).toContain("btn-main");
+      const sight = screen.getByRole("link", { name: "Book the free 15-minute call" });
+      expect(after(call, sight), id).toBe(true);
+      expect(new URL(sight.getAttribute("href")!).search, id).toBe(`?utm_source=sightofanshul&utm_medium=buyer_page&utm_campaign=${id.replace("-", "")}_buyer&utm_content=order_page&utm_term=abc123def456`);
+      expect(screen.getByText("$1,999 for the install, plus $400 a month for support.")).toBeVisible();
+      // The price never stands without its terms.
+      const terms = screen.getByText(/This is the founding price/).textContent;
+      for (const part of [/at least three months/, /server, database and AI bills go to you/, /case study/]) expect(terms).toMatch(part);
+      expect(calls.filter((c) => c.url.startsWith("/api/pay/upgrade")), id).toEqual([]);
+      expect(Boolean(screen.queryByText(/closes only the pack/)), id).toBe(id === "pack-upgrade");
+      cleanup();
+      vi.resetModules();
+    }
+  });
+
+  it("a pack whose counted product was refunded says why it is closed", async () => {
+    access = { status: 403, body: { state: "linked" } };
+    await open("/order?o=pack-upgrade&p=pay_1&k=abc");
+    expect(await screen.findByText("This pack is closed.")).toBeVisible();
+    expect(screen.queryByRole("link", { name: /Download/ })).toBeNull();
   });
 
   it("gives a call buyer the booking, and no second call", async () => {

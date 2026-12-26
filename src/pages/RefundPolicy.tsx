@@ -1,5 +1,6 @@
 import { PageLink, PolicyPage, PolicySection, SellerDetails, SellerEmail } from "@/components/PolicyPage";
-import { CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND } from "@/lib/saleTerms";
+import { productForSale } from "@/lib/productsForSale";
+import { CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND, UPGRADE_REFUND } from "@/lib/saleTerms";
 
 const RefundPolicy = () => (
   <PolicyPage name="Refunds and cancellation" title={<>Refunds and cancellation.</>}>
@@ -13,6 +14,9 @@ const RefundPolicy = () => (
         This covers Run Your Company From One Chat, Build an AI Product Strangers Pay For, The Reel Factory, Comment to
         Customer, Zero to 50 Clicks a Day, How I Run My Ads With Claude and The All-in-One Business Pack. The pack is one purchase, so it is refunded as a whole.
       </p>
+      {productForSale("business-pack").checkoutUrl && (
+        <p>If you bought the pack later, at a lower price because you already owned some of the products, its 24 hours count from that payment. {UPGRADE_REFUND}</p>
+      )}
     </PolicySection>
 
     <PolicySection title="The First Job Call">

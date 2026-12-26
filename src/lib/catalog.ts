@@ -1,4 +1,4 @@
-import { productForSale, rupees, type ProductId } from "./productsForSale";
+import { productForSale, rupees, type OrderId, type ProductId } from "./productsForSale";
 import { CALL_REFUND } from "./saleTerms";
 
 /** The words for everything on sale. Prices and checkouts live in productsForSale.ts, once. */
@@ -96,7 +96,7 @@ export const LIVE_CALL = {
 export const SIGHT_URL = "https://www.upnrunning.in/sight";
 
 /** The free 15-minute SIGHT call, from a buyer's order page. The tags say what they bought; `ref` is the sale's anonymous code. */
-export const sightCallUrl = (product: ProductId, ref: string): string =>
+export const sightCallUrl = (product: OrderId, ref: string): string =>
   `${SIGHT_URL}/call?${new URLSearchParams({ utm_source: "sightofanshul", utm_medium: "buyer_page", utm_campaign: `${product.replace(/-/g, "")}_buyer`, utm_content: "order_page", utm_term: ref })}`;
 
 /**
