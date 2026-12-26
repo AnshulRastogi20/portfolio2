@@ -25,8 +25,11 @@ const LIVE_HOSTS = (
 ).split(",");
 export const isCounted = (hostname: string): boolean => LIVE_HOSTS.includes(hostname) || isTestHost(hostname);
 
-/** The owner's dashboard, and a buyer's own order: its address opens paid files, so no tracker may ever see it. */
-export const isPrivatePath = (path: string): boolean => /^\/(admin|order)(\/|$)/.test(path);
+/**
+ * The owner's dashboard; a buyer's own order, whose address opens paid files; and the unsubscribe page, whose address ends that person's
+ * emails. No tracker may ever see these.
+ */
+export const isPrivatePath = (path: string): boolean => /^\/(admin|order|unsubscribe)(\/|$)/.test(path);
 
 /**
  * Routes that only forward to another page. They are not a page view: the page they land on is. Add a route here when it becomes a

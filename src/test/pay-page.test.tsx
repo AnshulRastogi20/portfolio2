@@ -179,18 +179,42 @@ describe("a payment", () => {
 describe("the buyer's page", () => {
   const files = [{ id: "setup", label: "The setup folder", name: "one-chat.zip" }];
 
-  it("gives the files, then offers the call", async () => {
-    access = { status: 200, body: { state: "open", product: "one-chat", name: "Run Your Company From One Chat", files, booking: null } };
+  it("gives the files, then offers the call, then SIGHT's free call with buyer tags", async () => {
+    access = { status: 200, body: { state: "open", product: "one-chat", name: "Run Your Company From One Chat", files, booking: null, ref: "abc123def456" } };
     await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat", "live-call"]);
     const link = await screen.findByRole("link", { name: /The setup folder/ });
     expect(screen.getByText("It's yours.")).toBeVisible();
     expect(link.getAttribute("href")).toBe("/api/pay/download?o=one-chat&p=pay_1&k=abc&f=setup");
     const call = screen.getByRole("link", { name: /Book the call/ });
     expect(call.getAttribute("href")).toBe("/buy/live-call");
+    const sight = screen.getByRole("link", { name: "Pick a time" });
+    expect(sight.getAttribute("href")).toBe(
+      "https://www.upnrunning.in/sight/call?utm_source=sightofanshul&utm_medium=buyer_page&utm_campaign=onechat_buyer&utm_content=order_page&utm_term=abc123def456",
+    );
+    const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect([after(link, call), after(call, sight)]).toEqual([true, true]);
+    expect(screen.getByText("$1,999 for the install, plus $400 a month for support.")).toBeVisible();
+    // The price never stands without its terms.
+    const terms = screen.getByText(/This is the founding price/).textContent;
+    for (const part of [/at least three months/, /server, database and AI bills go to you/, /case study/]) expect(terms).toMatch(part);
+    expect(screen.getByText(/Every one has a link that stops them/)).toBeVisible();
     // This page's address opens the files: the payment window must not open here.
     await act(async () => void fireEvent.click(call));
     expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
     expect(windows).toEqual([]);
+  });
+
+  it("shows SIGHT to a One Chat buyer also while the call is not on sale, and to no other download buyer", async () => {
+    access = { status: 200, body: { state: "open", product: "one-chat", name: "Run Your Company From One Chat", files, booking: null, ref: "abc123def456" } };
+    await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat"]);
+    expect(await screen.findByRole("link", { name: "Pick a time" })).toBeVisible();
+    expect(screen.queryByText(/Book the call/)).toBeNull();
+    cleanup();
+    vi.resetModules();
+    access = { status: 200, body: { ...access.body, product: "comment-to-customer", name: "Comment to Customer" } };
+    await open("/order?o=comment-to-customer&p=pay_1&k=abc", ["comment-to-customer"]);
+    expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
+    expect(screen.queryByText(/SIGHT/)).toBeNull();
   });
 
   it("gives a call buyer the booking, and no second call", async () => {
@@ -224,6 +248,6 @@ describe("the buyer's page", () => {
 
   it("is never tracked", async () => {
     const { isPrivatePath } = await import("@/tracking/config");
-    expect([isPrivatePath("/order"), isPrivatePath("/orders-of-magnitude"), isPrivatePath("/buy/one-chat")]).toEqual([true, false, false]);
+    expect([isPrivatePath("/order"), isPrivatePath("/unsubscribe"), isPrivatePath("/orders-of-magnitude"), isPrivatePath("/buy/one-chat")]).toEqual([true, true, false, false]);
   });
 });

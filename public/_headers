@@ -23,3 +23,8 @@ https://soa.upnrunning0.workers.dev/*
   Referrer-Policy: strict-origin
   X-Robots-Tag: noindex
   Cache-Control: private, no-store
+
+/unsubscribe
+  Referrer-Policy: strict-origin
+  X-Robots-Tag: noindex
+  Cache-Control: private, no-store

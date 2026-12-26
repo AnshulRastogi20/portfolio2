@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
+import { SIGHT_PRICE, sightCallUrl } from "@/lib/catalog";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { refundLine } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
@@ -17,6 +18,8 @@ interface Open {
   name: string;
   files: { id: string; label: string; name: string }[];
   booking: string | null;
+  /** The sale's anonymous code, for the link to SIGHT. */
+  ref: string;
   test?: true;
 }
 type View = Open | { state: "loading" | "refunded" | "invalid" | "error" };
@@ -122,6 +125,27 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
             </span>
           </a>
         </div>
+      )}
+
+      {order.product === "one-chat" && (
+        <div className="panel on-morning mt-6 p-7 sm:p-10">
+          <h2 className="t-name mb-3">This folder waits for you to ask. SIGHT doesn't.</h2>
+          <p className="mb-4 text-muted-foreground">
+            SIGHT is the full system I run my own companies on: an AI operator on your own server that knows your business and does the work.
+          </p>
+          <p className="mb-2 font-medium">{SIGHT_PRICE.line}</p>
+          <p className="mb-4 text-sm text-muted-foreground">
+            {SIGHT_PRICE.terms} {SIGHT_PRICE.founding}
+          </p>
+          <p className="mb-6 text-muted-foreground">I don't know yet if it fits yours. Pick a time for a free fifteen-minute call, and I'll tell you.</p>
+          <a href={sightCallUrl(order.ref)} className="btn btn-line">Pick a time</a>
+        </div>
+      )}
+
+      {order.product === "one-chat" && (
+        <p className="mt-8 text-sm text-muted-foreground">
+          I may also send you up to four emails over ten days: two on getting this working, one about the First Job Call and one about SIGHT. Every one has a link that stops them.
+        </p>
       )}
 
       <p className="mt-12 text-sm">

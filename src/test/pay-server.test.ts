@@ -6,6 +6,7 @@ import { GET as offers } from "../../api/pay/offers.js";
 import { POST as makeOrder } from "../../api/pay/order.js";
 import { POST as testRefund } from "../../api/pay/test-refund.js";
 import { POST as verify } from "../../api/pay/verify.js";
+import { POST as unsubscribe } from "../../api/unsubscribe.js";
 import { CATALOGUE, currencyFor, onSale } from "../../server/pay/catalogue.js";
 import { orderNotes } from "../../server/pay/rules.js";
 import { PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
@@ -147,6 +148,8 @@ describe("a sale, from order to file", () => {
       const query = link.split("?")[1];
       const page = await (await access(get(`/api/pay/access?${query}`))).json();
       expect(page.files.length).toBe(CATALOGUE[id].files.length);
+      // What the CRM's database gives for this payment id: left(encode(sha256('pay_ABC12345'), 'hex'), 12), read from Postgres.
+      expect(page.ref).toBe("c0691ff5bf13");
       expect(page.booking).toBe(id === "live-call" ? "https://www.socioverse.io/planet/anshulrastogi/book/live-setup-call?payment_id=pay_ABC12345&email=buyer%40example.com" : null);
       for (const f of page.files) {
         const res = await download(get(`/api/pay/download?${query}&f=${f.id}`));
@@ -303,6 +306,21 @@ describe("a payment is refused", () => {
     expect((await makeOrder(post("/api/pay/order", { product: "x".repeat(7000) }))).status).toBe(413);
     expect((await makeOrder(post("/api/pay/order", { product: "toString" }))).status).toBe(404);
     expect(orders).toEqual({});
+  });
+});
+
+describe("stopping the emails after a purchase", () => {
+  it("hands the token to the CRM without any key, also from a mail app that sends no origin", async () => {
+    vi.stubEnv("SITE_INTAKE_KEY", "");
+    const res = await unsubscribe(new Request(`${SITE}/api/unsubscribe?u=tok-1`, { method: "POST", body: "List-Unsubscribe=One-Click" }));
+    expect([res.status, await res.json()]).toEqual([200, { state: "stopped" }]);
+    expect(crm).toEqual([{ key: undefined, kind: "upsell_unsubscribe", token: "tok-1" }]);
+  });
+
+  it.each([[404, 404, "unknown"], [400, 404, "unknown"], [401, 503, "unavailable"], [500, 503, "unavailable"]])("a %s from the CRM (401: its half is not live yet) is never shown as stopped", async (from, status, state) => {
+    crmStatus = from;
+    const res = await unsubscribe(post("/api/unsubscribe?u=tok-1", {}));
+    expect([res.status, await res.json()]).toEqual([status, { state }]);
   });
 });
 

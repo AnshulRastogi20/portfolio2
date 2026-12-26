@@ -95,6 +95,10 @@ export const LIVE_CALL = {
 
 export const SIGHT_URL = "https://www.upnrunning.in/sight";
 
+/** The free 15-minute SIGHT call, from a buyer's order page. The tags say it came from a buyer; `ref` is the sale's anonymous code. */
+export const sightCallUrl = (ref: string): string =>
+  `${SIGHT_URL}/call?${new URLSearchParams({ utm_source: "sightofanshul", utm_medium: "buyer_page", utm_campaign: "onechat_buyer", utm_content: "order_page", utm_term: ref })}`;
+
 /**
  * SIGHT's price, once for this site. The owner, 25 December 2026: "1 triple 9 plus 400 monthly until we get the first 3 to 5 clients
  * everywhere." He gave a range, so never print a number of places or how many are left. $4,999 is only the price after them, never

@@ -1,6 +1,6 @@
 import { openOrder } from "../../server/pay/access.js";
 import { json } from "../../server/pay/http.js";
-import { bookingAddress, contactFrom } from "../../server/pay/rules.js";
+import { bookingAddress, buyerRef, contactFrom } from "../../server/pay/rules.js";
 import { razorpayKeys } from "../../server/pay/services.js";
 
 /** What the buyer's own page (/order) shows: their files, and for the call the booking link. A test order gets no booking: that hour is real. */
@@ -16,6 +16,7 @@ export async function GET(request) {
     product: id,
     name: product.name,
     files: product.files.map((f) => ({ id: f.id, label: f.label, name: f.name })),
+    ref: buyerRef(paymentId),
     booking: product.booking && !test ? bookingAddress(product.booking, paymentId, payment && contactFrom(payment).email) : null,
     ...(test ? { test } : {}),
   });

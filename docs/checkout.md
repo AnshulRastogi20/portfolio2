@@ -51,6 +51,14 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off SIGHT's price if they later buy it. On the invoice, take it off the one-time part, not the monthly support. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
 - **`test: true`** comes only from the test shop (below). The CRM then checks the payment with its own copy of the test keys, marks everything it saves as a test, writes the link with the test shop's address, emails only the owner's own addresses, sends the Purchase only with a code from Meta's Test Events tab, and issues no numbered invoice.
 
+## After a One Chat sale
+
+- **The order page** shows the files, then the First Job Call while it is on sale, then SIGHT with the free 15-minute call. The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=onechat_buyer` and an anonymous code of the sale in `utm_term` (`buyerRef`).
+- **Four emails over ten days** come from the CRM (`growth-intake/upsell.ts`, repo upnrunning-crm). They are off until the owner switches them on in the CRM: Mail, Mailboxes, "Emails after a purchase". They stop on a refund, an unsubscribe, a booked call or a reply.
+- **Unsubscribe:** `/unsubscribe?u=<token>` has the button, `POST /api/unsubscribe?u=<token>` does it, also for the mail app's own button. It needs no secret on the host.
+- **Order of release:** the CRM half (upnrunning-crm PR 260) goes live first. Until then nobody holds an unsubscribe link, and the button answers "did not go through" with an address to write to. Before the emails are switched on, open one real token on the live page and see it say "Stopped."
+- The privacy page and the order page say all this. If the emails change, change both.
+
 ## Settings (on the host, never in this repo: [hosting.md](hosting.md))
 
 | Name | What |
@@ -72,7 +80,7 @@ All of these, then one change that sets both switches:
 2. The CRM half is live, so the buyer gets the email that `/delivery` promises.
 3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
 4. For `business-pack`: the owner has accepted the guide and all six products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
-5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout.
+5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout. The same goes for the emails after a One Chat sale: the UK and EU also want a chance to refuse them while buying, which the payment window does not offer yet.
 6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. It refuses a payment it does not know. Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
 7. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
 

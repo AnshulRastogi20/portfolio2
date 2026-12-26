@@ -14,8 +14,8 @@ const Privacy = () => (
     <Section title="The short version">
       <p>
         I run this site myself. I do not show ads on it and I do not sell your details.
-        I hold an email address to send the thing that address was given to me for, or to
-        look after an order you placed. I do count visits, and I use the Meta pixel to see which of my
+        I hold an email address to send the thing that address was given to me for, to
+        look after an order you placed, or to follow up on it a few times. I do count visits, and I use the Meta pixel to see which of my
         own ads work; both are explained under Analytics, and you can say no to them. If you want your record deleted, email me at{" "}
         <a href={`mailto:${SITE.email}`} className="text-foreground underline decoration-primary decoration-2 underline-offset-4">
           {SITE.email}
@@ -149,6 +149,12 @@ const Privacy = () => (
         I use this to send your files or booking link, answer you, make refunds, issue invoices and keep my accounts. Orders
         sit in my own customer system, on Supabase, and call bookings sit in Socioverse. My accountant sees the invoices. Paying does not put you on the
         newsletter.
+      </p>
+      <p className="mb-4">
+        <strong className="text-foreground">Emails after you buy One Chat.</strong> I may send up to four over the ten days after you
+        buy Run Your Company From One Chat: two on getting it working, one about the First Job Call and one about SIGHT. Each has a link that
+        stops them. They also stop if you are refunded, book a call or reply. To know when to stop, I check my own mailbox and bookings. The links
+        to SIGHT in them, and on your order page, carry a code for your order, not your name or email.
       </p>
       <p className="mb-4">
         <strong className="text-foreground">Meta.</strong> If analytics is on for you, Meta is also told that a sale

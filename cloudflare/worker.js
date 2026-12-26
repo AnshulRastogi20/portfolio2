@@ -6,6 +6,7 @@ import * as offers from "../api/pay/offers.js";
 import * as order from "../api/pay/order.js";
 import * as testRefund from "../api/pay/test-refund.js";
 import * as verify from "../api/pay/verify.js";
+import * as unsubscribe from "../api/unsubscribe.js";
 
 /**
  * The site on Cloudflare (wrangler.jsonc). Pages and files are served as static assets without coming here; this only runs for /api/*, with
@@ -20,6 +21,7 @@ export const ROUTES = {
   "/api/pay/order": order,
   "/api/pay/test-refund": testRefund,
   "/api/pay/verify": verify,
+  "/api/unsubscribe": unsubscribe,
 };
 
 /**
