@@ -45,5 +45,5 @@ export const BUYER_FILMS: Record<BuyerFilmId, BuyerFilm | null> = {
   "live-call": null,
 };
 
-/** A buyer of a single product is offered the pack first, so that order page has no film. */
+/** Single-product orders are outside this film's audience. Their pack upgrade offer is a separate change. */
 export const buyerFilm = (id: ProductId): BuyerFilm | null => (id === "business-pack" || id === "live-call" ? BUYER_FILMS[id] : null);

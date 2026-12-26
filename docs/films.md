@@ -30,7 +30,15 @@ On `/one-chat` the film takes the place of the opening photo. While `waitsForFil
 
 ## The film about SIGHT on the order page
 
-A second list in the same file, `BUYER_FILMS`, with two entries: `business-pack` and `live-call` (the First Job Call). Those two purchases lead to the free SIGHT call. A buyer of a single product is offered the pack first and never sees this film. Both are `null` on 26 December 2026: not recorded yet. **While an entry is `null`, that order page shows no trace of a film.**
+A second list in the same file, `BUYER_FILMS`, with two entries: `business-pack` and `live-call` (the First Job Call). Those two purchases lead to the free SIGHT call. A buyer of a single product never sees this film. The pack upgrade offer is a separate change; this film selector does not implement it. Both entries are `null` on 26 December 2026: no buyer film has been configured. **While an entry is `null`, that order page shows neither a film nor its free-call link.** One Chat keeps its existing text and free-call link.
+
+**This configuration does not complete the after-purchase video task** (ask part `c60087df-230b-4980-af8e-4db77a64bf00`). Its acceptance remains open until both eligible order pages play the chosen film on the live site, below the downloads, with the free 15-minute call directly under it. A passing test with a mock film proves placement only.
+
+Still required before that check can pass:
+
+- The owner's answer to the existing film-choice question: use the finished free-call film, or wait for the dedicated buyer recording. Do not treat approval of the script as approval of a finished film.
+- Bunny library access for this site's referrers, verified by a successful media request from the live site.
+- The chosen film, its still and its subtitles configured for both entries, followed by playback checks on live test orders for the pack and the First Job Call.
 
 The two may be one file, or differ in the first line and be two files on Bunny. Add it as above, with two differences: no `chapters` (the free call stands directly under the film), and files named `film-sight-<product>`, or `film-sight` when both entries use the same one:
 

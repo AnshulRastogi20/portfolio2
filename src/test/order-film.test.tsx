@@ -111,7 +111,7 @@ describe("the film about SIGHT on the order page", () => {
     }
   }, 60000);
 
-  it("is never on the order of a single product, whose next step is the pack", async () => {
+  it("is never on the order of a single product, even when both buyer films are configured", async () => {
     for (const id of SINGLE) {
       await open(id, { "business-pack": made("business-pack"), "live-call": made("live-call") });
       expect(file(), id).toBeVisible();
