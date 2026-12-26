@@ -35,12 +35,12 @@ node scripts/indexnow.mjs /about ...    # the pages that changed; --all only whe
 | Build checks | Applied | Titles, descriptions, main headings, schema, orphans, dead and forwarding links, sitemap, thin pages. Tested one fault at a time in `whole-pages.test.ts` |
 | Check of the live site after a deploy | Applied | `scripts/verify-live.mjs` |
 | IndexNow | Applied | `scripts/indexnow.mjs` |
-| Answer first, then a reason to click | Applied | 9 pages, `src/lib/answers.ts` |
+| Answer first, then a reason to click | Applied | 11 pages, `src/lib/answers.ts` |
 | A build that cannot lose posts | Applied | Socioverse once shipped 13 posts as copies of its front page |
 | llms.txt | Applied | Costs nothing; Google does not use it |
 | One main heading per page | Was there, now checked | |
 | Free tools | Not built. A sample (what can you pay for one customer) was shown to the owner on 25 December 2026, in Sight job e18f4c34. It is not in this repo until he says yes | They earned Socioverse's clicks |
-| Search Console | Open: needs the owner once | Below |
+| Search Console | Open: left for now by the owner, 25 December 2026. Sight cannot see the site there | Below |
 | Glossary, compare, alternative and industry pages | Skipped | They earned almost nothing there, and he has nothing to compare |
 | Minimum of 15 links on every page | Skipped | The footer links every page, and /workbook must stay free of links that sell |
 | Preferred Sources button | Skipped | It is for news readers, not a ranking factor, and one more button on his pages |
@@ -65,4 +65,11 @@ Judge it on Search Console after 28 days. If a page's answer has cost it clicks,
 
 ## Search Console
 
-Add `sightofanshul.com` as a Domain property. Its TXT record goes into Cloudflare, so do it after the domain has moved. Then add Sight's reader as a user with Full permission, and Sight submits the sitemap.
+State on 25 December 2026: Google's verification code is in Cloudflare DNS (a TXT record on `sightofanshul.com`; keep it). The owner reported the steps below done, but Google still refused Sight's reader, so whether the site is verified and the sitemap submitted is not confirmed. He then chose to leave it for now.
+
+To finish, in Search Console with `sightofanshul.com` open:
+
+1. Settings > Users and permissions: the owner's account is listed as an owner, and Sight's reader (the same address as on `socioverse.io`) is added with Full permission.
+2. Sitemaps: `https://www.sightofanshul.com/sitemap.xml` is submitted. Sight's Google key only reads, so it cannot submit it.
+
+It is finished when Sight's reader lists `sc-domain:sightofanshul.com` and its sitemap.

@@ -7,12 +7,13 @@ One module, `src/tracking`, rendered once in `src/App.tsx`. Pages do not report 
 | A page is opened, on landing or by moving around | `page_view` | PageView |
 | A product page is opened | `product_view` | ViewContent |
 | A product's checkout is opened | `checkout_opened` | InitiateCheckout |
+| Razorpay's order is made, just before its window opens. Holds the order number, which the CRM's sale also has | `order_made` | - |
 | Any other link or button | `link_click`, `button_click` | - |
 | A form is saved (which one, never what was typed; a failed or invalid try is not counted) | `form_submit` | - |
 | A film is played, 25, 50, 75 percent, finished | `film_play`, `film_25`, `film_50`, `film_75`, `film_complete` | - |
 | A sale | - | Purchase, from the server only: [server-purchase.md](server-purchase.md) |
 
-The first three carry the same id in both places. Every page and link today: [audit.md](audit.md).
+Page views, product views and checkouts opened carry the same id in both places. Every page and link today: [audit.md](audit.md).
 
 ## Building a page
 
@@ -41,7 +42,7 @@ One older count is outside that rule: `/workbook` writes page seen, form seen an
 
 When tracking is off, buy links keep the campaign names but not `fbclid`, `gclid`, `fbp` or `fbc`. The privacy page describes all of this; change both together.
 
-It runs only on the real domains, never on localhost or a Vercel preview.
+It runs only on the real domains and in the test shop ([../checkout.md](../checkout.md)), where every row says `test: 1` and the pixel stays off. Never on localhost or a preview.
 
 ## The pixel
 

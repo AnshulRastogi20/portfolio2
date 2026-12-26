@@ -1,21 +1,27 @@
+import { onLiveSite } from "./http.js";
+
 /** The three services a sale touches: Razorpay, the CRM and the private file store. Secrets stay here; no error or log carries one. */
 
 const env = (name) => process.env[name]?.trim() || null;
 
-/** Up N Running's Razorpay account. */
-export function razorpayKeys() {
-  const id = env("RAZORPAY_KEY_ID");
-  const secret = env("RAZORPAY_KEY_SECRET");
-  return id && secret ? { id, secret } : null;
+/**
+ * Up N Running's Razorpay keys for this address: the live pair on the live site, the test pair (pretend payments) everywhere else. A pair
+ * of the wrong kind counts as missing, so a test card never opens a real product and no other address ever takes real money.
+ */
+export function razorpayKeys(request) {
+  const test = !onLiveSite(request);
+  const id = env(test ? "RAZORPAY_TEST_KEY_ID" : "RAZORPAY_KEY_ID");
+  const secret = env(test ? "RAZORPAY_TEST_KEY_SECRET" : "RAZORPAY_KEY_SECRET");
+  return secret && id?.startsWith(test ? "rzp_test_" : "rzp_live_") ? { id, secret, test } : null;
 }
 
-/** Razorpay test keys: payments are pretend. Anything else, no key included, counts as live. */
-export const testing = () => Boolean(razorpayKeys()?.id.startsWith("rzp_test_"));
-
 /** Everything a sale needs is in place. Without the file store or the CRM a paid buyer could not be served, so nothing is offered. */
-export const ready = () => Boolean(razorpayKeys() && env("SUPABASE_SERVICE_ROLE_KEY") && env("SITE_INTAKE_KEY"));
+export const ready = (request) => Boolean(razorpayKeys(request) && env("SUPABASE_SERVICE_ROLE_KEY") && env("SITE_INTAKE_KEY"));
 
-export async function razorpay(keys, method, path, body) {
+/** Waits before asking again when Razorpay says "too many requests": several buyers in the same second. */
+const WAITS = [400, 900, 1600];
+
+export async function razorpay(keys, method, path, body, tries = 0) {
   const res = await fetch(`https://api.razorpay.com/v1${path}`, {
     method,
     headers: {
@@ -25,6 +31,11 @@ export async function razorpay(keys, method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10000),
   });
+  if (res.status === 429 && tries < WAITS.length) {
+    // Refused before anything was made, so asking again can never charge or refund twice. The random part keeps waiting buyers apart.
+    await new Promise((go) => setTimeout(go, WAITS[tries] * (0.5 + Math.random())));
+    return razorpay(keys, method, path, body, tries + 1);
+  }
   if (!res.ok) throw Object.assign(new Error(`razorpay ${method} ${path.split("/")[1]} answered ${res.status}`), { status: res.status });
   return res.json();
 }
@@ -76,13 +87,28 @@ export async function tellCrm(payload) {
 const STORE = "https://ddpubhkgcbcwncyeebzc.supabase.co/storage/v1";
 const LINK_SECONDS = 300;
 
+/** What a test payment downloads: a harmless file in the same private bucket, because anyone can type Razorpay's test card. */
+const TEST_FILE = "test/test-file.txt";
+
 /** A link to one paid file that works for five minutes. */
-export async function signedFile(file) {
+export async function signedFile(paid, test) {
+  const file = test ? { path: TEST_FILE, name: `TEST-${paid.name}.txt` } : paid;
   const key = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!key) throw new Error("the file store has no key");
+  const auth = { apikey: key, authorization: `Bearer ${key}` };
+  if (test) {
+    // Put there by the test itself, so the bucket never has to be filled by hand and the test shows the key can write and read.
+    const put = await fetch(`${STORE}/object/paid-products/${TEST_FILE}`, {
+      method: "POST",
+      headers: { ...auth, "content-type": "text/plain", "x-upsert": "true" },
+      body: "This is the test shop's file. A real order downloads the real one.\n",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!put.ok) throw new Error(`the file store answered ${put.status} to the test file`);
+  }
   const res = await fetch(`${STORE}/object/sign/paid-products/${file.path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", apikey: key, authorization: `Bearer ${key}` },
+    headers: { "content-type": "application/json", ...auth },
     body: JSON.stringify({ expiresIn: LINK_SECONDS }),
     signal: AbortSignal.timeout(10000),
   });

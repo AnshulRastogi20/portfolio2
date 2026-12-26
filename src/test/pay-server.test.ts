@@ -4,6 +4,7 @@ import { GET as access } from "../../api/pay/access.js";
 import { GET as download } from "../../api/pay/download.js";
 import { GET as offers } from "../../api/pay/offers.js";
 import { POST as makeOrder } from "../../api/pay/order.js";
+import { POST as testRefund } from "../../api/pay/test-refund.js";
 import { POST as verify } from "../../api/pay/verify.js";
 import { POST as unsubscribe } from "../../api/unsubscribe.js";
 import { CATALOGUE, currencyFor, onSale } from "../../server/pay/catalogue.js";
@@ -20,7 +21,10 @@ let orders: Record<string, Rec>;
 let payments: Record<string, Rec>;
 let crm: Rec[];
 let signed: string[];
+let uploads: string[];
 let razorpayDown: number;
+let busyFor: number;
+let asked: number;
 let crmStatus: number;
 
 /** Changes the catalogue for one test; `asShipped` puts back what is in the file. */
@@ -42,7 +46,10 @@ beforeEach(() => {
   payments = {};
   crm = [];
   signed = [];
+  uploads = [];
   razorpayDown = 0;
+  busyFor = 0;
+  asked = 0;
   crmStatus = 200;
   vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
   vi.stubEnv("RAZORPAY_KEY_SECRET", SECRET);
@@ -53,9 +60,15 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   for (const p of Object.values(CATALOGUE)) set(p, "sellable", true);
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
-    const body = init.body ? JSON.parse(String(init.body)) : null;
     const [, host, path] = url.match(/^https:\/\/([^/]+)(.*)$/)!;
+    if (path === "/storage/v1/object/paid-products/test/test-file.txt") {
+      uploads.push(String(init.body));
+      return reply({});
+    }
+    const body = init.body ? JSON.parse(String(init.body)) : null;
     if (host === "api.razorpay.com") {
+      asked++;
+      if (busyFor-- > 0) return reply({}, 429);
       if (razorpayDown) return reply({}, razorpayDown);
       const [, , kind, id, action] = path.split("/");
       if (kind === "orders" && init.method === "POST") {
@@ -64,6 +77,10 @@ beforeEach(() => {
         return reply(o);
       }
       if (kind === "orders") return orders[id] ? reply(orders[id]) : reply({}, 404);
+      if (action === "refund") {
+        payments[id] = { ...payments[id], status: "refunded", refund_status: "full" };
+        return reply({ id: "rfnd_1", status: "processed" });
+      }
       if (action === "capture") payments[id] = { ...payments[id], status: "captured" };
       return payments[id] ? reply(payments[id]) : reply({}, 404);
     }
@@ -103,7 +120,9 @@ const PRICES: [string, number, number][] = [
   ["ai-product", 2500, 229900],
   ["reel-factory", 1900, 169900],
   ["comment-to-customer", 1500, 139900],
-  ["business-pack", 5900, 529900],
+  ["zero-to-50", 1900, 169900],
+  ["ads-with-claude", 2500, 229900],
+  ["business-pack", 7900, 719900],
   ["live-call", 9900, 899900],
 ];
 
@@ -137,6 +156,7 @@ describe("a sale, from order to file", () => {
         expect(res.status).toBe(302);
         expect(res.headers.get("location")).toMatch(/\/object\/sign\/paid-products\/.+\?token=t&download=/);
       }
+      expect(uploads).toEqual([]);
       expect(signed).toEqual(CATALOGUE[id].files.map((f) => `/storage/v1/object/sign/paid-products/${f.path}`));
     },
   );
@@ -144,6 +164,23 @@ describe("a sale, from order to file", () => {
   it("takes no price or currency from the browser", async () => {
     const { order } = await pay("ai-product", "US", {}, { amount: 100, currency: "INR", minor: 1 });
     expect([order.amount, order.currency]).toEqual([2500, "USD"]);
+  });
+
+  it("waits and asks again when Razorpay has too many requests, and gives up after a few", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(-0.49);
+    busyFor = 3;
+    expect((await pay("one-chat", "IN")).order.amount).toBe(169900);
+    expect([asked, Object.keys(orders).length]).toEqual([4, 1]);
+    busyFor = 99;
+    asked = 0;
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(502);
+    expect(asked).toBe(4);
+    // Any other refusal is final.
+    busyFor = 0;
+    asked = 0;
+    razorpayDown = 400;
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(502);
+    expect(asked).toBe(1);
   });
 
   it("serves the buyer when the CRM is down, and files a repeat the same way", async () => {
@@ -155,11 +192,67 @@ describe("a sale, from order to file", () => {
     expect(await (await check(proof)).json()).toEqual(first);
   });
 
-  it("does not tell the CRM about a test-mode payment", async () => {
+  it("on the live site is never marked as a test", async () => {
+    expect((await check((await pay("one-chat", "IN")).proof)).status).toBe(200);
+    expect(crm).toHaveLength(1);
+    expect(crm[0]).not.toHaveProperty("test");
+  });
+});
+
+/** The live build at any other address: pretend money only (docs/checkout.md). */
+describe("the test shop", () => {
+  const TEST = "https://soa.upnrunning0.workers.dev";
+  const there = (path: string, body?: unknown, headers: Rec = {}) =>
+    new Request(`${TEST}${path}`, { method: body ? "POST" : "GET", headers: { origin: TEST, host: "soa.upnrunning0.workers.dev", ...headers }, body: body ? JSON.stringify(body) : undefined });
+  beforeEach(() => {
+    asShipped();
+    vi.stubEnv("RAZORPAY_TEST_KEY_ID", "rzp_test_x");
+    vi.stubEnv("RAZORPAY_TEST_KEY_SECRET", "pretend");
+  });
+
+  it.each(PRICES.flatMap(([id, USD, INR]) => [[id, "USD", USD], [id, "INR", INR]] as [string, string, number][]))(
+    "sells %s in %s for pretend money, hands out only the test file, and closes on a refund",
+    async (product, currency, amount) => {
+      const order = await (await makeOrder(there("/api/pay/order", { product, currency, fbclid: "CLICK" }))).json();
+      expect([order.amount, order.currency, order.key_id]).toEqual([amount, currency, "rzp_test_x"]);
+      payments.pay_TEST12345 = { id: "pay_TEST12345", order_id: order.order_id, amount, currency, status: "captured", refund_status: null, email: "me@example.com" };
+      const proof = { product, order_id: order.order_id, payment_id: "pay_TEST12345", signature: sign(order.order_id, "pay_TEST12345", "pretend") };
+      const { order: link } = await (await verify(there("/api/pay/verify", proof))).json();
+      expect(crm).toHaveLength(1);
+      expect(crm[0]).toMatchObject({ test: true, product_id: product, amount_minor: amount, currency, fbclid: "CLICK", purchase_event_id: "purchase-pay_TEST12345" });
+
+      const query = link.split("?")[1];
+      // The owner's hour is real, so pretend money never reaches the booking page.
+      const page = await (await access(there(`/api/pay/access?${query}`))).json();
+      expect([page.state, page.test, page.booking]).toEqual(["open", true, null]);
+      const file = `/api/pay/download?${query}&f=${CATALOGUE[product].files[0].id}`;
+      expect((await download(there(file))).status).toBe(302);
+      expect(signed).toEqual(["/storage/v1/object/sign/paid-products/test/test-file.txt"]);
+      expect(uploads).toEqual([expect.stringContaining("test shop's file")]);
+      expect((await (await testRefund(there(`/api/pay/test-refund?${query}`, {}))).json()).status).toBe("processed");
+      expect((await download(there(file))).status).toBe(403);
+      // The live site does not know this order, and a real order's link opens nothing here.
+      expect((await access(get(`/api/pay/access?${query}`))).status).toBe(403);
+    },
+  );
+
+  it("is the only place pretend money works, and never takes real money", async () => {
+    const opened = async (request: Request) => (await (await offers(request)).json()) as Rec;
+    expect((await opened(there("/api/pay/offers"))).test).toBe(true);
+    expect(await opened(get("/api/pay/offers"))).not.toHaveProperty("test");
+    // The live site: nothing on sale, no test refund, and test keys put there by mistake count as none.
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(409);
+    expect((await testRefund(get("/api/pay/test-refund"))).status).toBe(404);
+    set(CATALOGUE["one-chat"], "sellable", true);
     vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_x");
-    const { proof } = await pay("one-chat", "IN");
-    expect((await check(proof)).status).toBe(200);
-    expect(crm).toEqual([]);
+    expect((await makeOrder(post("/api/pay/order", { product: "one-chat" }))).status).toBe(503);
+    // Any other address: live keys are never used, not even when they are all there is.
+    vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
+    for (const id of ["", "rzp_live_x"]) {
+      vi.stubEnv("RAZORPAY_TEST_KEY_ID", id);
+      expect((await makeOrder(there("/api/pay/order", { product: "one-chat" }))).status).toBe(503);
+    }
+    expect(orders).toEqual({});
   });
 });
 
@@ -277,15 +370,13 @@ describe("what is on sale", () => {
     expect((await shown("IN")).offers["one-chat"].price).toBe("Rs 1,699");
     expect((await shown("US")).offers["live-call"].price).toBe("$99");
     expect((await shown("US", "?currency=INR")).currency).toBe("USD");
-    vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_x");
-    expect((await shown("US", "?currency=INR")).currency).toBe("INR");
     expect([currencyFor(null, null, false), currencyFor("in", null, false)]).toEqual(["USD", "INR"]);
   });
 
   it("offers nothing while a key is missing, and never a call without its booking", async () => {
     set(CATALOGUE["live-call"], "booking", null);
     const open = async () => Object.entries((await (await offers(get("/api/pay/offers"))).json()).offers as Rec).filter(([, o]) => o.open).map(([id]) => id);
-    expect(await open()).toEqual(["one-chat", "ai-product", "reel-factory", "comment-to-customer", "business-pack"]);
+    expect(await open()).toEqual(["one-chat", "ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude", "business-pack"]);
     expect((await makeOrder(post("/api/pay/order", { product: "live-call" }))).status).toBe(409);
     for (const name of ["RAZORPAY_KEY_SECRET", "SUPABASE_SERVICE_ROLE_KEY", "SITE_INTAKE_KEY"]) {
       vi.stubEnv(name, "");

@@ -27,7 +27,7 @@ export const CATALOG: Record<Exclude<ProductId, "live-call" | "business-pack">, 
     path: "/ai-product",
     name: "Build an AI Product Strangers Pay For",
     line: "You can build things with AI. This is how you sell one to somebody who owes you nothing.",
-    inside: "The real story of Trikaal in 38 pages, and five files for your own idea",
+    inside: "The real story of Trikaal in 47 pages, and five files for your own idea",
     image: { src: "/media/cover-ai-product.webp", alt: "Cover of Build an AI Product Strangers Pay For", width: 700, height: 950 },
   },
   "reel-factory": {
@@ -46,25 +46,41 @@ export const CATALOG: Record<Exclude<ProductId, "live-call" | "business-pack">, 
     inside: "Ten message flows, already written, and the method behind them",
     image: { src: "/media/cover-comment.webp", alt: "Cover of Comment to Customer", width: 700, height: 990 },
   },
+  "zero-to-50": {
+    id: "zero-to-50",
+    path: "/zero-to-50",
+    name: "Zero to 50 Clicks a Day",
+    line: "How one free tool got my small site found on Google, and what I stopped doing.",
+    inside: "My year on Google in 42 pages, and six files to try it on your site",
+    image: { src: "/media/cover-zero-to-50.webp", alt: "Cover of Zero to 50 Clicks a Day", width: 700, height: 950 },
+  },
+  "ads-with-claude": {
+    id: "ads-with-claude",
+    path: "/ads-with-claude",
+    name: "How I Run My Ads With Claude",
+    line: "Every step and every setting of my Meta ads, and the parts that cost me money.",
+    inside: "48 pages from my own ad account, and six files to set up yours",
+    image: { src: "/media/cover-campaigns.webp", alt: "Cover of How I Run My Ads With Claude", width: 700, height: 950 },
+  },
 };
 
-/** The four above and the guide that joins them, in one download (owner, 25 December 2026). */
+/** The six above and the guide that joins them, in one download (owner, 25 December 2026). */
 export const BUSINESS_PACK: CatalogEntry = {
   id: "business-pack",
   path: "/business-pack",
   name: "The All-in-One Business Pack",
-  line: "All four products, and a guide to the steps they leave out.",
-  inside: "The Missing Pieces, a 39-page guide you only get here, its five files, and the four products",
-  image: { src: "/media/cover-business-pack.webp", alt: "Cover of the guide, The Missing Pieces", width: 700, height: 950 },
+  line: "All six products, and a guide to the steps they leave out.",
+  inside: "The Missing Pieces, a 41-page guide you only get here, its five files, and the six products",
+  image: { src: "/media/cover-missing-pieces.webp", alt: "Cover of the guide, The Missing Pieces", width: 700, height: 950 },
 };
 
-const four = Object.values(CATALOG).map((p) => productForSale(p.id));
-const fourUsd = four.reduce((sum, p) => sum + p.price, 0);
-const fourInr = four.reduce((sum, p) => sum + p.priceInr, 0);
+const singly = Object.values(CATALOG).map((p) => productForSale(p.id));
+const singlyUsd = singly.reduce((sum, p) => sum + p.price, 0);
+const singlyInr = singly.reduce((sum, p) => sum + p.priceInr, 0);
 const pack = productForSale("business-pack");
-/** The four products bought singly. Worked out from the prices, so it stays true when one changes. The guide is given no value of its own. */
-export const FOUR_SINGLY = { usd: `$${fourUsd}`, inr: rupees(fourInr) };
-export const PACK_SAVING = `Bought one by one, the four products cost ${FOUR_SINGLY.usd}, or ${FOUR_SINGLY.inr} in India. The pack saves you $${fourUsd - pack.price}, or ${rupees(fourInr - pack.priceInr)}. That counts One Chat at its full price, which covers its film too. The pack leaves the film out.`;
+/** The products bought singly. Worked out from the prices, so it stays true when one changes. The guide is given no value of its own. */
+export const SINGLY = { usd: `$${singlyUsd}`, inr: rupees(singlyInr) };
+export const PACK_SAVING = `Bought one by one, the six products cost ${SINGLY.usd}, or ${SINGLY.inr} in India. The pack saves you $${singlyUsd - pack.price}, or ${rupees(singlyInr - pack.priceInr)}. That counts One Chat at its full price, which covers its film too. The pack leaves the film out.`;
 export const PACK_NO_FILM = "The One Chat film is not in the pack.";
 
 export const LIVE_CALL = {

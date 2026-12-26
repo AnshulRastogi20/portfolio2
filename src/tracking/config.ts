@@ -9,13 +9,21 @@ const DEFAULT_PIXEL_ID = "1824206505534137";
 /** Digits only, or "" - and "" means the site works and sends nothing to Meta. */
 export const cleanPixelId = (raw: string | undefined): string => (raw && /^\d{5,20}$/.test(raw.trim()) ? raw.trim() : "");
 
-export const PIXEL_ID = cleanPixelId(import.meta.env.VITE_META_PIXEL_ID ?? DEFAULT_PIXEL_ID);
+/**
+ * The test shop (docs/checkout.md): the live build at its workers.dev address. It is counted so a test order can be followed from its first
+ * page, but every row says `test`, and Meta's pixel never loads there.
+ */
+const TEST_HOST = "soa.upnrunning0.workers.dev";
+export const isTestHost = (hostname: string): boolean => hostname === TEST_HOST;
+export const onTestHost = (): boolean => typeof window !== "undefined" && isTestHost(window.location.hostname);
 
-/** Only the real site is counted: never localhost, never a Vercel preview. VITE_TRACK_HOSTS (comma separated) replaces the list for a test build. */
+export const PIXEL_ID = onTestHost() ? "" : cleanPixelId(import.meta.env.VITE_META_PIXEL_ID ?? DEFAULT_PIXEL_ID);
+
+/** Only the real site and the test shop are counted: never localhost, never a preview. VITE_TRACK_HOSTS (comma separated) replaces the list for a test build. */
 const LIVE_HOSTS = (
   import.meta.env.VITE_TRACK_HOSTS ?? "sightofanshul.com,www.sightofanshul.com,anshulrastogi.com,www.anshulrastogi.com"
 ).split(",");
-export const isLiveHost = (hostname: string): boolean => LIVE_HOSTS.includes(hostname);
+export const isCounted = (hostname: string): boolean => LIVE_HOSTS.includes(hostname) || isTestHost(hostname);
 
 /**
  * The owner's dashboard; a buyer's own order, whose address opens paid files; and the unsubscribe page, whose address ends that person's

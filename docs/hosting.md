@@ -15,7 +15,7 @@ The site runs on Cloudflare Workers since 25 December 2026 (owner's decision, 24
 
 **One lock file: `package-lock.json`.** Cloudflare's first build failed because a second one, `bun.lockb`, was out of date: with it present Cloudflare installs with bun and refuses a stale lock. Install with npm and do not add it back (tested).
 
-**The Worker has no payment secrets yet.** Until the four in [checkout.md](checkout.md) are set on it, nothing can be sold.
+**Payment secrets** are set on the Worker through Sight (Environments, personal-website, Cloudflare Worker soa); which ones, and what each address uses: [checkout.md](checkout.md). The Worker also answers at `soa.upnrunning0.workers.dev`, which is the test shop.
 
 ## Domains
 

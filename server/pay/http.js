@@ -1,11 +1,17 @@
 /** Answers about money are never cached. */
 export const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
+/** The address the visitor used. On Cloudflare the Worker drops an x-forwarded-host that a visitor sends; Vercel sets its own. */
+const hostOf = (request) => (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? new URL(request.url).host).toLowerCase();
+
+const LIVE_HOSTS = ["www.sightofanshul.com", "sightofanshul.com"];
+/** Real money is taken here and nowhere else. Every other address of the same build (workers.dev, a preview) is the test shop. */
+export const onLiveSite = (request) => LIVE_HOSTS.includes(hostOf(request));
+
 /** These routes serve this site's own pages, never another site's. */
 export function sameOrigin(request) {
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? new URL(request.url).host;
   try {
-    return new URL(request.headers.get("origin") ?? "").host === host;
+    return new URL(request.headers.get("origin") ?? "").host === hostOf(request);
   } catch {
     return false;
   }

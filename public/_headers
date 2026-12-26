@@ -1,6 +1,9 @@
 /*
   Strict-Transport-Security: max-age=63072000
 
+https://soa.upnrunning0.workers.dev/*
+  X-Robots-Tag: noindex
+
 /downloads/*
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
 

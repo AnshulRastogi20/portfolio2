@@ -9,7 +9,7 @@ import { JSDOM } from "jsdom";
 export const ORIGIN = "https://www.sightofanshul.com";
 /** The course's own page: nothing to buy on it, and none of the site's links. */
 const NO_PITCH = "/workbook";
-const SELLS = /^\/(products|one-chat|ai-product|reel-factory|comment-to-customer|live-call|business-pack|buy)(\/|$)/;
+const SELLS = /^\/(products|one-chat|ai-product|reel-factory|comment-to-customer|zero-to-50|ads-with-claude|live-call|business-pack|buy)(\/|$)/;
 /** Posts and reviews are written in /admin. What is wrong with their words is a note, so it can never hold up a fix to the site. */
 const fromAdmin = (address) => /^\/(blog|reviews)\/./.test(address);
 /** Words a page's own part must have. A review page holds one quote. */

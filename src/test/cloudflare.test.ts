@@ -27,7 +27,11 @@ describe("Cloudflare serves what Vercel serves", () => {
     const folders = (source: string) => source.match(/^\/\(([a-z|]+)\)\/\(\.\*\)$/)?.[1].split("|").map((dir) => `/${dir}/*`) ?? [source.replace("(.*)", "*")];
     const wanted = vercel.headers.flatMap(({ source, headers }) => folders(source).map((path) => [path, Object.fromEntries(headers.map((h) => [h.key, h.value]))]));
     // Vercel sends this one on its own, so vercel.json does not name it. Without it here the move would drop it.
-    const always = { "/*": { "Strict-Transport-Security": "max-age=63072000" } };
+    const always = {
+      "/*": { "Strict-Transport-Security": "max-age=63072000" },
+      // The test shop is Cloudflare only, and stays out of search.
+      "https://soa.upnrunning0.workers.dev/*": { "X-Robots-Tag": "noindex" },
+    };
     expect(headerRules()).toEqual({ ...always, ...Object.fromEntries(wanted) });
     expect(readFileSync("public/_redirects", "utf8").trim().split("\n")).toEqual(vercel.redirects.map((r) => `${r.source} ${r.destination} 301`));
   });

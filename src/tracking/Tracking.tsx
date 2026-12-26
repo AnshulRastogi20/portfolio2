@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { captureLanding, forgetLanding } from "./attribution";
 import { listenForClicks } from "./clicks";
-import { cleanPath, isLiveHost, isPrivatePath, isRedirectPath } from "./config";
+import { cleanPath, isCounted, isPrivatePath, isRedirectPath } from "./config";
 import { decide, readChoice, readNotrack, saveChoice, type Choice } from "./consent";
 import { ASK_AGAIN } from "./hooks";
 import { flushSiteEvents } from "./siteEvents";
@@ -14,7 +14,7 @@ import { startTracking, stopTracking, trackPageView, trackingOn } from "./track"
  */
 export const Tracking = () => {
   const path = cleanPath(useLocation().pathname);
-  const [live] = useState(() => isLiveHost(window.location.hostname));
+  const [live] = useState(() => isCounted(window.location.hostname));
   const [notrack] = useState(() => readNotrack(window.location.search));
   const [choice, setChoice] = useState<Choice>(readChoice);
   // undefined until the answer is in, null when it is not known
