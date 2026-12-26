@@ -9,12 +9,14 @@ import { countable, razorpay } from "./services.js";
  *   - while the pack is on sale (always in the test shop);
  *   - for a paid, unrefunded order of one of the six single products that no upgrade has counted before;
  *   - for a buyer who holds no pack.
- * The CRM knows what else the payment's email address bought. Razorpay is asked again about every one of those payments, because the CRM
+ * The CRM knows what else the payment's email address bought, and says so only for a link opened from that mailbox (countable in services.js);
+ * otherwise this order counts alone. Razorpay is asked again about every one of those payments, because the CRM
  * hears of a refund up to an hour late. The currency is the one the buyer paid in, so the first product and the upgrade add up to the pack.
  *
  * All orders for one upgrade carry the same receipt, named after the oldest purchase it counts. So a paid one is seen even before the CRM has
- * filed it, and two open windows get the same order, which can be paid only once.
- * @param {URLSearchParams} query the order link's own o, p and k
+ * filed it, and two open windows normally get the same order, which can be paid only once. They get two when they count other purchases or
+ * answered differently about tracking; if both are paid, the CRM opens an incident to refund one.
+ * @param {URLSearchParams} query the order link's own o, p and k, and m when it came from the email
  */
 export async function packOffer(query, keys) {
   if (!onSale(CATALOGUE[PACK]) && !keys.test) return null;
@@ -22,7 +24,7 @@ export async function packOffer(query, keys) {
   if (order.state !== "open" || !order.payment || !SINGLES.includes(order.id)) return null;
   const { currency } = order.payment;
   if (currency !== "USD" && currency !== "INR") return null;
-  const found = await countable(order.id, order.paymentId, query.get("k"), keys.test);
+  const found = await countable(order.id, order.paymentId, query.get("k"), query.get("m"), keys.test);
   if (!found) return null;
 
   const paid = async (id) => !refunded(await razorpay(keys, "GET", `/payments/${encodeURIComponent(id)}`));
@@ -44,6 +46,7 @@ export async function packOffer(query, keys) {
     pack: CATALOGUE[PACK].minor[currency],
     singles: singlesMinor(ids, currency),
     count: ids.length,
+    mailbox: found.mailbox,
     receipt,
     note: countedNote(owned),
     made,

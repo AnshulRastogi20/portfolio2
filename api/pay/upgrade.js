@@ -13,9 +13,9 @@ export async function GET(request) {
   try {
     const offer = await packOffer(new URL(request.url).searchParams, keys);
     if (!offer) return json({ offer: null });
-    const { amount, pack, singles, currency, count, usd } = offer;
+    const { amount, pack, singles, currency, count, usd, mailbox } = offer;
     const label = (minor) => priceLabel(minor, currency);
-    return json({ offer: { price: label(amount), pack: label(pack), singles: label(singles), least: amount > pack - singles, count, usd } });
+    return json({ offer: { price: label(amount), pack: label(pack), singles: label(singles), least: amount > pack - singles, count, usd, mailbox } });
   } catch (error) {
     console.error("soa pack offer not worked out", why(error));
     return json({ error: "could not be worked out" }, 502);

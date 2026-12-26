@@ -112,6 +112,8 @@ export interface PackOffer {
   singles: string;
   least: boolean;
   count: number;
+  /** The page was opened from the buyer's email, so everything bought with that address counts. */
+  mailbox: boolean;
   /** The price in dollars, for the statistics. */
   usd: number;
 }

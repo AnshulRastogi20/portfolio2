@@ -96,7 +96,7 @@ const PackStep = ({ order, query }: { order: Open; query: string }) => {
     if (offer) keepUpgradeFrom(query);
   }, [offer, query]);
   if (!offer) return null;
-  const { price, pack, singles, count, least } = offer;
+  const { price, pack, singles, count, least, mailbox } = offer;
   const others = ["", "the one product you don't have, and ", "the two products you don't have, and ", "the three products you don't have, and ", "the four products you don't have, and ", "the other five products and "];
   return (
     <div className="panel on-amber mt-16 p-7 sm:p-10" data-place="pack step">
@@ -109,6 +109,9 @@ const PackStep = ({ order, query }: { order: Open; query: string }) => {
           ? `${BUSINESS_PACK.name} costs ${pack}. With what you already own, you pay ${price}.`
           : `${BUSINESS_PACK.name} costs ${pack}. ${count === 1 ? "Your product" : `Your ${count} products`} cost ${singles}, so that comes off.`}
       </p>
+      {!mailbox && (
+        <p className="mb-4">Bought another product before, with the same email address? Open this page from the link in your email, and that one comes off too.</p>
+      )}
       <p className="mb-6">
         {PACK_NO_FILM} {order.product === "one-chat" && "You keep yours, on this page. "}
         You have {REFUND_WINDOW} from this payment to ask for a refund. {UPGRADE_REFUND}

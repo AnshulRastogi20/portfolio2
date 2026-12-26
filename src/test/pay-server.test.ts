@@ -28,7 +28,7 @@ let busyFor: number;
 let asked: number;
 let crmStatus: number;
 /** What the CRM says a buyer may count (growth_pack_upgrade_basis there), and what it was asked. */
-let basis: { basis: { product: string; payment_id: string }[]; packs: string[] } | null;
+let basis: { basis: { product: string; payment_id: string }[]; packs: string[]; mailbox?: boolean } | null;
 let basisAsked: Rec[];
 
 /** Changes the catalogue for one test; `asShipped` puts back what is in the file. */
@@ -97,7 +97,7 @@ beforeEach(() => {
     if (path.endsWith("/growth-intake")) {
       if (body.kind === "soa_upgrade_basis") {
         basisAsked.push(body);
-        return basis ? reply(basis) : reply({}, crmStatus === 200 ? 404 : crmStatus);
+        return basis ? reply({ mailbox: Boolean(body.mail_key), ...basis }) : reply({}, crmStatus === 200 ? 404 : crmStatus);
       }
       crm.push({ key: (init.headers as Rec)["x-site-key"], ...body });
       return reply({}, crmStatus);
@@ -261,7 +261,9 @@ describe("the pack upgrade", () => {
 
   it("is offered to the order link with a price and a count, and never says which other products were bought", async () => {
     const from = own(["one-chat", "ads-with-claude"], "INR");
-    expect(await offer(from)).toEqual({ price: "Rs 3,201", pack: "Rs 7,199", singles: "Rs 3,998", least: false, count: 2, usd: 35 });
+    expect(await offer(from)).toEqual({ price: "Rs 3,201", pack: "Rs 7,199", singles: "Rs 3,998", least: false, count: 2, usd: 35, mailbox: false });
+    expect(await offer(`${from}&m=from-the-email`)).toMatchObject({ mailbox: true });
+    expect(basisAsked[1]).toMatchObject({ mail_key: "from-the-email" });
     expect(await offer(own(["one-chat", "ai-product", "ads-with-claude"]))).toMatchObject({ price: "$15", least: true });
     expect(basisAsked[0]).toEqual({ kind: "soa_upgrade_basis", product_id: "one-chat", payment_id: PAY["one-chat"], order_key: orderKey("one-chat", PAY["one-chat"], SECRET) });
   });

@@ -218,7 +218,7 @@ describe("the buyer's page", () => {
 
 const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
   const order = (product: string, name = product) => ({ status: 200, body: { state: "open", product, name, files, booking: null, ref: "abc123def456" } });
-  const SIXTY = { price: "$60", pack: "$79", singles: "$19", least: false, count: 1, usd: 60 };
+  const SIXTY = { price: "$60", pack: "$79", singles: "$19", least: false, count: 1, usd: 60, mailbox: false };
 
   it("gives a single product's buyer the files, then the pack, then the call as a small second option, and no SIGHT", async () => {
     access = order("one-chat");
@@ -232,6 +232,7 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     expect([pack.className.includes("btn-main"), call.className.includes("btn-main")]).toEqual([true, false]);
     const words = pack.closest(".panel")!.textContent!;
     for (const part of [/for \$60 more/, /other five products and The Missing Pieces/, /costs \$79. Your product cost \$19/, /The One Chat film is not in the pack. You keep yours/, /24 hours from this payment/, /closes only the pack/]) expect(words).toMatch(part);
+    expect(words).toMatch(/Bought another product before, with the same email address\? Open this page from the link in your email/);
     expect(words).not.toMatch(/install|operator|hurry|only today|[\u2013\u2014]/i);
     expect(document.querySelector('a[href*="sight/call"]')).toBeNull();
     expect(screen.getByText(/Every one has a link that stops them/)).toBeVisible();
@@ -245,11 +246,12 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
 
   it("says how many products count and never which, and the lowest price without a wrong sum", async () => {
     access = order("zero-to-50");
-    upgrade.body = { offer: { price: "Rs 3,201", pack: "Rs 7,199", singles: "Rs 3,998", least: false, count: 2, usd: 35 } };
+    upgrade.body = { offer: { price: "Rs 3,201", pack: "Rs 7,199", singles: "Rs 3,998", least: false, count: 2, usd: 35, mailbox: true } };
     await open("/order?o=zero-to-50&p=pay_1&k=abc", []);
     const words = (await screen.findByRole("link", { name: "Get the pack for Rs 3,201" })).closest(".panel")!.textContent!;
     expect(words).toMatch(/the four products you don't have, and The Missing Pieces/);
     expect(words).toMatch(/Your 2 products cost Rs 3,998/);
+    expect(words).not.toMatch(/Bought another product before/);
     expect(words).toMatch(/The One Chat film is not in the pack/);
     expect(words).not.toMatch(/You keep yours/);
     cleanup();
