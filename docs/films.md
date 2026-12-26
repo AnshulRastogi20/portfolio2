@@ -30,13 +30,12 @@ On `/one-chat` the film takes the place of the opening photo. While `waitsForFil
 
 ## The film about SIGHT on the order page
 
-A second list in the same file, `BUYER_FILMS`: one entry per product (the six and `business-pack`) and `shared`. A buyer sees their product's own file, or `shared` when it has none. All are `null` on 26 December 2026: not recorded yet. **While both are `null` the order page shows no trace of a film.** The First Job Call's order page never has one.
+A second list in the same file, `BUYER_FILMS`, with two entries: `business-pack` and `live-call` (the First Job Call). Those two purchases lead to the free SIGHT call. A buyer of a single product is offered the pack first and never sees this film. Both are `null` on 26 December 2026: not recorded yet. **While an entry is `null`, that order page shows no trace of a film.**
 
-It is one film with a different first line per product, so each version is a file of its own on Bunny. Add it as above, with two differences: no `chapters` (the free call stands directly under the film), and files named `film-sight-<product>` or `film-sight`:
+The two may be one file, or differ in the first line and be two files on Bunny. Add it as above, with two differences: no `chapters` (the free call stands directly under the film), and files named `film-sight-<product>`, or `film-sight` when both entries use the same one:
 
 ```ts
-shared: { video: `${BUNNY}/<video id>/play_720p.mp4`, poster: "/media/film-sight.webp", seconds: 120, captions: "/media/film-sight.vtt" },
-"ai-product": { video: `${BUNNY}/<video id>/play_720p.mp4`, poster: "/media/film-sight-ai-product.webp", seconds: 121, captions: "/media/film-sight-ai-product.vtt" },
+"business-pack": { video: `${BUNNY}/<video id>/play_720p.mp4`, poster: "/media/film-sight.webp", seconds: 120, captions: "/media/film-sight.vtt" },
 ```
 
 The files stay above it and are never held back. The film and its panel name no price; the page does, below them, from `SIGHT_PRICE`.

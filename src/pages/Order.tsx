@@ -80,7 +80,7 @@ const Title = ({ children }: { children: React.ReactNode }) => (
 
 /**
  * The one step to SIGHT. With a film (lib/films.ts) it is the film, the free call directly under it, and the price outside the film's
- * panel. Without one, One Chat's buyers read it instead and the others get no step.
+ * panel: for buyers of the pack and of the First Job Call. One Chat's buyers read it instead, and the others get no step.
  */
 const SightStep = ({ order, film }: { order: Open; film: ReturnType<typeof buyerFilm> }) => {
   const name = film ? "Book the free 15-minute call" : "Pick a time";
@@ -98,12 +98,11 @@ const SightStep = ({ order, film }: { order: Open; film: ReturnType<typeof buyer
       </p>
     </>
   );
-  const heading = order.product === "one-chat" ? "This folder waits for you to ask. SIGHT doesn't." : "What I use when I don't want to do the work myself.";
   if (film)
     return (
       <>
         <div className="panel on-morning mt-16 p-4 sm:p-10">
-          <h2 className="t-name mb-5 px-3 pt-3 sm:p-0">{heading}</h2>
+          <h2 className="t-name mb-5 px-3 pt-3 sm:p-0">What I use when I don't want to do the work myself.</h2>
           <Player id={order.product} film={film} kind="buyer film" label="The film about SIGHT" />
           <p className="mt-6 px-1 pb-2 sm:p-0">{call}</p>
         </div>
@@ -115,7 +114,7 @@ const SightStep = ({ order, film }: { order: Open; film: ReturnType<typeof buyer
     );
   return (
     <div className="panel on-morning mt-6 p-7 sm:p-10">
-      <h2 className="t-name mb-3">{heading}</h2>
+      <h2 className="t-name mb-3">This folder waits for you to ask. SIGHT doesn't.</h2>
       <p className="mb-4 text-muted-foreground">
         SIGHT is the full system I run my own companies on: an AI operator on your own server that knows your business and does the work.
       </p>
@@ -180,7 +179,7 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         </div>
       )}
 
-      {!film && order.product === "one-chat" && <SightStep order={order} film={null} />}
+      {order.product === "one-chat" && <SightStep order={order} film={null} />}
 
       {order.product === "one-chat" && (
         <p className="mt-8 text-sm text-muted-foreground">

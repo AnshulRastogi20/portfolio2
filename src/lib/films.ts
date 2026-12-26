@@ -34,22 +34,16 @@ export const FILMS: Record<FilmId, Film | null> = {
 
 /** No chapters: on the order page the link to the free call stands directly under the film. */
 export type BuyerFilm = Omit<Film, "chapters">;
-export type BuyerFilmId = Exclude<ProductId, "live-call">;
+export type BuyerFilmId = "business-pack" | "live-call";
 
 /**
- * The film about SIGHT on a buyer's order page. One film whose opening differs per product: a product without its own file plays
- * `shared`, and while that is null too, the order page shows no trace of a film. Never a price in it.
+ * The film about SIGHT on a buyer's order page, for the two purchases that lead to the free SIGHT call: the pack and the First Job Call.
+ * The two may be the same file. null: that order page shows no trace of a film. Never a price in it.
  */
-export const BUYER_FILMS: Record<BuyerFilmId | "shared", BuyerFilm | null> = {
-  shared: null,
-  "one-chat": null,
-  "ai-product": null,
-  "reel-factory": null,
-  "comment-to-customer": null,
-  "zero-to-50": null,
-  "ads-with-claude": null,
+export const BUYER_FILMS: Record<BuyerFilmId, BuyerFilm | null> = {
   "business-pack": null,
+  "live-call": null,
 };
 
-/** The call's buyer has already booked an hour with Anshul, so that order page has no film. */
-export const buyerFilm = (id: ProductId): BuyerFilm | null => (id === "live-call" ? null : BUYER_FILMS[id] ?? BUYER_FILMS.shared);
+/** A buyer of a single product is offered the pack first, so that order page has no film. */
+export const buyerFilm = (id: ProductId): BuyerFilm | null => (id === "business-pack" || id === "live-call" ? BUYER_FILMS[id] : null);
