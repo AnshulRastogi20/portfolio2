@@ -7,7 +7,7 @@ import { trackFilm } from "@/tracking";
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** `kind` is the film's name in the site's counts (tracking/track.ts). */
-export const Player = ({ id, film, kind, label }: { id: OrderId; film: BuyerFilm & Partial<Film>; kind: "sales film" | "buyer film"; label: string }) => {
+export const Player = ({ id, film, kind, label }: { id: OrderId; film: BuyerFilm & Partial<Pick<Film, "chapters">>; kind: "sales film" | "buyer film"; label: string }) => {
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   useEffect(() => trackFilm(video.current!, kind, id), [id, kind]);
@@ -33,7 +33,7 @@ export const Player = ({ id, film, kind, label }: { id: OrderId; film: BuyerFilm
       <div className="tray">
         <div className="shot relative aspect-video !bg-black">
           <video ref={video} src={film.video} poster={film.poster} controls={started} tabIndex={-1} playsInline preload="none" aria-label={label} className="h-full w-full object-contain">
-            <track kind="captions" src={film.captions} srcLang="en" label="English" default />
+            {film.captions && <track kind="captions" src={film.captions} srcLang="en" label="English" default />}
           </video>
           {!started && (
             <button type="button" data-no-track onClick={() => play()} className="group absolute inset-0 flex items-end p-3 sm:p-5">

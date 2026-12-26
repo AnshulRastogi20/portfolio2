@@ -32,8 +32,8 @@ export const FILMS: Record<FilmId, Film | null> = {
   "ads-with-claude": null,
 };
 
-/** No chapters: on the order page the link to the free call stands directly under the film. */
-export type BuyerFilm = Omit<Film, "chapters">;
+/** No chapters: on the order page the link to the free call stands directly under the film. `captions: null` only when the subtitles are in the picture. */
+export type BuyerFilm = Omit<Film, "chapters" | "captions"> & { captions: string | null };
 export type BuyerFilmId = "business-pack" | "live-call";
 
 /**
@@ -42,7 +42,8 @@ export type BuyerFilmId = "business-pack" | "live-call";
  * that is null too, the page shows no trace of a film. Never a price in it.
  */
 export const BUYER_FILMS: Record<BuyerFilmId | "shared", BuyerFilm | null> = {
-  shared: null,
+  // The 9-minute free-call film of 24 December 2026: the owner's choice until the 2-minute buyer film is recorded.
+  shared: { video: `${BUNNY}/7940baa8-3d49-42a5-94a9-3922469e770b/play_720p.mp4`, poster: "/media/film-sight.webp", seconds: 540, captions: null },
   "business-pack": null,
   "live-call": null,
 };

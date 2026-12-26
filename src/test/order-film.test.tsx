@@ -98,6 +98,13 @@ describe("the film about SIGHT on the order page", () => {
     }
   }, 60000);
 
+  it("has a subtitle track, or none when the subtitles are in the picture", async () => {
+    await open("live-call", { shared: made("shared") });
+    expect(film()!.querySelectorAll("track")).toHaveLength(1);
+    await open("live-call", { shared: { ...made("shared"), captions: null } });
+    expect(film()!.querySelectorAll("track")).toHaveLength(0);
+  });
+
   it("missing: no player, no Watch, no placeholder; the files work, and the step is there to read", async () => {
     for (const id of INVESTED) {
       await open(id);

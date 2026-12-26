@@ -6,7 +6,7 @@ These films are free to watch and also go on the owner's YouTube. The paid film 
 
 ## Adding a finished film
 
-Once only, before the first one: **let this site play from the library.** In Bunny, Stream, library "SIGHT VSL" (816938), Security, Allowed referrers, add `www.sightofanshul.com` and `soa.upnrunning0.workers.dev`. On 26 December 2026 both still got 403. It is a setting of the Bunny account; the key Sight holds is for the videos only. Check:
+**This site may play from the library** since 26 December 2026: `www.sightofanshul.com` and the test shop `soa.upnrunning0.workers.dev` get the video, other sites get 403. The list is in Bunny, Stream, library "SIGHT VSL" (816938), Security, Allowed referrers. It is a setting of the Bunny account; the key Sight holds is for the videos only. Check:
 
 ```
 curl -s -o /dev/null -w "%{http_code}\n" -r 0-99 -e https://www.sightofanshul.com/ https://vz-a3b2d507-ba6.b-cdn.net/<video id>/play_720p.mp4
@@ -30,9 +30,9 @@ On `/one-chat` the film takes the place of the opening photo. While `waitsForFil
 
 ## The film about SIGHT on the order page
 
-A second list in the same file, `BUYER_FILMS`: `business-pack` (also for an upgrade to it), `live-call` and `shared`. A buyer sees their product's own file, or `shared` when it has none. All are `null` on 26 December 2026: not recorded yet. **While both are `null` the order page shows no trace of a film**, and the step to the free call is text. The order page of a single product never has it: the owner wants SIGHT shown once people have invested (26 December 2026).
+A second list in the same file, `BUYER_FILMS`: `business-pack` (also for an upgrade to it), `live-call` and `shared`. A buyer sees their product's own file, or `shared` when it has none. `shared` is the 9-minute free-call film made for upnrunning.in/sight/call: the owner's choice on 26 December 2026, until the 2-minute buyer film is recorded. Its subtitles are in the picture, so its `captions` is `null`; any other film needs a subtitle file. The other two are `null`. **While both are `null` the order page shows no trace of a film**, and the step to the free call is text. The order page of a single product never has it: the owner wants SIGHT shown once people have invested (26 December 2026).
 
-It is one film with a different first line per product, so each version is a file of its own on Bunny. Add it as above, with two differences: no `chapters` (the free call stands directly under the film), and files named `film-sight-<product>` or `film-sight`:
+The 2-minute film is one film with a different first line per product, so each version is a file of its own on Bunny. Add it as above, with two differences: no `chapters` (the free call stands directly under the film), and files named `film-sight-<product>` or `film-sight`:
 
 ```ts
 shared: { video: `${BUNNY}/<video id>/play_720p.mp4`, poster: "/media/film-sight.webp", seconds: 120, captions: "/media/film-sight.vtt" },
