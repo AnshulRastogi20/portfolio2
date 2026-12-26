@@ -5,6 +5,7 @@ import * as health from "../api/pay/health.js";
 import * as offers from "../api/pay/offers.js";
 import * as order from "../api/pay/order.js";
 import * as testRefund from "../api/pay/test-refund.js";
+import * as upgrade from "../api/pay/upgrade.js";
 import * as verify from "../api/pay/verify.js";
 import * as unsubscribe from "../api/unsubscribe.js";
 
@@ -20,6 +21,7 @@ export const ROUTES = {
   "/api/pay/offers": offers,
   "/api/pay/order": order,
   "/api/pay/test-refund": testRefund,
+  "/api/pay/upgrade": upgrade,
   "/api/pay/verify": verify,
   "/api/unsubscribe": unsubscribe,
 };

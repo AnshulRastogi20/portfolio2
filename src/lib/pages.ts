@@ -1,6 +1,6 @@
 import { ANSWERS } from "./answers";
 import { BLOG_POSTS } from "./posts";
-import { PRODUCTS_FOR_SALE } from "./productsForSale";
+import { PACK_UPGRADE, PRODUCTS_FOR_SALE } from "./productsForSale";
 import { nameSlug } from "./reviews";
 
 /**
@@ -69,6 +69,7 @@ export const APP_ONLY: Record<string, PageMeta> = {
   "/admin": { title: `Admin${end}`, description: "The owner's dashboard.", hidden: true },
   "/admin/login": { title: `Sign in${end}`, description: "The owner's dashboard.", hidden: true },
   ...Object.fromEntries(PRODUCTS_FOR_SALE.map((p) => [`/buy/${p.id}`, { title: `Buy ${p.name}${end}`, description: `Pay for ${p.name}.`, hidden: true }])),
+  [`/buy/${PACK_UPGRADE}`]: { title: `Upgrade to the pack${end}`, description: "For buyers, from their order page.", hidden: true },
 };
 
 /** Old addresses and where they live now. vercel.json and public/_redirects answer them on the server; App.tsx covers a link followed inside the site. */

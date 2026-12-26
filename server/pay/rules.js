@@ -1,9 +1,9 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { offerNote, productOf } from "./catalogue.js";
+import { offerNote, PACK_UPGRADE, productOf, SINGLES, upgradeMinor } from "./catalogue.js";
 
 /** The payment rules, without any network. Ported from the agency site (repo website, src/lib/lunch.ts and setup.ts). */
 
-/** What may ride on an order, under the names the CRM reads. Razorpay allows 15 notes of 256 characters; `offer` is one of them. */
+/** What may ride on an order, under the names the CRM reads. Razorpay allows 15 notes of 256 characters; `offer` is one of them, and `upgrade_of` of a pack upgrade the last. */
 export const NOTE_KEYS = [
   "event_id",
   "landing_path",
@@ -49,9 +49,32 @@ const hmac = (secret, message) => createHmac("sha256", secret).update(message).d
 /** Razorpay's checkout signature: HMAC-SHA256 of "<order id>|<payment id>" with the key secret. */
 export const signatureOk = (orderId, paymentId, signature, secret) => same(hmac(secret, `${orderId}|${paymentId}`), signature);
 
+/**
+ * The purchases whose prices came off a pack upgrade, as the order's note: "one-chat:pay_x,zero-to-50:pay_y". Six fit in the 256 characters.
+ * @param {{ product: string, payment_id: string }[]} owned
+ */
+export const countedNote = (owned) => owned.map((o) => `${o.product}:${o.payment_id}`).join(",");
+
+/** The same list read back from an order. Null when it is not one this site wrote. @returns {{ product: string, payment_id: string }[] | null} */
+export function countedOf(order) {
+  const owned = String(notesOf(order).upgrade_of ?? "").split(",").map((part) => {
+    const [product, payment_id] = part.split(":");
+    return { product, payment_id };
+  });
+  const good = owned.every((o) => SINGLES.includes(o.product) && /^pay_[A-Za-z0-9]{6,40}$/.test(o.payment_id ?? ""));
+  return good && new Set(owned.map((o) => o.product)).size === owned.length ? owned : null;
+}
+
+/** What an order for this product must cost: the catalogue's price, or for an upgrade the pack less what its note counts. */
+function priceOn(id, order) {
+  if (id !== PACK_UPGRADE) return productOf(id)?.minor[order.currency];
+  const owned = countedOf(order);
+  return owned && (order.currency === "USD" || order.currency === "INR") ? upgradeMinor(owned.map((o) => o.product), order.currency) : undefined;
+}
+
 /** True when the payment is for this order, at this product's full price in the order's currency, and money has moved. */
 export function paymentMatches(id, order, payment) {
-  const price = productOf(id)?.minor[order.currency];
+  const price = priceOn(id, order);
   return (
     price !== undefined &&
     notesOf(order).offer === offerNote(id) &&

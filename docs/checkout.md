@@ -17,6 +17,26 @@ The dollar prices of `zero-to-50` and `ads-with-claude` came with the brief for 
 
 **The pack** (The All-in-One Business Pack) is the six downloads and the guide The Missing Pieces, in one zip. The owner asked for about 35% off the single prices (25 December 2026): $122 and Rs 11,094 become $79 and Rs 7,199. It was $59 and Rs 5,299 while it held four. The One Chat film is never in it. The saving on its page is worked out from the single prices (`src/lib/catalog.ts`).
 
+## The pack for buyers of single products (`pack-upgrade`)
+
+The owner, 26 December 2026: whoever bought any of the six single products is offered the pack right after paying, and pays only the rest. **On sale exactly while `business-pack` is**; it has no switch of its own.
+
+- **Price:** the pack's price less the list prices of the products they own, in the currency of the order whose link they hold. A $15 product gives $64, $19 gives $60, $25 gives $54, a $19 and a $25 one $35. In India Rs 5,800, 5,500, 4,900 and 3,201. Never under **$15 / Rs 1,399** (`UPGRADE_FLOOR`), because the guide comes only in the pack. Sight set that floor and the owner has not confirmed it yet: ask before the pack goes on sale. With it, somebody who owns more than $64 of products pays a little over the pack's price in all. Nothing is typed: `upgradeMinor` in `server/pay/catalogue.js` works it out, and the CRM accepts exactly the prices the same list can give. Change prices and floor in both repos together.
+- **What counts:** `server/pay/upgrade.js` asks the CRM (`soa_upgrade_basis`, below) for the buyer's other purchases under the payment's email address, then asks Razorpay whether each is still paid. Each product counts once. **Other purchases count only when the page was opened from the buyer's email.** That link has a second key, `m` (hex HMAC-SHA256 of `soa-mail|<product>|<payment id>` under the Razorpay key secret), which the page after paying does not have. Nobody checks the address typed at payment, so without `m` a stranger could learn or use up another buyer's purchases. Right after paying, or without an address, only the order in the link counts, and the offer says how to get the rest off. So a buyer who owns a pack and buys a single product sees an offer there until they open the email. The page says how many products count, never which.
+- **No offer** for a buyer who holds a pack, for a pack, call or upgrade order, for a purchase an earlier upgrade counted (also a refunded upgrade), or while the CRM or Razorpay does not answer. The files show first and never wait for it.
+- **Once per purchase:** all orders of one upgrade have the receipt `soa-up-<oldest payment it counts>`. A paid one ends the offer at once, and an open one is used again, so two windows normally share one order. They get two when they count other purchases or answered differently about tracking. If both are paid, the CRM opens the incident "A pack upgrade was paid twice" and names the one to refund.
+- **The order** carries the note `offer: soa-pack-upgrade` and `upgrade_of: one-chat:pay_x,zero-to-50:pay_y`. `verify` works the price out again from that note.
+- **The checkout** is `/buy/pack-upgrade`. The order link reaches it through the browser's storage, never through the address, which the trackers read.
+
+**Refunds**
+
+| Refunded | What closes | What the owner does |
+|---|---|---|
+| The upgrade, within 24 hours of its own payment | Only the pack | Nothing more. The earlier purchases stay open |
+| A product that lowered the upgrade's price | That product, and the pack at once ("This pack is closed") | Refund the upgrade too, in Razorpay. The CRM opens the incident "Refund the pack upgrade too" and closes it after that refund |
+
+They go together because the other way round somebody could buy all six, upgrade for $15, refund the six and keep them all in the pack. The upgrade is always bought later, so its own 24 hours are still open whenever theirs are. A part refund closes nothing.
+
 ## A sale
 
 1. `<BuyLink>` opens Razorpay's window on the page. `POST /api/pay/order` makes the order: the server picks the price from `server/pay/catalogue.js` and the currency from the visitor's country (India rupees, everyone else dollars). `<Price>` shows the same amount, from `GET /api/pay/offers`.
@@ -48,15 +68,29 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **Tell products apart by the order's `offer` note, never by price.** `one-chat`, `reel-factory` and the agency's `copy-my-ai-setup` all cost 1900 USD cents on the same account. The hourly catch-up's `listCapturedPayments` picks the offer by price today, so it must be changed for these.
 - **Meta:** the Purchase goes to dataset 1824206505534137, only when the order carries `fbp`, `fbc` or `fbclid`. The site adds those only while the visitor's tracking is on.
 - **The link in the email:** `https://www.sightofanshul.com/order?o=<product>&p=<payment id>&k=<key>`, where the key is the hex HMAC-SHA256 of `soa-order|<product>|<payment id>` under the Razorpay key secret.
+- **A pack upgrade** has `product_id: "pack-upgrade"` and the note `upgrade_of`; the CRM keeps the payment ids in it. It is one Purchase with what was really paid, and starts no follow-up emails.
+- **`soa_upgrade_basis`** is a question, not a sale: `product_id`, `payment_id` and `order_key` (the `k` of that buyer's order link), `mail_key` (its `m`, when there is one), plus `test`. The answer is `{ basis: [{ product, payment_id }], packs: [payment ids], mailbox }`; 403 for a wrong key, 404 while the order is not filed.
 - **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off SIGHT's price if they later buy it. On the invoice, take it off the one-time part, not the monthly support. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
 - **`test: true`** comes only from the test shop (below). The CRM then checks the payment with its own copy of the test keys, marks everything it saves as a test, writes the link with the test shop's address, emails only the owner's own addresses, sends the Purchase only with a code from Meta's Test Events tab, and issues no numbered invoice.
 
+## The order page: one main offer at a time
+
+The owner, 26 December 2026: the free call is pitched once people know us and have invested. The files always come first and wait for nothing.
+
+| They bought | Main offer | After it |
+|---|---|---|
+| One of the six products | The pack, at their price | The First Job Call, small |
+| The pack, or the upgrade | The First Job Call | SIGHT: the film or the text, and the free 15-minute call |
+| The First Job Call | Their booking | SIGHT, the same |
+
+Each offer shows only while it can be bought. The SIGHT film: [films.md](films.md#the-film-about-sight-on-the-order-page). The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=businesspack_buyer` (the product's id without hyphens, then `_buyer`) and an anonymous code of the sale in `utm_term` (`buyerRef`).
+
 ## After a One Chat sale
 
-- **The order page** shows the files, then the First Job Call while it is on sale, then SIGHT with the free 15-minute call. Once the film about SIGHT is set, it takes the place of that text, moves up to right under the files, and every download buyer gets it, not only One Chat's: [films.md](films.md#the-film-about-sight-on-the-order-page). The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=onechat_buyer` (the product's id without hyphens, then `_buyer`) and an anonymous code of the sale in `utm_term` (`buyerRef`).
 - **Four emails over ten days** come from the CRM (`growth-intake/upsell.ts`, repo upnrunning-crm). They are off until the owner switches them on in the CRM: Mail, Mailboxes, "Emails after a purchase". They stop on a refund, an unsubscribe, a booked call or a reply.
 - **Unsubscribe:** `/unsubscribe?u=<token>` has the button, `POST /api/unsubscribe?u=<token>` does it, also for the mail app's own button. It needs no secret on the host.
 - **Order of release:** the CRM half (upnrunning-crm PR 260) goes live first. Until then nobody holds an unsubscribe link, and the button answers "did not go through" with an address to write to. Before the emails are switched on, open one real token on the live page and see it say "Stopped."
+- An upgrade to the pack neither stops these emails nor starts them again.
 - The privacy page and the order page say all this. If the emails change, change both.
 
 ## Settings (on the host, never in this repo: [hosting.md](hosting.md))
@@ -81,7 +115,7 @@ All of these, then one change that sets both switches:
 3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
 4. For `business-pack`: the owner has accepted the guide and all six products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
 5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout. The same goes for the emails after a One Chat sale: the UK and EU also want a chance to refuse them while buying, which the payment window does not offer yet.
-6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. It refuses a payment it does not know. Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
+6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. With the pack on sale the upgrade is too, so the CRM must also know `pack-upgrade` (its migration `growth_pack_upgrade`). It refuses a payment it does not know. Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
 7. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
 
 ## Trying it without money

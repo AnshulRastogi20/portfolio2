@@ -1,11 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
-import { openOrder, useBuyAddress, useCheckout, useOffers } from "@/lib/checkout";
-import { PRODUCTS_FOR_SALE, type ProductForSale } from "@/lib/productsForSale";
-import { refundLine } from "@/lib/saleTerms";
+import { PACK_NO_FILM } from "@/lib/catalog";
+import { openOrder, upgradeFrom, useBuyAddress, useCheckout, useOffers, usePackOffer } from "@/lib/checkout";
+import { PACK_UPGRADE, PRODUCTS_FOR_SALE, type OrderId, type ProductForSale } from "@/lib/productsForSale";
+import { refundLine, UPGRADE_REFUND } from "@/lib/saleTerms";
 import { Price } from "@/tracking";
-import { trackCheckoutOpened } from "@/tracking/track";
+import { trackCheckoutOpened, type TrackedProduct } from "@/tracking/track";
 import NotFound from "./NotFound";
 
 /**
@@ -15,7 +16,46 @@ import NotFound from "./NotFound";
 const Buy = () => {
   const { id } = useParams();
   const product = PRODUCTS_FOR_SALE.find((p) => p.id === id);
-  return product ? <Checkout key={product.id} product={product} /> : <NotFound />;
+  if (id === PACK_UPGRADE) return <Upgrade />;
+  return product ? <Listed key={product.id} product={product} /> : <NotFound />;
+};
+
+const Listed = ({ product }: { product: ProductForSale }) => {
+  const { offers, failed } = useOffers();
+  const address = useBuyAddress(product.id);
+  return (
+    <Checkout
+      id={product.id}
+      product={product}
+      price={<Price product={product.id} />}
+      open={Boolean(address && offers?.[product.id]?.open)}
+      closed={failed ? "The price could not be loaded. Reload the page in a minute." : offers && "This is not on sale yet."}
+    />
+  );
+};
+
+/** The pack at a buyer's own price. The order page keeps their order link for this page; without one there is nothing to sell here. */
+const Upgrade = () => {
+  const [from] = useState(upgradeFrom);
+  const { offer, loading, failed } = usePackOffer(from);
+  return (
+    <Checkout
+      id={PACK_UPGRADE}
+      product={{ id: PACK_UPGRADE, name: "The rest of the pack", price: offer?.usd ?? 0 }}
+      price={offer?.price}
+      open={offer !== null}
+      closed={
+        failed
+          ? "The price could not be loaded. Reload the page in a minute."
+          : !loading && (from ? "There is no pack price for your order right now." : "Open this from your order page. The link to it is in the email you got when you bought.")
+      }
+      from={from}
+    >
+      <p className="mt-3 text-muted-foreground">
+        {UPGRADE_REFUND} {PACK_NO_FILM}
+      </p>
+    </Checkout>
+  );
 };
 
 const LINES: Partial<Record<string, string>> = {
@@ -24,11 +64,20 @@ const LINES: Partial<Record<string, string>> = {
   failed: "The payment did not go through. If money left your account, email me before you try again.",
 };
 
-const Checkout = ({ product }: { product: ProductForSale }) => {
-  const { offers, failed } = useOffers();
-  const { state, busy, kept, pay, recheck, forget } = useCheckout(product.id);
-  const address = useBuyAddress(product.id);
-  const open = Boolean(address && offers?.[product.id]?.open);
+interface CheckoutProps {
+  id: OrderId;
+  product: TrackedProduct;
+  price: ReactNode;
+  open: boolean;
+  /** What stands in place of the button while it is not open. */
+  closed: ReactNode;
+  from?: string | null;
+  /** More terms, under the refund rule. */
+  children?: ReactNode;
+}
+
+const Checkout = ({ id, product, price, open, closed, from, children }: CheckoutProps) => {
+  const { state, busy, kept, pay, recheck, forget } = useCheckout(id, {}, from);
   const line = LINES[state];
 
   useEffect(() => {
@@ -38,7 +87,7 @@ const Checkout = ({ product }: { product: ProductForSale }) => {
   return (
     <section className="mx-auto max-w-[44rem] px-5 pb-24 pt-10 sm:px-8 md:pb-36 md:pt-16" id="buy">
       <h1 className="t-title mb-5">{product.name}</h1>
-      <Price product={product.id} className="mb-9 block font-display text-5xl font-semibold tabular-nums" />
+      <p className="mb-9 min-h-[1.5em] font-display text-5xl font-semibold tabular-nums">{price}</p>
 
       {kept?.order ? (
         <>
@@ -73,18 +122,17 @@ const Checkout = ({ product }: { product: ProductForSale }) => {
           }}
         >
           <span>
-            Pay <Price product={product.id} />
+            Pay {price}
           </span>
         </button>
-      ) : failed ? (
-        <p>The price could not be loaded. Reload the page in a minute.</p>
       ) : (
-        offers && <p>This is not on sale yet.</p>
+        closed && <p>{closed}</p>
       )}
 
       <p role="status" aria-live="polite" className={line ? "mt-5" : "sr-only"}>{line}</p>
 
-      <p className="mt-10 border-t border-border pt-6 text-muted-foreground">{refundLine(product.id)}</p>
+      <p className="mt-10 border-t border-border pt-6 text-muted-foreground">{refundLine(id)}</p>
+      {children}
       {open && (
         <p className="mt-3 text-sm text-muted-foreground">
           One payment, no subscription. <Link to="/terms" className="link">Terms</Link> and{" "}

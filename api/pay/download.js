@@ -12,6 +12,7 @@ export async function GET(request) {
   const query = new URL(request.url).searchParams;
   const order = await openOrder(query, keys);
   if (order.state === "refunded") return say("This order was refunded, so its files are closed.", 403);
+  if (order.state === "linked") return say("The pack is closed, because a product that lowered its price was refunded. Email me if you still wait for its money back.", 403);
   if (order.state === "unchecked") return say("Your order could not be checked just now. Nothing is lost: try again later, or email me.", 503);
   if (order.state !== "open") return say("This download link is not valid.", 403);
   const file = order.product.files.find((f) => f.id === query.get("f"));
