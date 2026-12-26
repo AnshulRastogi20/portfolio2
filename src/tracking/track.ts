@@ -126,27 +126,39 @@ export function trackCheckoutOpened(p: TrackedProduct, place: string) {
   track("checkout_opened", { product: p.id, value: p.price, place }, { event: "InitiateCheckout", params: { ...productParams(p), num_items: 1 } });
 }
 
-/** Play, 25, 50, 75 percent and the end of a <video>, once each. Returns the clean-up. Site analytics only. */
-export function trackFilm(video: HTMLVideoElement, film: string): () => void {
+/**
+ * Play, 25, 50, 75 percent and the end of a <video>, once each. Returns the clean-up. Site analytics only.
+ * A step counts the different seconds really played: jumping ahead reaches none, and playing one part twice counts it once.
+ */
+export function trackFilm(video: HTMLVideoElement, film: string, product?: string): () => void {
   const done = new Set<string>();
+  const played = new Set<number>();
+  let last = video.currentTime;
   const once = (event: string) => {
     // A silent loop playing by itself is not somebody watching.
     if (!on || video.loop || done.has(event)) return;
     done.add(event);
-    track(event, { film });
+    track(event, product ? { film, product } : { film });
   };
+  const share = () => played.size / Math.ceil(video.duration);
   const onPlay = () => once("film_play");
-  const onEnd = () => once("film_complete");
+  const onSeek = () => {
+    last = video.currentTime;
+  };
   const onTime = () => {
-    if (!video.duration) return;
-    for (const step of [25, 50, 75]) if (video.currentTime / video.duration >= step / 100) once(`film_${step}`);
+    const now = video.currentTime;
+    if (video.seeking || now <= last || !video.duration) return onSeek();
+    for (let s = Math.floor(last); s < now; s++) played.add(s);
+    last = now;
+    // Accept can come while the film is already playing.
+    once("film_play");
+    for (const step of [25, 50, 75]) if (share() >= step / 100) once(`film_${step}`);
   };
-  video.addEventListener("play", onPlay);
-  video.addEventListener("timeupdate", onTime);
-  video.addEventListener("ended", onEnd);
-  return () => {
-    video.removeEventListener("play", onPlay);
-    video.removeEventListener("timeupdate", onTime);
-    video.removeEventListener("ended", onEnd);
+  const onEnd = () => {
+    onTime();
+    if (share() >= 0.95) once("film_complete");
   };
+  const heard = [["play", onPlay], ["seeking", onSeek], ["timeupdate", onTime], ["ended", onEnd]] as const;
+  heard.forEach(([event, fn]) => video.addEventListener(event, fn));
+  return () => heard.forEach(([event, fn]) => video.removeEventListener(event, fn));
 }

@@ -10,7 +10,7 @@ One module, `src/tracking`, rendered once in `src/App.tsx`. Pages do not report 
 | Razorpay's order is made, just before its window opens. Holds the order number, which the CRM's sale also has | `order_made` | - |
 | Any other link or button | `link_click`, `button_click` | - |
 | A form is saved (which one, never what was typed; a failed or invalid try is not counted) | `form_submit` | - |
-| A film is played, 25, 50, 75 percent, finished | `film_play`, `film_25`, `film_50`, `film_75`, `film_complete` | - |
+| A film is played, 25, 50, 75 percent, finished. Seconds really played, not the position. A product's sales film also names the product: [../films.md](../films.md) | `film_play`, `film_25`, `film_50`, `film_75`, `film_complete` | - |
 | A sale | - | Purchase, from the server only: [server-purchase.md](server-purchase.md) |
 
 Page views, product views and checkouts opened carry the same id in both places. Every page and link today: [audit.md](audit.md).
@@ -22,7 +22,7 @@ import { BuyLink, Price, trackFilm, useProductView } from "@/tracking";
 
 useProductView("one-chat");                        // in the product page
 <BuyLink product="one-chat">Get it for <Price product="one-chat" /></BuyLink> // the buy button, in the visitor's currency
-useEffect(() => trackFilm(ref.current!, "one-chat intro"), []);  // a <video> on this site
+useEffect(() => trackFilm(ref.current!, "reel-factory sample"), []);  // any other <video> on this site
 ```
 
 - **Products** are in `src/lib/productsForSale.ts`. `BuyLink` renders nothing while a product's `checkoutUrl` is null. Fill it in only when the product can be delivered: [../checkout.md](../checkout.md).

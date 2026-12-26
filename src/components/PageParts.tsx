@@ -2,31 +2,40 @@ import type { ReactNode } from "react";
 import { Check, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BUSINESS_PACK, CATALOG, PACK_NO_FILM, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
+import { FILMS, type FilmId } from "@/lib/films";
 import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
 import { DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { BuyButton, BuyPoint, priceOf } from "./Buy";
 import { BtnArrow } from "./motion";
+import { ProductFilm } from "./ProductFilm";
 
 export type Tone = "on-amber" | "on-teal" | "on-plum" | "on-night" | "on-morning";
 
-/** The opening of every page: a colour panel under the floating navbar, with the second line stepping out from behind the first. */
-export const PageTop = ({ tone, title, behind, lead, children, aside }: { tone: Tone; title: string; behind?: string; lead?: ReactNode; children?: ReactNode; aside?: ReactNode }) => (
-  <section className="p-2 sm:p-3">
-    <div className={`panel ${tone}`}>
-      <div className={`mx-auto grid w-full max-w-[1320px] gap-10 px-5 pb-10 pt-28 sm:px-10 md:pb-20 md:pt-44 lg:px-16 ${aside ? "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-14 md:!pb-16 md:!pt-32" : ""}`}>
-        <div>
-          <h1 className={`t-hero ${aside ? "max-w-[15ch]" : "max-w-[18ch]"}`}>
-            <span className="relative z-10 block">{title}</span>
-            {behind && <span className="behind-line block text-brand">{behind}</span>}
-          </h1>
-          {lead && <div className="mt-5 max-w-[54ch] space-y-4 text-lg leading-relaxed text-muted-foreground md:mt-7 md:text-xl md:leading-relaxed">{lead}</div>}
-          {children}
+/**
+ * The opening of every page: a colour panel under the floating navbar, with the second line stepping out from behind the first.
+ * A product page names its product in `film`: once that product has a sales film, the film stands where `aside` was, next to the buy button.
+ */
+export const PageTop = ({ tone, title, behind, lead, children, aside: picture, film }: { tone: Tone; title: string; behind?: string; lead?: ReactNode; children?: ReactNode; aside?: ReactNode; film?: FilmId }) => {
+  const plays = film && FILMS[film];
+  const aside = plays ? <ProductFilm id={film} /> : picture;
+  return (
+    <section className="p-2 sm:p-3">
+      <div className={`panel ${tone}`}>
+        <div className={`mx-auto grid w-full max-w-[1320px] gap-10 px-5 pb-10 pt-28 sm:px-10 md:pb-20 md:pt-44 lg:px-16 ${plays ? "md:!pb-16 md:!pt-32 lg:grid-cols-2 lg:items-center lg:gap-14" : aside ? "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-14 md:!pb-16 md:!pt-32" : ""}`}>
+          <div>
+            <h1 className={`t-hero ${aside ? "max-w-[15ch]" : "max-w-[18ch]"}`}>
+              <span className="relative z-10 block">{title}</span>
+              {behind && <span className="behind-line block text-brand">{behind}</span>}
+            </h1>
+            {lead && <div className="mt-5 max-w-[54ch] space-y-4 text-lg leading-relaxed text-muted-foreground md:mt-7 md:text-xl md:leading-relaxed">{lead}</div>}
+            {children}
+          </div>
+          {aside}
         </div>
-        {aside}
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 /** Dollars, and what a buyer in India pays. */
 export const Price = ({ id, className = "text-5xl md:text-6xl" }: { id: ProductId; className?: string }) => (

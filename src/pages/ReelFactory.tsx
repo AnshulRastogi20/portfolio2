@@ -37,6 +37,7 @@ const ReelFactory = () => {
   return (
     <>
       <PageTop
+        film={p.id}
         tone="on-night"
         title="Type what the reel is about."
         behind="Get the reel."

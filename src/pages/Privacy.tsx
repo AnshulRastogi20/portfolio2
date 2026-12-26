@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { PolicyPage, PolicySection as Section, SellerDetails, SellerEmail } from "@/components/PolicyPage";
 import { SITE } from "@/lib/data";
+import { FILMS } from "@/lib/films";
 import { PAYMENT_OPEN } from "@/lib/productsForSale";
 import { askAgain } from "@/tracking";
 import { MARKETING_CONSENT_WORDING } from "./Workbook";
@@ -192,6 +193,7 @@ const Privacy = () => (
         Socioverse is a product I built. Nobody else has access to those records, and
         none of them are sold, rented or shared. Who sees order details is under "When you buy something". What the Meta pixel collects goes to Meta
         and is held by Meta. Payments are handled and recorded by Razorpay.
+        {Object.values(FILMS).some(Boolean) && " The films on the product pages come from Bunny, a video host. When you press Watch, it sees your IP address and browser."}
       </p>
     </Section>
 

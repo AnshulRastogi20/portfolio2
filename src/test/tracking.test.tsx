@@ -407,9 +407,10 @@ describe("clicks, forms and films", () => {
       Object.defineProperty(film, "currentTime", { value: s, configurable: true });
       film.dispatchEvent(new Event("timeupdate"));
     };
+    at(0);
     const stop = m.trackFilm(film, "intro");
     film.dispatchEvent(new Event("play"));
-    [10, 26, 27, 80].forEach(at);
+    [10, 26, 27, 80, 100].forEach(at);
     film.dispatchEvent(new Event("ended"));
     film.dispatchEvent(new Event("play"));
     stop();

@@ -13,7 +13,7 @@ export interface CatalogEntry {
   image: { src: string; alt: string; width: number; height: number };
 }
 
-export const CATALOG: Record<Exclude<ProductId, "live-call" | "business-pack">, CatalogEntry> = {
+export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">]: CatalogEntry & { id: Id } } = {
   "one-chat": {
     id: "one-chat",
     path: "/one-chat",
