@@ -19,26 +19,26 @@ The dollar prices of `zero-to-50` and `ads-with-claude` came with the brief for 
 
 ## The reviewed files
 
-Reviewed page by page on 26 and 27 December 2026. Nothing is in the bucket yet. Upload each file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. The product pages describe exactly these files (tested by their page counts), so a new version means a look at its page too.
+Reviewed page by page; this list is the final review of 27 December 2026. Nothing is in the bucket yet. Upload each file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. **If it differs, stop:** look for a newer review, compare the file with its product page by hand, then update this table. The tests hold only the names and the wording on the pages. They never see a product file, so they cannot notice a new version.
 
 | Product | File | Holds | sha256 starts with |
 |---|---|---|---|
 | `one-chat`, `live-call` | `One-Chat-pack.zip` | The guide (30 pages), `one-chat.zip` (the setup folder), the test record (2 pages). The film is still missing | `9fdef81f87a5d7a2` |
-| `ai-product` | `Build-an-AI-Product-pack.zip` | The guide (47 pages), the long version (44), START-HERE, the five files, a filled-in example of them, the source table, the Claude Code prompt | `41ab76b0fe2c89b1` |
+| `ai-product` | `Build-an-AI-Product-pack.zip` | The guide (47 pages), the long version (44), START-HERE, the five files, a filled-in example of them, the source table, the Claude Code prompt | `68c29d85602c5979` |
 | `reel-factory` | `Reel-Factory.pdf` | The guide (32 pages) | `4202a71e6d60d30f` |
 | `reel-factory` | `reel-factory.zip` | The kit, with two example scripts and the Claude Code prompt | `056687fbe1793d39` |
-| `comment-to-customer` | `Comment-to-Customer-pack.zip` | The guide (52 pages), the long version (40), START-HERE, the rewrite prompt, the ten flows, the source table, two test records, the launch checklist, the weekly sheet, the Claude Code prompt | `e2a202d64d2c60fb` |
-| `zero-to-50` | `Zero-to-50-Clicks-a-Day-pack.zip` | The guide (42 pages), the source table, the six files, the Claude Code prompt | `40164a0795012653` |
+| `comment-to-customer` | `Comment-to-Customer-pack.zip` | The guide (52 pages), the long version (40), START-HERE, the rewrite prompt, the ten flows, the source table, two test records, the launch checklist, the weekly sheet, the Claude Code prompt | `82d2a502a23993c0` |
+| `zero-to-50` | `Zero-to-50-Clicks-a-Day-pack.zip` | The guide (42 pages), the source table, the six files, the Claude Code prompt | `e21ee0a28e537702` |
 | `business-pack` | `the-whole-business-pack.zip` | Must be rebuilt: it holds the old copies. The Missing Pieces inside it is reviewed: the guide (41 pages), the long version (42), five files, a filled-in example, the Claude Code prompt | none yet |
 
-**`ads-with-claude` waits.** Its guide is being rebuilt with a tested step-by-step tutorial, and its entry and page are untouched. When the new zip is reviewed:
+**`ads-with-claude` waits for one test:** the build step has never run on a real Meta account, only on a stand-in. Its new zip (`How-I-Run-My-Ads-With-Claude-pack.zip`, `f2b1177a0abf99cc` before that test) has a 98-page guide and eight numbered files. Its catalogue entry and page are untouched and still describe the old one. When the test is done:
 
-- set its file name and path in the catalogue to the new zip, and check that `claudePrompt` still names the right file (`5-audit-prompt.md` today);
-- check "48 pages" and "six files" on `/ads-with-claude`, in `src/lib/catalog.ts` and in `src/lib/pages.ts`, and name the tutorial;
-- take new pictures of pages 21 and 29, which changed in the review;
-- the page says "when I would break my own rule"; the guide now says "bend";
-- the page says the audit prompt and the lock file were never run through Meta's own connector: change that only if they were;
-- add it to the two tests that hold the reviewed files (`pay-server.test.ts`, `smoke.test.tsx`), then rebuild the pack.
+- take the final zip's name into the catalogue entry, and check that `claudePrompt` names the right file (`5-audit-prompt.md`; `7-build-prompt.md` is the second prompt);
+- change "48 pages" to 98 and "six files" to eight on `/ads-with-claude`, in `src/lib/catalog.ts` and in `src/lib/pages.ts`. Name Part 2 (every step with real screens), the build prompt and the build lock;
+- rewrite the answer that says the audit prompt was never run through Meta's connector: it has run on the real account. Say about the locks and the build only what the final guide says;
+- "when I would break my own rule" is "bend" in the guide;
+- the pictures of pages 21 and 29 are fine;
+- add it to the two tests (`pay-server.test.ts`, `smoke.test.tsx`), then rebuild the pack.
 
 **Two reels on `/reel-factory`, the newer first.** The owner, 27 December 2026: "Don't remove the old reel, just add this new one as the first preview and keep those both. That one also is good and it also shows the range of editing pack." This replaces his no of 25 December to the Up N Running reel. `reel-factory-booking.mp4` is the kit's own example, `reel-factory-full.mp4` the Up N Running one. The silent preview at the top of the page and on the homepage, `reel-factory-both.mp4`, plays the two in that order.
 

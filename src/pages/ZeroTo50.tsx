@@ -113,7 +113,7 @@ const ZeroTo50 = () => {
             </li>
           ))}
         </ul>
-        <p className="t-lead mt-8">I tested them on my own site on 25 December 2026, and improved the site check a day later.</p>
+        <p className="t-lead mt-8">I ran the sheets and both checks on my own site, www.socioverse.io.</p>
       </section>
 
       <NotFor />

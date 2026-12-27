@@ -65,7 +65,7 @@ export const CATALOGUE = {
   "ads-with-claude": {
     name: "How I Run My Ads With Claude",
     minor: { USD: 2500, INR: 229900 },
-    sellable: false, // the guide is being rebuilt with a tested tutorial
+    sellable: false, // waits for one real test of its build step, then takes the new zip (docs/checkout.md)
     files: [{ id: "guide", name: "how-i-run-my-ads-with-claude.zip", label: "The guide and its files", path: "ads-with-claude/v1/how-i-run-my-ads-with-claude.zip" }],
     claudePrompt: "the zip, as 5-audit-prompt.md",
   },

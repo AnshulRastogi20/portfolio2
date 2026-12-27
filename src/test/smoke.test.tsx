@@ -58,7 +58,7 @@ describe("the site", () => {
     }
   }, 60000);
 
-  /** What is in the reviewed downloads (docs/checkout.md, "The reviewed files"). A new version of a file with other counts changes both. */
+  /** Holds the wording only: no product file is in this repo, so check a new version by hand against its page (docs/checkout.md, "The reviewed files"). */
   it("says on each page what its reviewed download holds", async () => {
     const HOLDS: [string, RegExp[]][] = [
       ["one-chat", [/The guide, 30 pages/, /two-page test record/, /The starter setup, ready to open/]],
