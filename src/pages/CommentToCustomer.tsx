@@ -113,17 +113,19 @@ const CommentToCustomer = () => {
       <section className="wrap band grid items-center gap-12 md:grid-cols-2 md:gap-16">
         <figure className="panel bg-[#CFE6E2] px-8 pt-10 sm:px-14 sm:pt-14">
           <div className="h-[24rem] overflow-hidden rounded-t-xl shadow-[0_-10px_50px_-20px_rgb(0_40_40/0.5)] md:h-[30rem]">
-            <img src="/media/page-comment.webp" alt="Page 18: the finished messages for a hair salon" width={760} height={1075} loading="lazy" decoding="async" className="w-full" />
+            <img src="/media/page-comment.webp" alt="Page 18 of the long version: the finished messages for a hair salon" width={760} height={1075} loading="lazy" decoding="async" className="w-full" />
           </div>
         </figure>
         <div>
           <h2 className="t-title">What you get</h2>
           <dl className="mt-8 space-y-7">
             {[
-              ["The book, 52 pages", "How to film for a buyer, choose the word, write the first message and know when to step in. With Meta's rules in plain words."],
+              ["The guide, 52 pages", "How to film for a buyer, choose the word, write the first message and know when to step in. With Meta's rules in plain words."],
+              ["The long version, 40 pages", "The same with more detail, and the set-up steps for Socioverse, for any other tool, or for none."],
               ["The ten flows, ready to copy", "Every message as text you can paste."],
               ["The rewrite prompt", "Give it your business and it rewrites a flow for you, in any chat assistant."],
-              ["The sources", "Where each number and rule was read, and when."],
+              ["A checklist and a weekly sheet", "What to check before a reel goes out, and one line to fill in each week."],
+              ["The sources and my tests", "Where each number and rule was read, and what happened when I tested the flows and the prompt."],
             ].map(([t, d]) => (
               <div key={t}>
                 <dt className="text-lg font-semibold">{t}</dt>
@@ -135,7 +137,7 @@ const CommentToCustomer = () => {
         </div>
       </section>
 
-      <GetIt id={p.id} title="The book, the ten flows and the prompt" text="Pick one flow. Film one reel this week. When the first real person answers your question, close the book and talk to them." />
+      <GetIt id={p.id} title="The guide, the ten flows and the prompt" text="One zip folder. Pick one flow. Film one reel this week. When the first real person answers your question, close the book and talk to them." />
 
       <section className="wrap grid gap-8 pb-24 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14 md:pb-36">
         <h2 className="t-title">Before you pay</h2>

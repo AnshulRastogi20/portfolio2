@@ -58,6 +58,37 @@ describe("the site", () => {
     }
   }, 60000);
 
+  /** What is in the reviewed downloads (docs/checkout.md, "The reviewed files"). A new version of a file with other counts changes both. */
+  it("says on each page what its reviewed download holds", async () => {
+    const HOLDS: [string, RegExp[]][] = [
+      ["one-chat", [/The guide, 30 pages/, /two-page test record/, /The starter setup, ready to open/]],
+      ["ai-product", [/guide is 47 pages/, /long version says the same with more detail, in 44/, /Five files/, /filled in for a made-up product/]],
+      ["reel-factory", [/two example scripts/, /32-page guide/]],
+      ["comment-to-customer", [/The guide, 52 pages/, /The long version, 40 pages/, /The ten flows/, /The rewrite prompt/, /A checklist and a weekly sheet/, /The sources and my tests/]],
+      ["zero-to-50", [/42-page PDF, the six files and a table/]],
+      ["business-pack", [/41-page guide/, /Five files come with it/, /The 30-page guide and the starter setup/]],
+    ];
+    for (const [id, said] of HOLDS) {
+      const { container } = await open(`/${id}`);
+      for (const line of said) expect(container.textContent, id).toMatch(line);
+      cleanup();
+    }
+  }, 60000);
+
+  // The owner rejected the sample reel on 25 December 2026. A video goes on these pages only through FILMS, after his yes.
+  it("shows no sample reel of the kit, and has none of its files", async () => {
+    for (const path of ["/", "/products", "/reel-factory"]) {
+      const { container } = await open(path);
+      expect(container.querySelectorAll("video"), path).toHaveLength(0);
+      cleanup();
+    }
+    const { readdirSync } = await import("node:fs");
+    const left = [...readdirSync("public/media"), ...readdirSync("public/og")];
+    expect(left.filter((f) => /\.mp4$/.test(f))).toEqual([]);
+    expect(left).toEqual(expect.arrayContaining(["kit-cover.webp", "kit-frame.webp", "kit-look.webp", "kit-night.webp", "reel-factory-kit.jpg"]));
+    for (const old of ["reel-factory-poster.webp", "cover-reel-factory.webp", "style-night.webp", "reel-factory.jpg"]) expect(left).not.toContain(old);
+  }, 60000);
+
   it("opens every public page with one main heading, and every link inside the site leads to a real page", async () => {
     for (const path of PUBLIC) {
       const { container } = await open(path);

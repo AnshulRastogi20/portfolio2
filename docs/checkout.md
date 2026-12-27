@@ -15,7 +15,32 @@ Razorpay (the Up N Running account) on this site, for eight products. The owner 
 
 The dollar prices of `zero-to-50` and `ads-with-claude` came with the brief for their pages (25 December 2026). Sight set their rupee prices to match his other products at the same dollar price; the owner did not pick those one by one.
 
-**The pack** (The All-in-One Business Pack) is the six downloads and the guide The Missing Pieces, in one zip. The owner asked for about 35% off the single prices (25 December 2026): $122 and Rs 11,094 become $79 and Rs 7,199. It was $59 and Rs 5,299 while it held four. The One Chat film is never in it. The saving on its page is worked out from the single prices (`src/lib/catalog.ts`).
+**The pack** (The All-in-One Business Pack) is the six downloads and the guide The Missing Pieces, in one zip. The owner asked for about 35% off the single prices (25 December 2026): $122 and Rs 11,094 become $79 and Rs 7,199. It was $59 and Rs 5,299 while it held four. The One Chat film is never in it, but the One Chat guide is. The saving on its page is worked out from the single prices (`src/lib/catalog.ts`).
+
+## The reviewed files
+
+Reviewed page by page on 26 and 27 December 2026. Nothing is in the bucket yet. Upload each file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. The product pages describe exactly these files (tested by their page counts), so a new version means a look at its page too.
+
+| Product | File | Holds | sha256 starts with |
+|---|---|---|---|
+| `one-chat`, `live-call` | `One-Chat-pack.zip` | The guide (30 pages), `one-chat.zip` (the setup folder), the test record (2 pages). The film is still missing | `9fdef81f87a5d7a2` |
+| `ai-product` | `Build-an-AI-Product-pack.zip` | The guide (47 pages), the long version (44), START-HERE, the five files, a filled-in example of them, the source table, the Claude Code prompt | `41ab76b0fe2c89b1` |
+| `reel-factory` | `Reel-Factory.pdf` | The guide (32 pages) | `4202a71e6d60d30f` |
+| `reel-factory` | `reel-factory.zip` | The kit, with two example scripts and the Claude Code prompt | `056687fbe1793d39` |
+| `comment-to-customer` | `Comment-to-Customer-pack.zip` | The guide (52 pages), the long version (40), START-HERE, the rewrite prompt, the ten flows, the source table, two test records, the launch checklist, the weekly sheet, the Claude Code prompt | `e2a202d64d2c60fb` |
+| `zero-to-50` | `Zero-to-50-Clicks-a-Day-pack.zip` | The guide (42 pages), the source table, the six files, the Claude Code prompt | `40164a0795012653` |
+| `business-pack` | `the-whole-business-pack.zip` | Must be rebuilt: it holds the old copies. The Missing Pieces inside it is reviewed: the guide (41 pages), the long version (42), five files, a filled-in example, the Claude Code prompt | none yet |
+
+**`ads-with-claude` waits.** Its guide is being rebuilt with a tested step-by-step tutorial, and its entry and page are untouched. When the new zip is reviewed:
+
+- set its file name and path in the catalogue to the new zip, and check that `claudePrompt` still names the right file (`5-audit-prompt.md` today);
+- check "48 pages" and "six files" on `/ads-with-claude`, in `src/lib/catalog.ts` and in `src/lib/pages.ts`, and name the tutorial;
+- take new pictures of pages 21 and 29, which changed in the review;
+- the page says "when I would break my own rule"; the guide now says "bend";
+- the page says the audit prompt and the lock file were never run through Meta's own connector: change that only if they were;
+- add it to the two tests that hold the reviewed files (`pay-server.test.ts`, `smoke.test.tsx`), then rebuild the pack.
+
+**No sample reel on `/reel-factory`.** The owner rejected the Up N Running reel on 25 December 2026 for its animation, its voice and what it said. The kit's own 16.5 second example has the same drawn look and the same free voice, so the page shows stills. "Keep the kit as it is" (27 December) is about the kit. A reel goes on the page only after his yes to that reel.
 
 ## The pack for buyers of single products (`pack-upgrade`)
 
@@ -123,7 +148,7 @@ All of these, then one change that sets both switches:
 1. The owner has accepted the files. **This repo is public: files go to the private bucket `paid-products`**, at the paths in the catalogue, never into git. A new version gets a new folder (`v2`), so old links keep working through the catalogue. Where the catalogue has `claudePrompt`, open the final file and see that the prompt is in it (`PASTE-INTO-CLAUDE-CODE.md`; in the ads guide it is `5-audit-prompt.md`): the page lists it.
 2. The CRM half is live, so the buyer gets the email that `/delivery` promises.
 3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
-4. For `business-pack`: the owner has accepted the guide and all six products, The Reel Factory's direction is settled, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
+4. For `business-pack`: the owner has accepted the guide and all six products, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
 5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout. The same goes for the emails after a sale: the UK and EU also want a chance to refuse them while buying, which the payment window does not offer yet.
 6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. With the pack on sale the upgrade is too, so the CRM must also know `pack-upgrade` (its migration `growth_pack_upgrade`). It refuses a payment it does not know. Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
 7. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.

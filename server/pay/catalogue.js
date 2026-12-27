@@ -7,11 +7,14 @@
  *
  * Files are paths in the private Supabase bucket "paid-products". This repo is public: no paid file is ever committed here.
  *
+ * A download is the reviewed file as it is, under its own name, so nobody unpacks or renames anything between the review and the bucket.
+ * What each one holds, and its checksum: "The reviewed files" in docs/checkout.md.
+ *
  * `claudePrompt` says where the buyer finds the prompt to paste into Claude Code: PASTE-INTO-CLAUDE-CODE.md, or the file named there. The product page lists that prompt only for products
  * that have it here, so take it out together with the file.
  */
 
-const ONE_CHAT_FILES = [{ id: "setup", name: "one-chat.zip", label: "The setup folder", path: "one-chat/v1/one-chat.zip" }];
+const ONE_CHAT_FILES = [{ id: "setup", name: "One-Chat-pack.zip", label: "The guide and the starter setup", path: "one-chat/v1/One-Chat-pack.zip" }];
 
 /**
  * @typedef {"INR" | "USD"} Currency
@@ -26,56 +29,50 @@ export const CATALOGUE = {
     minor: { USD: 1900, INR: 169900 },
     sellable: false, // the film and the page are not approved yet
     files: ONE_CHAT_FILES,
-    claudePrompt: "one-chat.zip, in the one-chat folder",
+    claudePrompt: "one-chat.zip inside the pack, in the one-chat folder",
   },
   "ai-product": {
     name: "Build an AI Product Strangers Pay For",
     minor: { USD: 2500, INR: 229900 },
-    sellable: false, // six points in the book wait for the owner
-    files: [
-      { id: "playbook", name: "Build-an-AI-Product-Strangers-Pay-For.pdf", label: "The playbook (PDF)", path: "ai-product/v1/Build-an-AI-Product-Strangers-Pay-For.pdf" },
-      { id: "files", name: "playbook-files.zip", label: "The sheets and prompts", path: "ai-product/v1/playbook-files.zip" },
-    ],
-    claudePrompt: "playbook-files.zip, next to the idea check",
+    sellable: false, // reviewed, not in the bucket yet
+    files: [{ id: "pack", name: "Build-an-AI-Product-pack.zip", label: "The guide and its files", path: "ai-product/v1/Build-an-AI-Product-pack.zip" }],
+    claudePrompt: "the zip, next to START-HERE.md",
   },
   "reel-factory": {
     name: "The Reel Factory",
     minor: { USD: 1900, INR: 169900 },
-    sellable: false, // the kit is still being built
-    files: [{ id: "kit", name: "reel-factory.zip", label: "The kit", path: "reel-factory/v1/reel-factory.zip" }],
+    sellable: false, // reviewed, not in the bucket yet
+    files: [
+      { id: "guide", name: "Reel-Factory.pdf", label: "The guide (PDF)", path: "reel-factory/v1/Reel-Factory.pdf" },
+      { id: "kit", name: "reel-factory.zip", label: "The kit", path: "reel-factory/v1/reel-factory.zip" },
+    ],
     claudePrompt: "reel-factory.zip, next to brand.json",
   },
   "comment-to-customer": {
     name: "Comment to Customer",
     minor: { USD: 1500, INR: 139900 },
-    sellable: false, // the owner has not accepted the files yet
-    files: [
-      { id: "playbook", name: "Comment-to-Customer.pdf", label: "The playbook (PDF)", path: "comment-to-customer/v1/1-comment-to-customer-playbook.pdf" },
-      { id: "prompt", name: "rewrite-prompt.md", label: "The rewrite prompt", path: "comment-to-customer/v1/2-rewrite-prompt.md" },
-      { id: "flows", name: "ten-flows.md", label: "The ten flows", path: "comment-to-customer/v1/3-ten-flows.md" },
-      { id: "sources", name: "source-table.csv", label: "The source table", path: "comment-to-customer/v1/4-source-table.csv" },
-      { id: "claude", name: "PASTE-INTO-CLAUDE-CODE.md", label: "The Claude Code prompt", path: "comment-to-customer/v1/PASTE-INTO-CLAUDE-CODE.md" },
-    ],
-    claudePrompt: "a file of its own",
+    sellable: false, // reviewed, not in the bucket yet
+    files: [{ id: "pack", name: "Comment-to-Customer-pack.zip", label: "The guide, the ten flows and the prompts", path: "comment-to-customer/v1/Comment-to-Customer-pack.zip" }],
+    claudePrompt: "the zip, next to START-HERE.md",
   },
   "zero-to-50": {
     name: "Zero to 50 Clicks a Day",
     minor: { USD: 1900, INR: 169900 },
-    sellable: false, // the owner has not accepted the files yet
-    files: [{ id: "guide", name: "zero-to-50-clicks-a-day.zip", label: "The guide and its files", path: "zero-to-50/v1/zero-to-50-clicks-a-day.zip" }],
+    sellable: false, // reviewed, not in the bucket yet
+    files: [{ id: "guide", name: "Zero-to-50-Clicks-a-Day-pack.zip", label: "The guide and its files", path: "zero-to-50/v1/Zero-to-50-Clicks-a-Day-pack.zip" }],
     claudePrompt: "the zip, in zero-to-50-files",
   },
   "ads-with-claude": {
     name: "How I Run My Ads With Claude",
     minor: { USD: 2500, INR: 229900 },
-    sellable: false, // the owner has not accepted the files yet
+    sellable: false, // the guide is being rebuilt with a tested tutorial
     files: [{ id: "guide", name: "how-i-run-my-ads-with-claude.zip", label: "The guide and its files", path: "ads-with-claude/v1/how-i-run-my-ads-with-claude.zip" }],
     claudePrompt: "the zip, as 5-audit-prompt.md",
   },
   "business-pack": {
     name: "The All-in-One Business Pack",
     minor: { USD: 7900, INR: 719900 },
-    sellable: false, // the owner has not accepted the guide or the six products, and The Reel Factory may still change
+    sellable: false, // the zip still holds the old copies: rebuild it from the reviewed files, the ads guide last
     // One zip: the guide, its files and the six products. The One Chat film is not in it.
     files: [{ id: "pack", name: "the-whole-business-pack.zip", label: "The whole pack", path: "business-pack/v1/the-whole-business-pack.zip" }],
     claudePrompt: "the zip, next to START HERE.html, and one in each product's folder",

@@ -113,12 +113,12 @@ const ZeroTo50 = () => {
             </li>
           ))}
         </ul>
-        <p className="t-lead mt-8">I tested each file on my own site on 25 December 2026.</p>
+        <p className="t-lead mt-8">I tested them on my own site on 25 December 2026, and improved the site check a day later.</p>
       </section>
 
       <NotFor />
 
-      <GetIt id={p.id} title="The guide and the six files" text="One zip folder with a 42-page PDF. Read it in an evening, then check your homepage.">
+      <GetIt id={p.id} title="The guide and the six files" text="One zip folder with a 42-page PDF, the six files and a table of where I read each number. Read it in an evening, then check your homepage.">
         <ClaudePrompt does="It reads your site, picks one page and writes the new words with you." className="mt-6" />
       </GetIt>
 
