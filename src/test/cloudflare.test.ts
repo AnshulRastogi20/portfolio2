@@ -49,6 +49,47 @@ describe("Cloudflare serves what Vercel serves", () => {
   });
 });
 
+describe("videos", () => {
+  const FILE = "0123456789";
+  const bindings = {
+    ASSETS: {
+      fetch: async (r: Request) =>
+        r.url.endsWith("/gone.mp4")
+          ? new Response("no", { status: 404 })
+          : new Response(r.method === "HEAD" ? null : FILE, { headers: { "content-type": "video/mp4", "content-length": "10", etag: '"v1"', "cache-control": "public, max-age=86400" } }),
+    },
+  };
+  const ask = async (headers: Record<string, string> = {}, file = "a.mp4", method = "GET") => {
+    const res: Response = await worker.fetch(new Request(`https://www.sightofanshul.com/media/${file}`, { method, headers }), bindings);
+    return { res, seen: [res.status, await res.text(), res.headers.get("content-range")] };
+  };
+
+  it("go through the Worker, and pictures do not", () => {
+    expect(readFileSync("wrangler.jsonc", "utf8")).toContain('"run_worker_first": ["/api/*", "/media/*.mp4"]');
+  });
+
+  it("send the part that was asked for, which Safari needs to play them", async () => {
+    expect((await ask({ range: "bytes=0-1" })).seen).toEqual([206, "01", "bytes 0-1/10"]);
+    expect((await ask({ range: "bytes=4-" })).seen).toEqual([206, "456789", "bytes 4-9/10"]);
+    expect((await ask({ range: "bytes=-3" })).seen).toEqual([206, "789", "bytes 7-9/10"]);
+    expect((await ask({ range: "bytes=8-99" })).seen).toEqual([206, "89", "bytes 8-9/10"]);
+    expect((await ask({ range: "bytes=2-5", "if-range": '"v1"' })).seen).toEqual([206, "2345", "bytes 2-5/10"]);
+    const { res } = await ask({ range: "bytes=2-5" });
+    expect(["content-type", "content-length", "accept-ranges", "cache-control"].map((h) => res.headers.get(h))).toEqual(["video/mp4", "4", "bytes", "public, max-age=86400"]);
+  });
+
+  it("send the whole file when no part, several parts or a part of another version is asked for", async () => {
+    const asks: Record<string, string>[] = [{}, { range: "bytes=0-1,4-5" }, { range: "bytes=-" }, { range: "bytes=2-5", "if-range": '"v0"' }];
+    for (const h of asks) expect((await ask(h)).seen).toEqual([200, FILE, null]);
+    expect((await ask({}, "a.mp4", "HEAD")).res.headers.get("accept-ranges")).toBe("bytes");
+  });
+
+  it("refuse a part past the end, and a missing file stays missing", async () => {
+    expect((await ask({ range: "bytes=10-" })).seen).toEqual([416, "", "bytes */10"]);
+    expect((await ask({ range: "bytes=0-1" }, "gone.mp4")).seen[0]).toBe(404);
+  });
+});
+
 describe("the Worker", () => {
   const ask = (path: string, country?: string, headers: Record<string, string> = {}, method = "GET") =>
     worker.fetch(Object.assign(new Request(`https://www.sightofanshul.com${path}`, { method, headers }), { cf: { country } }));

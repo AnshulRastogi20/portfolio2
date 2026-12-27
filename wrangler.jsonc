@@ -13,7 +13,9 @@
     "not_found_handling": "404-page",
     // Each page has its own folder in dist. /about must answer as /about, not move to /about/.
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/api/*"]
+    "binding": "ASSETS",
+    // The videos go through the Worker: static assets cannot send a part of a file, and Safari needs that to play one.
+    "run_worker_first": ["/api/*", "/media/*.mp4"]
   },
   "observability": { "enabled": true },
   "workers_dev": true,
