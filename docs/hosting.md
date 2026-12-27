@@ -10,6 +10,7 @@ The site runs on Cloudflare Workers since 25 December 2026 (owner's decision, 24
 | `/about/` | `trailingSlash` moves it to `/about` | `html_handling` moves it to `/about` |
 | Headers, redirects | `vercel.json` | `public/_headers`, `public/_redirects` |
 | `/api/*` | files in `api` | `cloudflare/worker.js` calls the same files |
+| Videos in `/media` | parts of a file, by itself | `cloudflare/worker.js` sends the part asked for (206). Static assets send only whole files, which Safari does not play. `scripts/verify-live.mjs` checks it |
 
 `src/test/cloudflare.test.ts` fails when the two sides disagree or a new `api` file is missing from the Worker.
 

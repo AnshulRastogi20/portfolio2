@@ -4,7 +4,7 @@
  *   node scripts/verify-live.mjs                  the live site
  *   node scripts/verify-live.mjs https://...      another copy of it (a preview, the Worker's own address)
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { ORIGIN, pageFaults, readPage, wordFaults } from "./audit-pages.mjs";
 
 const at = (process.argv[2] ?? ORIGIN).replace(/\/$/, "");
@@ -41,6 +41,13 @@ await each(readFileSync("public/_redirects", "utf8").trim().split("\n").map((l) 
   const res = await get(from.replace(/:[a-z]+/, "anything"));
   const where = new URL(res.headers.get("location") ?? "/", at);
   if (![301, 308].includes(res.status) || where.pathname + where.hash !== to) faults.push(`${from}: answers ${res.status} to ${where.pathname}${where.hash}, not ${to}`);
+});
+
+// Safari plays a video only from a server that can send a part of it.
+await each(readdirSync("public/media").filter((f) => f.endsWith(".mp4")), async (f) => {
+  const res = await fetch(`${at}/media/${f}`, { headers: { range: "bytes=2-5" }, signal: AbortSignal.timeout(20_000) });
+  const size = (await res.arrayBuffer()).byteLength;
+  if (res.status !== 206 || size !== 4) faults.push(`/media/${f}: answers ${res.status} with ${size} bytes to a request for 4`);
 });
 
 console.log(faults.length ? `${faults.length} faults on ${at}:\n${faults.join("\n")}` : `${paths.length} pages on ${at}, whole without JavaScript`);
