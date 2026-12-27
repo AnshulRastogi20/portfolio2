@@ -40,7 +40,7 @@ Reviewed page by page on 26 and 27 December 2026. Nothing is in the bucket yet. 
 - the page says the audit prompt and the lock file were never run through Meta's own connector: change that only if they were;
 - add it to the two tests that hold the reviewed files (`pay-server.test.ts`, `smoke.test.tsx`), then rebuild the pack.
 
-**No sample reel on `/reel-factory`.** The owner rejected the Up N Running reel on 25 December 2026 for its animation, its voice and what it said. The kit's own 16.5 second example has the same drawn look and the same free voice, so the page shows stills. "Keep the kit as it is" (27 December) is about the kit. A reel goes on the page only after his yes to that reel.
+**Two reels on `/reel-factory`, the newer first.** The owner, 27 December 2026: "Don't remove the old reel, just add this new one as the first preview and keep those both. That one also is good and it also shows the range of editing pack." This replaces his no of 25 December to the Up N Running reel. `reel-factory-booking.mp4` is the kit's own example, `reel-factory-full.mp4` the Up N Running one. The silent preview at the top of the page and on the homepage, `reel-factory-both.mp4`, plays the two in that order.
 
 ## The pack for buyers of single products (`pack-upgrade`)
 

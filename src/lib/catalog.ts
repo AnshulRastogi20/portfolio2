@@ -36,7 +36,7 @@ export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">
     name: "The Reel Factory",
     line: "Type what the reel is about. Get a finished, captioned video, made on your own computer.",
     inside: "The kit for your own computer, with voice, music and captions included, and a 32-page guide",
-    image: { src: "/media/kit-cover.webp", alt: "Three frames the kit drew from its own example, for a made-up clinic called Harbour Lane", width: 720, height: 424 },
+    image: { src: "/media/kit-cover.webp", alt: "Three frames the kit drew, one in each of its looks", width: 720, height: 424 },
   },
   "comment-to-customer": {
     id: "comment-to-customer",

@@ -24,7 +24,7 @@ import { BuyLink, Price, trackFilm, useProductView } from "@/tracking";
 
 useProductView("one-chat");                        // in the product page
 <BuyLink product="one-chat">Get it for <Price product="one-chat" /></BuyLink> // the buy button, in the visitor's currency
-useEffect(() => trackFilm(ref.current!, "name of the video"), []);  // any other <video> on this site
+useEffect(() => trackFilm(ref.current!, "reel-factory sample"), []);  // any other <video> on this site
 ```
 
 - **Products** are in `src/lib/productsForSale.ts`. `BuyLink` renders nothing while a product's `checkoutUrl` is null. Fill it in only when the product can be delivered: [../checkout.md](../checkout.md).

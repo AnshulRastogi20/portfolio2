@@ -75,18 +75,17 @@ describe("the site", () => {
     }
   }, 60000);
 
-  // The owner rejected the sample reel on 25 December 2026. A video goes on these pages only through FILMS, after his yes.
-  it("shows no sample reel of the kit, and has none of its files", async () => {
-    for (const path of ["/", "/products", "/reel-factory"]) {
-      const { container } = await open(path);
-      expect(container.querySelectorAll("video"), path).toHaveLength(0);
+  // The owner, 27 December 2026: "Don't remove the old reel, just add this new one as the first preview and keep those both."
+  it("plays both reels of the kit on its page, the new one first, from files that exist", async () => {
+    const { existsSync } = await import("node:fs");
+    const { container } = await open("/reel-factory");
+    const reels = [...container.querySelectorAll<HTMLVideoElement>("video[controls]")];
+    expect(reels.map((v) => v.getAttribute("src"))).toEqual(["/media/reel-factory-booking.mp4", "/media/reel-factory-full.mp4"]);
+    for (const f of [...reels.flatMap((v) => [v.getAttribute("src"), v.getAttribute("poster")]), "/media/reel-factory-both.mp4"]) expect(existsSync(`public${f}`), f!).toBe(true);
+    for (const path of ["/", "/reel-factory"]) {
       cleanup();
+      expect((await open(path)).container.querySelectorAll("video[loop]"), path).toHaveLength(1);
     }
-    const { readdirSync } = await import("node:fs");
-    const left = [...readdirSync("public/media"), ...readdirSync("public/og")];
-    expect(left.filter((f) => /\.mp4$/.test(f))).toEqual([]);
-    expect(left).toEqual(expect.arrayContaining(["kit-cover.webp", "kit-frame.webp", "kit-look.webp", "kit-night.webp", "reel-factory-kit.jpg"]));
-    for (const old of ["reel-factory-poster.webp", "cover-reel-factory.webp", "style-night.webp", "reel-factory.jpg"]) expect(left).not.toContain(old);
   }, 60000);
 
   it("opens every public page with one main heading, and every link inside the site leads to a real page", async () => {

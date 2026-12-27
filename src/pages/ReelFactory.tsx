@@ -1,20 +1,44 @@
 import { CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
-import { useProductView } from "@/tracking";
+import { trackFilm, useProductView } from "@/tracking";
+import { useEffect, useRef } from "react";
 import { Answer } from "@/components/Answer";
 import { priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { ClaudePrompt, FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
-import { KitFrame } from "@/components/KitFrame";
+import { ReelLoop } from "@/components/ReelLoop";
 import { Rise } from "@/components/motion";
 
 /**
- * Facts and measured times: the kit's guide (32 pages, reviewed 27 December 2026). Every picture is a frame the kit drew, from that guide.
- * No video here: the owner rejected the sample reel on 25 December 2026, and the kit's own example has the same look and voice. "Keep the
- * kit as it is" (27 December) is about the kit. A reel goes on this page only after he has said yes to that reel.
+ * Facts and measured times: the kit's guide (32 pages, reviewed 27 December 2026). Every reel and picture here was made by the kit.
+ * Both reels stay, the booking one first: the owner, 27 December 2026, "Don't remove the old reel, just add this new one as the first
+ * preview and keep those both."
  */
+const REELS = [
+  { film: "reel-factory booking", file: "reel-factory-booking", poster: "kit-frame", title: "The missed booking", text: "The example that comes in the kit, in the paper look. Harbour Lane is a business I made up." },
+  { film: "reel-factory sample", file: "reel-factory-full", poster: "reel-factory-poster", title: "The order typed three times", text: "Made for Up N Running, my agency, on 24 December 2026, in the dark workshop look." },
+];
+
+const Reel = ({ film, file, poster, title, text }: (typeof REELS)[number]) => {
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => trackFilm(video.current!, film), [film]);
+  return (
+    <li>
+      <div className="tray mx-auto w-full max-w-[300px]">
+        <div className="shot aspect-[9/16]">
+          <video ref={video} src={`/media/${file}.mp4`} poster={`/media/${poster}.webp`} aria-label={title} controls playsInline preload="none" className="h-full w-full object-cover" />
+        </div>
+      </div>
+      <div className="mx-auto mt-6 max-w-[300px]">
+        <h3 className="t-name">{title}</h3>
+        <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
+      </div>
+    </li>
+  );
+};
+
 const STYLES: [string, string, string, string][] = [
-  ["kit-night", "A dark workshop under one lamp", "For a problem, a confession, something serious", "bg-[#E4E7E1]"],
+  ["style-night", "A dark workshop under one lamp", "For a problem, a confession, something serious", "bg-[#E4E7E1]"],
   ["style-paper", "Daylight on a paper table", "For stories, advice, calm brands", "bg-[#FBE7B8]"],
   ["style-bold", "Your colour filling the frame", "For opinions, quick tips, launches", "bg-[#F1DCE7]"],
 ];
@@ -43,7 +67,7 @@ const ReelFactory = () => {
         title="Type what the reel is about."
         behind="Get the reel."
         lead={<p>A finished, captioned vertical video, made on your own computer. No camera, no stock clips, no editing.</p>}
-        aside={<KitFrame className="w-[62%] max-w-[270px] md:w-[300px] md:max-w-none" />}
+        aside={<ReelLoop className="w-[62%] max-w-[270px] md:w-[300px] md:max-w-none" />}
       >
         <FirstBuy id={p.id} />
       </PageTop>
@@ -64,19 +88,16 @@ const ReelFactory = () => {
 
       <section className="px-2 sm:px-3">
         <div className="panel on-teal">
-          <div className="wrap band grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
-            <figure className="mx-auto w-full max-w-[460px]">
-              <img src="/media/kit-look.webp" alt="Six small pictures of the kit's example reel: a red box marked Booking under a missed call, then on a pair of scales" width={740} height={866} loading="lazy" decoding="async" className="w-full rounded-2xl" />
-              <figcaption className="mt-3 text-sm text-muted-foreground">From the example in the kit. Harbour Lane, its business, is made up.</figcaption>
-            </figure>
-            <div>
-              <h2 className="t-title">You see it before it is a video.</h2>
-              <p className="t-lead mt-5">
-                This is part of the page of pictures the kit makes first: each shot at its start, on its key word and at its end. One object carries the whole story. Here it is a booking nobody answered.
-              </p>
-              <p className="t-lead mt-4">Wrong picture? Change one line. It costs you minutes, not the whole video.</p>
-              <p className="t-lead mt-4">The kit draws everything you see. It films nothing. The voice is a free computer voice, in English, and you can use a paid one instead.</p>
-            </div>
+          <div className="wrap band">
+            <h2 className="t-title">Play them with the sound on.</h2>
+            <p className="t-lead mt-5">
+              Two reels, two looks, one kit. In each, one object carries the whole story. The voice, the music, the sound effects and the captions all come from the kit. The words are spoken by its free voice, in English.
+            </p>
+            <ul className="mt-10 grid gap-12 sm:grid-cols-2 sm:gap-8 md:mt-14">
+              {REELS.map((reel) => (
+                <Reel key={reel.file} {...reel} />
+              ))}
+            </ul>
           </div>
         </div>
       </section>

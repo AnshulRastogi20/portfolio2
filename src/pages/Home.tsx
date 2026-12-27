@@ -7,7 +7,7 @@ import { useReviews } from "@/lib/reviews";
 import { usePage } from "@/lib/usePage";
 import { priceOf } from "@/components/Buy";
 import { Lens } from "@/components/Lens";
-import { KitFrame } from "@/components/KitFrame";
+import { ReelLoop } from "@/components/ReelLoop";
 import { BLOG_POSTS } from "@/lib/posts";
 import { BtnArrow, Rise, Words } from "@/components/motion";
 
@@ -74,7 +74,7 @@ const Offers = () => {
           <Pages p={ads} page="/media/campaigns-settings.webp" alt="Page 21: my settings in Ads Manager, box by box" />
         </Panel>
         <Panel i={5} p={reel} tone="on-night">
-          <KitFrame className="w-[46%] max-w-[250px] sm:w-[250px] sm:max-w-none" />
+          <ReelLoop className="w-[46%] max-w-[250px] sm:w-[250px] sm:max-w-none" />
         </Panel>
       </ul>
 
