@@ -655,6 +655,20 @@ describe("what is on sale", () => {
     expect(refundLine("live-call")).toMatch(/cancel at least 24 hours before/);
   });
 
+  /** The files as reviewed on 27 December 2026 (docs/checkout.md, "The reviewed files"). The ads guide is still being rebuilt, and the pack after it. */
+  it("delivers each reviewed file under its own name, the Reel Factory guide too", () => {
+    const names = Object.fromEntries(Object.entries(CATALOGUE as Record<string, { files: { name: string; path: string }[] }>).map(([id, p]) => [id, p.files.map((f) => f.name)]));
+    expect(names).toMatchObject({
+      "one-chat": ["One-Chat-pack.zip"],
+      "ai-product": ["Build-an-AI-Product-pack.zip"],
+      "reel-factory": ["Reel-Factory.pdf", "reel-factory.zip"],
+      "comment-to-customer": ["Comment-to-Customer-pack.zip"],
+      "zero-to-50": ["Zero-to-50-Clicks-a-Day-pack.zip"],
+      "live-call": ["One-Chat-pack.zip"],
+    });
+    for (const id of Object.keys(names).filter((id) => id !== "ads-with-claude")) for (const f of CATALOGUE[id].files) expect(f.path.split("/").pop(), id).toBe(f.name);
+  });
+
   it("keeps every paid file out of this public repo", async () => {
     const { execFileSync } = await import("node:child_process");
     const tracked = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { encoding: "utf8" }).split("\n").map((f) => f.split("/").pop());

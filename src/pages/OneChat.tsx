@@ -150,6 +150,12 @@ const OneChat = () => {
               </p>
             </div>
             <div>
+              <h3 className="t-name">The guide, 30 pages</h3>
+              <p className="mt-3 max-w-[54ch] leading-relaxed text-muted-foreground">
+                What I typed on that day and what came back, how to set the folder up, what to do on your first day, and what I tested, with the times. A two-page test record comes with it.
+              </p>
+            </div>
+            <div>
               <h3 className="t-name">The starter setup, ready to open</h3>
               <p className="mt-3 max-w-[54ch] leading-relaxed text-muted-foreground">
                 A folder for the Claude app on your computer. Open it, type your website address, and it starts with your company, not a blank chat. It is connected to nothing: you paste things in, and you send what goes out.
@@ -186,7 +192,7 @@ const OneChat = () => {
           <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <div id="get" className="panel on-amber p-7 sm:p-12">
               <p className="font-display text-7xl font-semibold tabular-nums md:text-8xl">{priceOf(p.id)}</p>
-              <h3 className="t-name mt-5">The film and the starter setup</h3>
+              <h3 className="t-name mt-5">The film, the guide and the starter setup</h3>
               <p className="mt-2 leading-relaxed text-muted-foreground">Watch the day, open the folder, type your website address.</p>
               <div className="mt-7">
                 <BuyPoint product={p.id} />
@@ -222,7 +228,7 @@ const OneChat = () => {
             { q: "Do I need a paid Claude plan?", a: "Yes. Pro is $20 a month, paid to Anthropic, not to me. The free plan cannot open the folder." },
             { q: "Does it work on a phone?", a: "No. You need a Mac or Windows computer. You write no code." },
             { q: "Is this SIGHT?", a: "No. SIGHT is the full system you see in the film, and it is connected to my ads, code and email. This is a small starter version of how I work. It is connected to nothing: you paste things in, it does the work, and you send it." },
-            { q: "How long does the setup take?", a: "About ten minutes. In both timed runs on my own site, the first finished page took about four of them." },
+            { q: "How long does the setup take?", a: "About ten minutes. In three timed runs on my own site, the first finished page took about four of them." },
             { q: "How do refunds work?", a: `For the ${priceOf(p.id)} product, ask within 24 hours of paying and I refund it in full. Your access ends when you are refunded. The First Job Call has its own rule: ${LIVE_CALL.refund}` },
           ]}
         />

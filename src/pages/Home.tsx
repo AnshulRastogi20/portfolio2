@@ -62,13 +62,13 @@ const Offers = () => {
           </Rise>
         </Panel>
         <Panel i={1} p={ai} tone="on-plum">
-          <Pages p={ai} page="/media/page-ai-product.webp" alt="Page 24: write one message, and make three ads of it" />
+          <Pages p={ai} page="/media/page-ai-product.webp" alt="Page 24 of the long version: write one message, and make three ads of it" />
         </Panel>
         <Panel i={2} p={search} tone="on-morning">
           <Pages p={search} page="/media/page-zero-to-50.webp" alt="Page 8: the free tool got 2,315 clicks, the article got 339" />
         </Panel>
         <Panel i={3} p={comment} tone="on-teal">
-          <Pages p={comment} page="/media/page-comment.webp" alt="Page 18: the finished messages for a hair salon" />
+          <Pages p={comment} page="/media/page-comment.webp" alt="Page 18 of the long version: the finished messages for a hair salon" />
         </Panel>
         <Panel i={4} p={ads} tone="on-plum">
           <Pages p={ads} page="/media/campaigns-settings.webp" alt="Page 21: my settings in Ads Manager, box by box" />

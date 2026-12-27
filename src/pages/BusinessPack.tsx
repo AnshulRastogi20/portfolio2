@@ -35,7 +35,7 @@ const FILES: [string, string][] = [
 
 /** What the pack holds of each product, where that differs from its own page. */
 const IN_PACK: Partial<Record<ProductId, string>> = {
-  "one-chat": `The starter setup for your own Claude app. ${PACK_NO_FILM}`,
+  "one-chat": `The 30-page guide and the starter setup for your own Claude app. ${PACK_NO_FILM}`,
 };
 
 const BusinessPack = () => {
@@ -163,7 +163,7 @@ const BusinessPack = () => {
         <h2 className="t-title">What is not in it</h2>
         <dl className="space-y-7">
           {[
-            ["The One Chat film", "It is not finished. You get the starter setup from Run Your Company From One Chat, without the film."],
+            ["The One Chat film", "It is not finished. You get the guide and the starter setup from Run Your Company From One Chat, without the film."],
             ["The First Job Call", "The hour with me is separate."],
             ["Tools you pay other companies for", "The One Chat setup needs a paid Claude plan. Ads cost whatever you decide to spend. A domain, a page and a mailbox cost money too. The guide lists the prices and the free choices."],
             ["Tax or legal advice", "Those pages are a starting point for a talk with an accountant."],

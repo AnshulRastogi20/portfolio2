@@ -19,7 +19,7 @@ export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">
     path: "/one-chat",
     name: "Run Your Company From One Chat",
     line: "I run my companies from one chat. Watch it for a day, then copy it.",
-    inside: "The film of one real day, and a small starter setup for your own Claude app",
+    inside: "The film of one real day, a 30-page guide, and a small starter setup for your own Claude app",
     image: { src: "/media/anshul-still.webp", alt: "Anshul at his desk, making a point with one hand", width: 1600, height: 900 },
   },
   "ai-product": {
@@ -35,8 +35,8 @@ export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">
     path: "/reel-factory",
     name: "The Reel Factory",
     line: "Type what the reel is about. Get a finished, captioned video, made on your own computer.",
-    inside: "The kit for your own computer, with voice, music and captions included",
-    image: { src: "/media/cover-reel-factory.webp", alt: "Three frames from a reel the kit made", width: 720, height: 424 },
+    inside: "The kit for your own computer, with voice, music and captions included, and a 32-page guide",
+    image: { src: "/media/kit-cover.webp", alt: "Three frames the kit drew, one in each of its looks", width: 720, height: 424 },
   },
   "comment-to-customer": {
     id: "comment-to-customer",

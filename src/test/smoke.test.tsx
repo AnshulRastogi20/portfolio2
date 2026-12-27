@@ -58,6 +58,36 @@ describe("the site", () => {
     }
   }, 60000);
 
+  /** Holds the wording only: no product file is in this repo, so check a new version by hand against its page (docs/checkout.md, "The reviewed files"). */
+  it("says on each page what its reviewed download holds", async () => {
+    const HOLDS: [string, RegExp[]][] = [
+      ["one-chat", [/The guide, 30 pages/, /two-page test record/, /The starter setup, ready to open/]],
+      ["ai-product", [/guide is 47 pages/, /long version says the same with more detail, in 44/, /Five files/, /filled in for a made-up product/]],
+      ["reel-factory", [/two example scripts/, /32-page guide/]],
+      ["comment-to-customer", [/The guide, 52 pages/, /The long version, 40 pages/, /The ten flows/, /The rewrite prompt/, /A checklist and a weekly sheet/, /The sources and my tests/]],
+      ["zero-to-50", [/42-page PDF, the six files and a table/]],
+      ["business-pack", [/41-page guide/, /Five files come with it/, /The 30-page guide and the starter setup/]],
+    ];
+    for (const [id, said] of HOLDS) {
+      const { container } = await open(`/${id}`);
+      for (const line of said) expect(container.textContent, id).toMatch(line);
+      cleanup();
+    }
+  }, 60000);
+
+  // The owner, 27 December 2026: "Don't remove the old reel, just add this new one as the first preview and keep those both."
+  it("plays both reels of the kit on its page, the new one first, from files that exist", async () => {
+    const { existsSync } = await import("node:fs");
+    const { container } = await open("/reel-factory");
+    const reels = [...container.querySelectorAll<HTMLVideoElement>("video[controls]")];
+    expect(reels.map((v) => v.getAttribute("src"))).toEqual(["/media/reel-factory-booking.mp4", "/media/reel-factory-full.mp4"]);
+    for (const f of [...reels.flatMap((v) => [v.getAttribute("src"), v.getAttribute("poster")]), "/media/reel-factory-both.mp4"]) expect(existsSync(`public${f}`), f!).toBe(true);
+    for (const path of ["/", "/reel-factory"]) {
+      cleanup();
+      expect((await open(path)).container.querySelectorAll("video[loop]"), path).toHaveLength(1);
+    }
+  }, 60000);
+
   it("opens every public page with one main heading, and every link inside the site leads to a real page", async () => {
     for (const path of PUBLIC) {
       const { container } = await open(path);

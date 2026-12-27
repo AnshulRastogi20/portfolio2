@@ -9,11 +9,38 @@ import { ClaudePrompt, FirstBuy, GetIt, OtherProducts, PageTop } from "@/compone
 import { ReelLoop } from "@/components/ReelLoop";
 import { Rise } from "@/components/motion";
 
-/** Facts and measured times: the kit's own guide and test record of 24 December 2026 (Sight job ea625e61). */
+/**
+ * Facts and measured times: the kit's guide (32 pages, reviewed 27 December 2026). Every reel and picture here was made by the kit.
+ * Both reels stay, the booking one first: the owner, 27 December 2026, "Don't remove the old reel, just add this new one as the first
+ * preview and keep those both."
+ */
+const REELS = [
+  { film: "reel-factory booking", file: "reel-factory-booking", poster: "kit-frame", title: "The missed booking", text: "The example that comes in the kit, in the paper look. Harbour Lane is a business I made up." },
+  { film: "reel-factory sample", file: "reel-factory-full", poster: "reel-factory-poster", title: "The order typed three times", text: "Made for Up N Running, my agency, on 24 December 2026, in the dark workshop look." },
+];
+
+const Reel = ({ film, file, poster, title, text }: (typeof REELS)[number]) => {
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => trackFilm(video.current!, film), [film]);
+  return (
+    <li>
+      <div className="tray mx-auto w-full max-w-[300px]">
+        <div className="shot aspect-[9/16]">
+          <video ref={video} src={`/media/${file}.mp4`} poster={`/media/${poster}.webp`} aria-label={title} controls playsInline preload="none" className="h-full w-full object-cover" />
+        </div>
+      </div>
+      <div className="mx-auto mt-6 max-w-[300px]">
+        <h3 className="t-name">{title}</h3>
+        <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
+      </div>
+    </li>
+  );
+};
+
 const STYLES: [string, string, string, string][] = [
-  ["night", "A dark workshop under one lamp", "For a problem, a confession, something serious", "bg-[#E4E7E1]"],
-  ["paper", "Daylight on a paper table", "For stories, advice, calm brands", "bg-[#FBE7B8]"],
-  ["bold", "Your colour filling the frame", "For opinions, quick tips, launches", "bg-[#F1DCE7]"],
+  ["style-night", "A dark workshop under one lamp", "For a problem, a confession, something serious", "bg-[#E4E7E1]"],
+  ["style-paper", "Daylight on a paper table", "For stories, advice, calm brands", "bg-[#FBE7B8]"],
+  ["style-bold", "Your colour filling the frame", "For opinions, quick tips, launches", "bg-[#F1DCE7]"],
 ];
 
 const STEPS: [string, string][] = [
@@ -32,8 +59,6 @@ const ReelFactory = () => {
   const p = CATALOG["reel-factory"];
   usePage(p.path);
   useProductView(p.id);
-  const film = useRef<HTMLVideoElement>(null);
-  useEffect(() => trackFilm(film.current!, "reel-factory sample"), []);
   return (
     <>
       <PageTop
@@ -63,21 +88,16 @@ const ReelFactory = () => {
 
       <section className="px-2 sm:px-3">
         <div className="panel on-teal">
-          <div className="wrap band grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
-            <div className="tray mx-auto w-full max-w-[300px]">
-              <div className="shot aspect-[9/16]">
-                <video ref={film} src="/media/reel-factory-full.mp4" poster="/media/reel-factory-poster.webp" controls playsInline preload="none" className="h-full w-full object-cover">
-                  <track kind="captions" />
-                </video>
-              </div>
-            </div>
-            <div>
-              <h2 className="t-title">Play it with the sound on.</h2>
-              <p className="t-lead mt-5">
-                The kit made this one for Up N Running, my agency, from an empty folder on 24 December 2026. One object carries the whole story: it drops, gets passed around, and lands next to the name.
-              </p>
-              <p className="t-lead mt-4">The voice, the music, the sound effects and the captions all come from the kit. The words were spoken by its free voice, in English.</p>
-            </div>
+          <div className="wrap band">
+            <h2 className="t-title">Play them with the sound on.</h2>
+            <p className="t-lead mt-5">
+              Two reels, two looks, one kit. In each, one object carries the whole story. The voice, the music, the sound effects and the captions all come from the kit. The words are spoken by its free voice, in English.
+            </p>
+            <ul className="mt-10 grid gap-12 sm:grid-cols-2 sm:gap-8 md:mt-14">
+              {REELS.map((reel) => (
+                <Reel key={reel.file} {...reel} />
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -86,11 +106,11 @@ const ReelFactory = () => {
         <h2 className="t-title">Three looks, in your colours</h2>
         <ul className="mt-10 grid gap-4 sm:grid-cols-3 md:mt-14">
           {STYLES.map(([id, look, use, tray], i) => (
-            <li key={id} className={`panel p-6 pb-0 ${tray}`}>
+            <li key={id} className={`panel flex flex-col p-6 pb-0 ${tray}`}>
               <h3 className="t-name">{look}</h3>
-              <p className="mt-2 leading-relaxed text-foreground/75">{use}</p>
-              <Rise delay={i * 90} className="mx-auto mt-7 h-64 w-[68%] overflow-hidden rounded-t-2xl shadow-[0_-10px_44px_-18px_rgb(0_0_0/0.45)] md:h-80">
-                <img src={`/media/style-${id}.webp`} alt={`A frame in the ${id} style`} width={240} height={424} loading="lazy" decoding="async" className="w-full" />
+              <p className="mb-7 mt-2 leading-relaxed text-foreground/75">{use}</p>
+              <Rise delay={i * 90} className="mx-auto mt-auto h-64 w-[68%] overflow-hidden rounded-t-2xl shadow-[0_-10px_44px_-18px_rgb(0_0_0/0.45)] md:h-80">
+                <img src={`/media/${id}.webp`} alt={`A frame in the ${id.split("-")[1]} look, drawn by the kit`} width={240} height={424} loading="lazy" decoding="async" className="w-full" />
               </Rise>
             </li>
           ))}
@@ -112,7 +132,7 @@ const ReelFactory = () => {
       </section>
 
       <div className="pt-24 md:pt-36">
-        <GetIt id={p.id} title="The kit" text="A zip folder with the engine, three looks, two example reels and the guide. Yours to use for your own business.">
+        <GetIt id={p.id} title="The kit and the guide" text="A zip folder with the engine, three looks and two example scripts, and a 32-page guide as a PDF. Yours to use for your own business.">
         <ClaudePrompt does="It makes your first reel with you." className="mt-6" />
       </GetIt>
       </div>

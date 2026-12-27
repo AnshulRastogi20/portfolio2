@@ -40,7 +40,7 @@ const AiProduct = () => {
         lead={<p>You can make things with AI. You have not yet sold one to somebody who owes you nothing. This book is about that gap.</p>}
         aside={
           <div className="relative mx-auto h-[24rem] w-full max-w-[440px] md:h-[33rem]">
-            <img src="/media/page-ai-product.webp" alt="Page 24: write one message, and make three ads of it" width={700} height={950} className="absolute right-0 top-10 w-[56%] rotate-[7deg] rounded-lg shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]" />
+            <img src="/media/page-ai-product.webp" alt="Page 24 of the long version: write one message, and make three ads of it" width={700} height={950} className="absolute right-0 top-10 w-[56%] rotate-[7deg] rounded-lg shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]" />
             <img src={p.image.src} alt={p.image.alt} width={700} height={950} fetchPriority="high" className="settle absolute left-0 top-2 w-[62%] -rotate-[5deg] rounded-lg shadow-[0_30px_60px_-18px_rgb(0_0_0/0.65)] ring-1 ring-white/10" />
           </div>
         }
@@ -68,8 +68,8 @@ const AiProduct = () => {
         <div className="wrap band grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14">
           <div>
             <div className="md:sticky md:top-32">
-              <h2 className="t-title">Seven chapters. Each one ends with something finished.</h2>
-              <p className="t-lead mt-5">47 pages. If you only have an hour, read chapter six first.</p>
+              <h2 className="t-title">Seven steps. Each one ends with something finished.</h2>
+              <p className="t-lead mt-5">The guide is 47 pages. The long version says the same with more detail, in 44. If you only have an hour, read step six first.</p>
             </div>
           </div>
           <ol>
@@ -100,10 +100,10 @@ const AiProduct = () => {
             </li>
           ))}
         </ul>
-        <p className="t-lead mt-8">Every file also comes filled in for a made-up product, so you can see what a finished one looks like.</p>
+        <p className="t-lead mt-8">Every file also comes filled in for a made-up product, so you can see what a finished one looks like. A table shows where I read each number in the guide.</p>
       </section>
 
-      <GetIt id={p.id} title="The book and the five files" text="A 47-page PDF and a zip folder. Read it in an evening, then start with the idea check.">
+      <GetIt id={p.id} title="The guide and the five files" text="One zip folder: the 47-page guide, the long version, the five files and the filled-in example. Read the guide in an evening, then start with the idea check.">
         <ClaudePrompt does="It does the idea check with you." className="mt-6" />
       </GetIt>
 
