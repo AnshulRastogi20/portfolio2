@@ -1,6 +1,6 @@
 # Checkout and delivery
 
-Razorpay (the Up N Running account) on this site, for seven products. The owner decided the first ones on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. **One Chat is free since 28 December 2026** ([one-chat-free.md](one-chat-free.md)) and its film was stopped, so it is not in the catalogue, in a total or in an upgrade. Buyers see `live-call` as **First Job Call** (25 December); the id stays. Nothing is on sale until its switch is turned on, see "Putting a product on sale".
+Razorpay (the Up N Running account) on this site, for seven products. The owner decided the first ones on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. **One Chat is free since 28 December 2026** ([one-chat-free.md](one-chat-free.md)) and its film was stopped, so it is not in the catalogue, in a total or in an upgrade. Buyers see `live-call` as **First Job Call** (25 December); the id stays. **On sale since the owner's word of 28 December 2026:** `ai-product`, `reel-factory`, `comment-to-customer`, `zero-to-50` and `live-call`. **Closed:** `ads-with-claude` and `business-pack`, and with the pack its upgrade. Pages say "Not on sale yet" under the price of a closed one.
 
 | Id | Dollars | Rupees, GST inside |
 |---|---|---|
@@ -18,7 +18,7 @@ The dollar prices of `zero-to-50` and `ads-with-claude` came with the brief for 
 
 ## The reviewed files
 
-Reviewed page by page; this list is the final review of 27 December 2026. Nothing is in the bucket yet. Upload each file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. **If it differs, stop:** look for a newer review, compare the file with its product page by hand, then update this table. The tests hold only the names and the wording on the pages. They never see a product file, so they cannot notice a new version.
+Reviewed page by page; this list is the final review of 27 December 2026. The files of the five open products went into the bucket on 28 December, checked against this list; the ads guide and the pack are not there. Upload each new file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. **If it differs, stop:** look for a newer review, compare the file with its product page by hand, then update this table. The tests hold only the names and the wording on the pages. They never see a product file, so they cannot notice a new version.
 
 | Product | File | Holds | sha256 starts with |
 |---|---|---|---|

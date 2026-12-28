@@ -20,6 +20,7 @@ import ClaudeCampaigns from "@/pages/ClaudeCampaigns";
 import LiveCall from "@/pages/LiveCall";
 import OneChat from "@/pages/OneChat";
 import Products from "@/pages/Products";
+import ReelFactory from "@/pages/ReelFactory";
 import RefundPolicy from "@/pages/RefundPolicy";
 import Terms from "@/pages/Terms";
 import ZeroTo50 from "@/pages/ZeroTo50";
@@ -67,6 +68,22 @@ describe("the pages a buyer needs", () => {
     const open = PRODUCTS_FOR_SALE.filter((p) => p.checkoutUrl).length;
     expect(screen.queryByText(/^buy /i)).toBeNull();
     expect(text.includes("Payment is not open yet")).toBe(open === 0);
+    // A price without a way to pay says so, there and on the cards under every product page.
+    for (const p of PRODUCTS_FOR_SALE)
+      expect(container.querySelector(`article#${p.id}`)!.textContent!.includes("Not on sale yet"), p.id).toBe(p.checkoutUrl === null);
+    cleanup();
+    const footer = show(Footer).container;
+    for (const p of PRODUCTS_FOR_SALE)
+      expect(footer.querySelector(`a[href="/${p.id}"]`)!.textContent!.endsWith(p.checkoutUrl ? `$${p.price}` : "Not on sale yet"), p.id).toBe(true);
+    cleanup();
+    for (const card of show(ZeroTo50).container.querySelectorAll('a[href="/ads-with-claude"], a[href="/business-pack"], a[href="/ai-product"]'))
+      expect(card.textContent!.includes("Not on sale yet"), card.textContent!).toBe(card.getAttribute("href") !== "/ai-product");
+  });
+
+  it("say at the first buy button of The Reel Factory that Windows and Mac are not tested", () => {
+    const { container } = show(ReelFactory);
+    const top = container.querySelector("#first-buy")!.parentElement!;
+    expect(top.textContent).toContain("Windows and Mac are not tested yet.");
   });
 
   it("give the owner's refund terms wherever refunds are described", () => {

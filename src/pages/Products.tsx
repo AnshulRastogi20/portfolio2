@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
-import { priceOf } from "@/components/Buy";
+import { NotOnSale, priceOf } from "@/components/Buy";
 import { PageTop, Price } from "@/components/PageParts";
 import { BtnArrow, Rise } from "@/components/motion";
 import { BUSINESS_PACK, LISTED, LIVE_CALL, PACK_SAVING, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
@@ -63,6 +63,7 @@ const Products = () => {
               <p className="mb-8 mt-7">
                 <span className="font-display text-4xl font-semibold tabular-nums">{priceOf(p.id)}</span>
                 {p.id !== "one-chat" && <span className="text-muted-foreground"> or {inrPrice(productForSale(p.id))} in India</span>}
+                <NotOnSale id={p.id} />
               </p>
               <Link to={p.path} className="btn btn-main mt-auto">
                 See what's inside <BtnArrow />
@@ -85,6 +86,7 @@ const Products = () => {
             <p className="mt-7">
               <span className="font-display text-4xl font-semibold tabular-nums">${productForSale(BUSINESS_PACK.id).price}</span>
               <span className="text-muted-foreground"> or {inrPrice(productForSale(BUSINESS_PACK.id))} in India</span>
+              <NotOnSale id={BUSINESS_PACK.id} />
             </p>
             <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">{PACK_SAVING}</p>
             <Link to={BUSINESS_PACK.path} className="btn btn-main mt-auto">
