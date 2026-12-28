@@ -25,14 +25,14 @@ export const CATALOGUE = {
   "ai-product": {
     name: "Build an AI Product Strangers Pay For",
     minor: { USD: 2500, INR: 229900 },
-    sellable: false, // reviewed, not in the bucket yet
+    sellable: true, // owner, 28 Dec 2026: open the finished products
     files: [{ id: "pack", name: "Build-an-AI-Product-pack.zip", label: "The guide and its files", path: "ai-product/v1/Build-an-AI-Product-pack.zip" }],
     claudePrompt: "the zip, next to START-HERE.md",
   },
   "reel-factory": {
     name: "The Reel Factory",
     minor: { USD: 1900, INR: 169900 },
-    sellable: false, // reviewed, not in the bucket yet
+    sellable: true,
     files: [
       { id: "guide", name: "Reel-Factory.pdf", label: "The guide (PDF)", path: "reel-factory/v1/Reel-Factory.pdf" },
       { id: "kit", name: "reel-factory.zip", label: "The kit", path: "reel-factory/v1/reel-factory.zip" },
@@ -42,14 +42,14 @@ export const CATALOGUE = {
   "comment-to-customer": {
     name: "Comment to Customer",
     minor: { USD: 1500, INR: 139900 },
-    sellable: false, // reviewed, not in the bucket yet
+    sellable: true,
     files: [{ id: "pack", name: "Comment-to-Customer-pack.zip", label: "The guide, the ten flows and the prompts", path: "comment-to-customer/v1/Comment-to-Customer-pack.zip" }],
     claudePrompt: "the zip, next to START-HERE.md",
   },
   "zero-to-50": {
     name: "Zero to 50 Clicks a Day",
     minor: { USD: 1900, INR: 169900 },
-    sellable: false, // reviewed, not in the bucket yet
+    sellable: true,
     files: [{ id: "guide", name: "Zero-to-50-Clicks-a-Day-pack.zip", label: "The guide and its files", path: "zero-to-50/v1/Zero-to-50-Clicks-a-Day-pack.zip" }],
     claudePrompt: "the zip, in zero-to-50-files",
   },
@@ -71,7 +71,7 @@ export const CATALOGUE = {
   "live-call": {
     name: "First Job Call",
     minor: { USD: 9900, INR: 899900 },
-    sellable: false, // the owner has not opened it, and its folder is not in the bucket yet
+    sellable: true, // booking verified: zero charge there, paid on this site
     // The same folder anybody gets free on /one-chat (docs/one-chat-free.md).
     files: [{ id: "setup", name: "one-chat.zip", label: "The starter setup", path: "one-chat/v1/one-chat.zip" }],
     // The unlisted booking in the owner's Socioverse store: free there, because it is paid here. Null would take the call off sale.

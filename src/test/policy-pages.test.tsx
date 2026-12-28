@@ -140,7 +140,7 @@ describe("the pages a buyer needs", () => {
     const text = textOf(Privacy);
     for (const part of [
       "Emails after you buy. I may send you a few.",
-      "One of the five products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT.",
+      "A single product: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.",
       "The pack: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.",
       "The First Job Call: one about SIGHT, the day after your call.",
       "it can be five in total, and later than ten days after your first purchase",

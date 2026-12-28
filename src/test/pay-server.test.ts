@@ -605,6 +605,18 @@ describe("a buyer's link", () => {
 });
 
 describe("what is on sale", () => {
+  it("opens only the five finished products and leaves the ads guide and pack closed", async () => {
+    asShipped();
+    const open = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "live-call"];
+    expect(Object.entries(CATALOGUE).filter(([, p]) => onSale(p)).map(([id]) => id).sort()).toEqual(open.sort());
+    const response = await offers(new Request(`${SITE}/api/pay/offers`));
+    const body = await response.json();
+    for (const id of open) expect(body.offers[id].open, id).toBe(true);
+    for (const id of ["ads-with-claude", "business-pack"]) {
+      expect(body.offers[id].open, id).toBe(false);
+      expect((await makeOrder(post("/api/pay/order", { product: id }))).status).toBe(409);
+    }
+  });
   it("shows the currency that will be charged, and follows the country on the live site", async () => {
     const shown = async (country: string, q = "") => (await offers(get(`/api/pay/offers${q}`, { "x-vercel-ip-country": country }))).json();
     expect((await shown("IN")).offers["reel-factory"].price).toBe("Rs 1,699");
