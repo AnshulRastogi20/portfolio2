@@ -129,9 +129,9 @@ describe("the pages a buyer needs", () => {
       expect(text).toContain("within 24 hours of paying. Your access ends when you are refunded.");
       expect(text).not.toMatch(/\bvalued at\b|hurry|limited|only today|(hours|days) left|guaranteed/i);
     }
-    for (const Page of [ZeroTo50, ClaudeCampaigns]) {
+    for (const [Page, id] of [[ZeroTo50, "zero-to-50"], [ClaudeCampaigns, "ads-with-claude"]] as const) {
       const { container } = show(Page);
-      expect(container.querySelector("[data-checkout]")).toBeNull();
+      expect(container.querySelector("[data-checkout]") === null).toBe(PRODUCTS_FOR_SALE.find((p) => p.id === id)!.checkoutUrl === null);
       cleanup();
     }
   });
