@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Github, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
-import { BUSINESS_PACK, CATALOG, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
+import { BUSINESS_PACK, LISTED, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
 import { SITE } from "@/lib/data";
 import { priceOf } from "./Buy";
 import { SignupForm } from "./SignupForm";
@@ -77,11 +77,11 @@ export const Footer = () => (
             </Link>
           </h2>
           <ul>
-            {[...Object.values(CATALOG), BUSINESS_PACK, LIVE_CALL].map((p) => (
+            {[...LISTED, BUSINESS_PACK, LIVE_CALL].map((p) => (
               <li key={p.id}>
                 <Link to={p.path} className="flex items-baseline justify-between gap-4 py-1.5 text-muted-foreground hover:text-foreground">
                   <span>{p.name}</span>
-                  <span className="tabular-nums text-foreground">{p.id === "one-chat" ? "Free" : priceOf(p.id)}</span>
+                  <span className="tabular-nums text-foreground">{priceOf(p.id)}</span>
                 </Link>
               </li>
             ))}

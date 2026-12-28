@@ -98,8 +98,10 @@ export function pageFaults(p) {
   if (p.address === NO_PITCH && (/\$\d/.test(p.text) || p.links.some((h) => SELLS.test(h)))) bad("sells something");
   // Its checkout frame gets the visit's ad tags from the browser, so it may only be made there, after Continue.
   if (p.address === NO_PITCH && p.frames) bad("has the checkout frame in the built file, where the visitor's ad tags are not known");
+  // One Chat is free since 28 December 2026 and its film was stopped: no page may price the one or promise the other.
+  if (p.oneChatLabels.some((label) => /\$\d|₹|Rs\s*[\d,]+/i.test(label))) bad("prices the free starter in a shared link");
+  if (!fromAdmin(p.address) && /One Chat film|film (is|of one day|of one real day)/i.test(`${p.text} ${p.description}`)) bad("promises the One Chat film");
   if (p.address === "/one-chat") {
-    if (p.oneChatLabels.some((label) => /\$\d|₹|Rs\s*[\d,]+/i.test(label))) bad("prices the free starter in a shared link");
     if (!p.text.includes("Get the folder free")) bad("has no free folder CTA");
     if (/\$\d|₹|refund|film/i.test(p.text) || /\$\d/.test(p.title)) bad("still describes a paid folder or film");
     if (p.links.some((h) => /^\/buy\//.test(h))) bad("links to a checkout");

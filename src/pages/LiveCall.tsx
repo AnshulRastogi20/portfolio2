@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
-import { CATALOG, LIVE_CALL } from "@/lib/catalog";
+import { LIVE_CALL, ONE_CHAT } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { CALL_CREDIT, CALL_CREDIT_REFUNDED, CALL_REFUND, CALL_WORKING } from "@/lib/saleTerms";
 import { useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
 import { BuyPoint, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
-import { FilmNote, FirstBuy, PageTop, Price, SetupOrSight } from "@/components/PageParts";
+import { FirstBuy, PageTop, Price, SetupOrSight } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
 
 /** From the call's run sheet (Sight job 0351571f). Its minute marks are planned, not measured, so the page gives none. */
@@ -46,7 +46,6 @@ const LiveCall = () => {
         }
       >
         <FirstBuy id={id} />
-        <FilmNote id={id} />
       </PageTop>
 
       <Answer path={LIVE_CALL.path} />
@@ -85,7 +84,7 @@ const LiveCall = () => {
             <Price id={id} className="text-7xl md:text-8xl" />
             <h2 className="t-title mt-8">{LIVE_CALL.name}</h2>
             <p className="mt-4 max-w-[44ch] leading-relaxed text-muted-foreground md:text-lg">
-              The hour, and the starter setup. One buyer at a time. <Link to={CATALOG["one-chat"].path} className="underline underline-offset-4">Run Your Company From One Chat</Link> is included.
+              The hour, and the starter setup. One buyer at a time. The setup is the free <Link to={ONE_CHAT.path} className="underline underline-offset-4">One Chat folder</Link>.
             </p>
             <h3 className="mt-8 text-lg">Have these ready</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
@@ -113,7 +112,7 @@ const LiveCall = () => {
         <h2 className="t-title">Before you pay</h2>
         <Faq
           items={[
-            { q: "Why not do it myself for $19?", a: "You can, and it is the same setup. The call is for when you would rather have it working by the end of the hour than find an evening for it." },
+            { q: "Why not do it myself for free?", a: "You can, and it is the same setup. The call is for when you would rather have it working by the end of the hour than find an evening for it." },
             { q: "Will you connect my email or my ads?", a: "No. The starter setup is connected to nothing: you paste things in, it does the work, and you send what goes out." },
             { q: "Will you see my passwords?", a: "No. You do the typing and clicking. I never ask for a password, and I ask you to remove customer names before you paste anything." },
             { q: "How do I pick a time?", a: "After you pay you get a link with the open one-hour slots. I take a few calls a week." },

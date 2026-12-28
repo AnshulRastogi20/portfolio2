@@ -17,8 +17,8 @@ async function countedRefunded(keys, payment) {
  * who paid must not be locked out by a passing outage. A refusal that will not pass by itself (a wrong key, an unknown payment) keeps the
  * link closed as "unchecked" and is logged as broken: left open, it would switch the refund check off until somebody noticed.
  *
- * A pack upgrade also closes, as "linked", when a purchase that lowered its price was fully refunded. Otherwise somebody could buy all six,
- * upgrade for the least it can cost, refund the six and keep them all in the pack. The buyer then gets the upgrade's money back too.
+ * A pack upgrade also closes, as "linked", when a purchase that lowered its price was fully refunded. Otherwise somebody could buy all five,
+ * upgrade for the least it can cost, refund the five and keep them all in the pack. The buyer then gets the upgrade's money back too.
  */
 export async function openOrder(query, keys) {
   const id = query.get("o");

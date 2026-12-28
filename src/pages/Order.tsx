@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
 import { Player } from "@/components/ProductFilm";
-import { BUSINESS_PACK, PACK_NO_FILM, SIGHT_PRICE, sightCallUrl } from "@/lib/catalog";
+import { BUSINESS_PACK, SIGHT_PRICE, sightCallUrl } from "@/lib/catalog";
 import { buyPath, keepUpgradeFrom, useBuyAddress, usePackOffer } from "@/lib/checkout";
 import { buyerFilm, leadsToSight } from "@/lib/films";
 import { PACK_UPGRADE, type OrderId } from "@/lib/productsForSale";
@@ -97,12 +97,12 @@ const PackStep = ({ order, query }: { order: Open; query: string }) => {
   }, [offer, query]);
   if (!offer) return null;
   const { price, pack, singles, count, least, mailbox } = offer;
-  const others = ["", "the one product you don't have, and ", "the two products you don't have, and ", "the three products you don't have, and ", "the four products you don't have, and ", "the other five products and "];
+  const others = ["", "the one product you don't have, and ", "the two products you don't have, and ", "the three products you don't have, and ", "the other four products and "];
   return (
     <div className="panel on-amber mt-16 p-7 sm:p-10" data-place="pack step">
       <h2 className="t-name mb-3">Get the rest of the pack for {price} more.</h2>
       <p className="mb-4">
-        You get {others[6 - count]}The Missing Pieces, a 41-page guide to the steps the products leave out. The guide comes only in the pack.
+        You get {others[5 - count]}The Missing Pieces, a 41-page guide to the steps the products leave out. The guide comes only in the pack.
       </p>
       <p className="mb-4">
         {least
@@ -113,7 +113,6 @@ const PackStep = ({ order, query }: { order: Open; query: string }) => {
         <p className="mb-4">Bought another product before, with the same email address? Open this page from the link in your email, and that one comes off too.</p>
       )}
       <p className="mb-6">
-        {PACK_NO_FILM} {order.product === "one-chat" && "You keep yours, on this page. "}
         You have {REFUND_WINDOW} from this payment to ask for a refund. {UPGRADE_REFUND}
       </p>
       {/* A plain link, so a full page load: Razorpay's script must never run on this page, whose address opens the files. */}
@@ -247,7 +246,6 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
       <p className="mt-3 text-muted-foreground">
         {refundLine(order.product)} {order.product === PACK_UPGRADE && `${UPGRADE_REFUND} `}Write to <SellerEmail />.
       </p>
-      {order.product === PACK_UPGRADE && <p className="mt-3 text-muted-foreground">{PACK_NO_FILM} If you bought One Chat, the film stays on that order's page.</p>}
 
       {!invested && <PackStep order={order} query={query} />}
       {!isCall && <CallStep main={invested} />}

@@ -5,7 +5,8 @@ import { productForSale, type ProductId } from "@/lib/productsForSale";
 import { SignupForm } from "./SignupForm";
 import { BtnArrow } from "./motion";
 
-export const priceOf = (id: ProductId) => `$${productForSale(id).price}`;
+/** The price as text. One Chat is listed among the products and costs nothing. */
+export const priceOf = (id: ProductId | "one-chat") => (id === "one-chat" ? "Free" : `$${productForSale(id).price}`);
 const useIsOpen = (id: ProductId) => useBuyAddress(id) !== null;
 
 /** A buy button names the amount the payment window will show: rupees in India, dollars elsewhere. */

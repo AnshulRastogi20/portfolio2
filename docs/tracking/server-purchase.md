@@ -12,7 +12,6 @@ One event per paid order, to dataset **1824206505534137** (SightOfAnshul).
 
 | Product id | Product | Value | Currency | Page (`event_source_url`) |
 |---|---|---|---|---|
-| `one-chat` | Run Your Company From One Chat | 19 | USD | https://www.sightofanshul.com/one-chat |
 | `ai-product` | Build an AI Product Strangers Pay For | 25 | USD | https://www.sightofanshul.com/ai-product |
 | `reel-factory` | The Reel Factory | 19 | USD | https://www.sightofanshul.com/reel-factory |
 | `comment-to-customer` | Comment to Customer | 15 | USD | https://www.sightofanshul.com/comment-to-customer |
@@ -67,7 +66,7 @@ A token value is never printed, copied into a file or put in this repo.
    | `sightofanshul` | 1824206505534137 | only the products above |
 
    The existing names must keep their meaning, so SIGHT's events do not move. Test it: a Lunch, a free call and an AI setup sale still go to 1752106079190414, and none of them to the new dataset.
-2. **A product map**, a setting `growth_soa_products`: `{ "<Socioverse product id>": "one-chat", ... }`, with one entry for every product in the table of section 1, `business-pack` included. The Socioverse ids exist once the products are created in the store.
+2. **A product map**, a setting `growth_soa_products`: `{ "<Socioverse product id>": "ai-product", ... }`, with one entry for every product in the table of section 1, `business-pack` included. The Socioverse ids exist once the products are created in the store.
 3. **`onOrderPaid`** answers "other product" to everything except Lunch 1 today. Add a branch for the mapped products: record the buyer and the order once per order id, then send the event from section 1 if section 2 allows it. A buyer of these products is a contact with a tag, **not** a deal, or it would count as a SIGHT sale.
 4. **Consent.** The existing `consented()` looks for a context row that only upnrunning.in writes. For these products use rule 4 of section 2 instead.
 5. **`fbc`:** use the order's `fbc`; only when it is missing, build it from `fbclid`.

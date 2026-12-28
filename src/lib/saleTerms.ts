@@ -42,4 +42,4 @@ export const CALL_WORKING = [
 ];
 
 /** The date on the terms, refund and delivery pages. */
-export const TERMS_UPDATED = "25 December 2026";
+export const TERMS_UPDATED = "28 December 2026";

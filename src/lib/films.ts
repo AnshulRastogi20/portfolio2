@@ -21,10 +21,9 @@ export const BUNNY = "https://vz-a3b2d507-ba6.b-cdn.net";
 
 /**
  * The sales film of each product, played at the top of its page. null: there is no film, and the page shows no trace of one.
- * These are free to watch. The paid film inside One Chat never goes here. How to add one: docs/films.md.
+ * These are free to watch. How to add one: docs/films.md.
  */
 export const FILMS: Record<FilmId, Film | null> = {
-  "one-chat": null,
   "ai-product": null,
   "reel-factory": null,
   "comment-to-customer": null,

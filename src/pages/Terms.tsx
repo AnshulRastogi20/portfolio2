@@ -43,7 +43,7 @@ const Terms = () => (
 
     <PolicySection title="What you need, and pay for, yourself">
       <p>
-        The products work with AI tools made by other companies. Run Your Company From One Chat and the First Job Call
+        The products work with AI tools made by other companies. The free One Chat folder and the First Job Call
         need a paid Claude plan, which you buy from Anthropic. That cost, and the cost of any other tool you choose to use,
         is not part of the price here. Those companies set their own prices and rules and can change them.
       </p>
@@ -60,8 +60,8 @@ const Terms = () => (
     <PolicySection title="The First Job Call">
       <p>
         One buyer, one hour, by video. You share your screen and do the clicking, and I guide you, until one job works in your own
-        Claude. The call includes Run Your
-        Company From One Chat. You need a Mac or Windows computer you can add apps to, and a paid Claude plan already active.
+        Claude. The call includes the free
+        One Chat folder. You need a Mac or Windows computer you can add apps to, and a paid Claude plan already active.
       </p>
       <p>{CALL_REFUND} The <PageLink to="/refund-policy">refund page</PageLink> says what "working" means.</p>
       <p>{CALL_CREDIT} {CALL_CREDIT_REFUNDED}</p>

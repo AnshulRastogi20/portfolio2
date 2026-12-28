@@ -7,7 +7,7 @@ import { SIGHT_URL } from "@/lib/catalog";
  * The email box outside /workbook.
  *
  * "newsletter" and "footer" post to the `workbook-signup` function, which records the consent and the exact words that were on screen.
- * Anything else, written "product:one-chat", goes to `waitlist_entries`: one message when that thing opens, never a marketing list.
+ * Anything else, written "product:ai-product", goes to `waitlist_entries`: one message when that thing opens, never a marketing list.
  */
 interface Props {
   context?: string;

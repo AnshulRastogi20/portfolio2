@@ -11,7 +11,7 @@ interface Row {
   props: Record<string, unknown>;
 }
 const INVESTED = ["business-pack", "pack-upgrade", "live-call"];
-const SINGLES = ["one-chat", "ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
+const SINGLES = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
 /** The part of the address that opens the files. */
 const OPENER = "abc-opens-the-files";
 let rows: Row[];

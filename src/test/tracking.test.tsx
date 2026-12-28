@@ -162,7 +162,7 @@ describe("the pixel id", () => {
 
   it("in the test shop marks every row as a test and never loads the pixel", async () => {
     vi.doMock("@/tracking/config", async (original) => ({ ...(await original<typeof import("@/tracking/config")>()), PIXEL_ID: "", onTestHost: () => true }));
-    await load("/one-chat");
+    await load("/reel-factory");
     vi.doUnmock("@/tracking/config");
     expect(rows("page_view").map((r) => r.props)).toEqual([{ test: 1 }]);
     expect(document.querySelector('script[src*="facebook"]')).toBeNull();
@@ -223,7 +223,7 @@ describe("consent", () => {
 });
 
 const AD = "?utm_source=meta&utm_medium=paid&utm_campaign=c1&utm_content=ad%20one&ad_id=11&adset_id=22&campaign_id=33&fbclid=CLICK.1";
-const STORE = "https://www.socioverse.io/d/anshulrastogi/one-chat";
+const STORE = "https://www.socioverse.io/d/anshulrastogi/reel-factory";
 
 describe("the ad tags", () => {
   const Links = () => (
@@ -248,10 +248,10 @@ describe("the ad tags", () => {
 
   it("go through a real buy button, which is one checkout_opened and not also a click", async () => {
     vi.doMock("@/lib/productsForSale", () => {
-      const p = { id: "one-chat", name: "Run Your Company From One Chat", price: 19, checkoutUrl: STORE };
+      const p = { id: "reel-factory", name: "The Reel Factory", price: 19, checkoutUrl: STORE };
       return { PRODUCTS_FOR_SALE: [p], productForSale: () => p };
     });
-    await load(`/one-chat${AD}`, {}, (m) => <m.BuyLink product="one-chat">Buy</m.BuyLink>);
+    await load(`/reel-factory${AD}`, {}, (m) => <m.BuyLink product="reel-factory">Buy</m.BuyLink>);
     const url = follow(screen.getByText("Buy"));
     follow(screen.getByText("Buy"));
     vi.doUnmock("@/lib/productsForSale");
@@ -261,7 +261,7 @@ describe("the ad tags", () => {
     expect(rows("checkout_opened")).toHaveLength(1);
     const [call] = metaEvents("InitiateCheckout");
     expect(metaEvents("InitiateCheckout")).toHaveLength(1);
-    expect(call[2]).toMatchObject({ content_ids: ["one-chat"], value: 19, currency: "USD" });
+    expect(call[2]).toMatchObject({ content_ids: ["reel-factory"], value: 19, currency: "USD" });
     expect(call[3]!.eventID).toBe(rows("checkout_opened")[0].id);
   });
 
@@ -318,20 +318,20 @@ describe("the ad tags", () => {
 
 describe("products", () => {
   it("show no buy button until a checkout exists", async () => {
-    await load("/one-chat", {}, (m) => <m.BuyLink product="one-chat">Buy</m.BuyLink>);
+    await load("/reel-factory", {}, (m) => <m.BuyLink product="reel-factory">Buy</m.BuyLink>);
     expect(screen.queryByText("Buy")).toBeNull();
   });
 
   it("send one ViewContent per visit, after the page view, even when the answer about the country comes late", async () => {
-    await load("/one-chat", {}, (m) => {
+    await load("/reel-factory", {}, (m) => {
       const Product = () => {
-        m.useProductView("one-chat");
+        m.useProductView("reel-factory");
         return null;
       };
       return <Product />;
     });
     expect(metaEvents().map((c) => c[1])).toEqual(["PageView", "ViewContent"]);
-    expect(metaEvents("ViewContent")[0][2]).toMatchObject({ content_ids: ["one-chat"], value: 19, currency: "USD" });
+    expect(metaEvents("ViewContent")[0][2]).toMatchObject({ content_ids: ["reel-factory"], value: 19, currency: "USD" });
     expect(rows("product_view")).toHaveLength(1);
   });
 

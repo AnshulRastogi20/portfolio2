@@ -1,8 +1,11 @@
 # One Chat free starter
 
 Owner decision, 28 December 2026: "Give it free, leads to SIGHT".
-This change covers /one-chat and its download only. The separate catalogue,
-pack, checkout and film cleanup is outside this ask item.
+The film was stopped. Since the cleanup of the same day One Chat is out of
+the catalogue, the totals, the pack upgrade and the CRM's product list; the
+pages list it as Free (ONE_CHAT in src/lib/catalog.ts). The pack and the First
+Job Call include the same folder. scripts/audit-pages.mjs fails the build when
+a page prices it or promises its film.
 
 The page reuses SignupForm and workbook-signup to record the email and consent.
 Marketing is optional and unticked. No purchase event, CRM buyer sequence or
