@@ -61,7 +61,7 @@ describe("the site", () => {
   /** Holds the wording only: no product file is in this repo, so check a new version by hand against its page (docs/checkout.md, "The reviewed files"). */
   it("says on each page what its reviewed download holds", async () => {
     const HOLDS: [string, RegExp[]][] = [
-      ["one-chat", [/The guide, 30 pages/, /two-page test record/, /The starter setup, ready to open/]],
+      ["one-chat", [/Get the folder free/, /The starter setup, ready to open/]],
       ["ai-product", [/guide is 47 pages/, /long version says the same with more detail, in 44/, /Five files/, /filled in for a made-up product/]],
       ["reel-factory", [/two example scripts/, /32-page guide/]],
       ["comment-to-customer", [/The guide, 52 pages/, /The long version, 40 pages/, /The ten flows/, /The rewrite prompt/, /A checklist and a weekly sheet/, /The sources and my tests/]],
@@ -135,7 +135,7 @@ describe("the site", () => {
   it("does not sell the film, or the call that includes it, before the film exists", async () => {
     const linked = withoutUnfinished(PRODUCTS_FOR_SALE.map((p) => ({ ...p, checkoutUrl: `/buy/${p.id}` })));
     for (const p of linked) expect(p.checkoutUrl === null, p.id).toBe(p.waitsForFilm === true);
-    for (const id of ["one-chat", "live-call"]) {
+    for (const id of ["live-call"]) {
       const { container } = await open(`/${id}`);
       const waits = linked.find((p) => p.id === id)!.waitsForFilm === true;
       expect(/film is not finished yet/.test(container.textContent!), id).toBe(waits);
@@ -146,7 +146,7 @@ describe("the site", () => {
 
   // The owner, 25 December 2026: "1 triple 9 plus 400 monthly until we get the first 3 to 5 clients everywhere."
   it("shows SIGHT at $1,999 plus $400 a month with its terms, and $4,999 only as the price after the founding clients", async () => {
-    for (const path of ["/", "/products", "/one-chat"]) {
+    for (const path of ["/", "/products"]) {
       const { container } = await open(path);
       const text = container.textContent!;
       expect(text, path).toContain("$1,999 for the install, plus $400 a month for support. Support means help when you need it, updates, and an alert to us if your system goes down. It runs for at least three months, and your own server, database and AI bills go to you directly.");

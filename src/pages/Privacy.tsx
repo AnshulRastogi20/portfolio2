@@ -185,6 +185,12 @@ const Privacy = () => (
 
     <Section title="When you ask for my emails, or to hear when something opens">
       <p className="mb-4">
+        <strong className="text-foreground">The free One Chat folder.</strong> You leave your email and get the starter folder
+        on the page straight away. I record your email, the consent wording, time, IP address, browser and the page you came
+        from. Your address is stored in Socioverse with your choice about marketing. Getting the folder does not start
+        the emails sent after a purchase. The separate box for my newsletter starts unticked.
+      </p>
+      <p className="mb-4">
         <strong className="text-foreground">The newsletter box.</strong> I record your email, the words that were under the
         box, the time, your IP address and browser, and the page you came from. That is the record of what you agreed to.
       </p>

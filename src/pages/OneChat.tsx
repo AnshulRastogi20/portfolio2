@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
-import { CATALOG, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
-import { FILMS } from "@/lib/films";
-import { CALL_CREDIT } from "@/lib/saleTerms";
+import { CATALOG, SIGHT_URL } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
-import { BuyButton, BuyPoint, priceOf, StickyBuy } from "@/components/Buy";
+import { SignupForm } from "@/components/SignupForm";
+import { ONE_CHAT_DOWNLOAD } from "@/lib/oneChat";
 import { Faq } from "@/components/Faq";
 import { BtnArrow, Rise, useWait, Words } from "@/components/motion";
-import { ClaudePrompt, FilmNote, FirstBuy, PageTop, Price, SetupOrSight } from "@/components/PageParts";
+import { ClaudePrompt } from "@/components/PageParts";
 
 /**
  * /one-chat. Every time and message is from the records of Tuesday 22 December 2026; the sources are in the product's test record
- * (Sight job 8684d4c5, out/test-record-and-sources.pdf). Whether the film exists, and so
- * whether this can be bought, is `waitsForFilm` in productsForSale.ts.
+ * (Sight job 8684d4c5, out/test-record-and-sources.pdf). The starter folder is free.
  */
 
 const DAY = [
@@ -34,8 +31,8 @@ const FOLDER = [
 
 const OPENING = {
   title: "I run my companies from one chat.",
-  behind: "Watch it for a day, then copy it.",
-  lead: "The film of one real day, and a small starter setup for your own Claude app. It works when you open it and ask.",
+  behind: "Copy the starter folder, free.",
+  lead: "A small starter setup for your own Claude app. It works when you open it and ask. You need a paid Claude plan and a computer.",
 };
 
 const Said = ({ text }: { text: string }) => {
@@ -105,12 +102,6 @@ const OneChat = () => {
 
   return (
     <>
-      {FILMS[p.id] ? (
-        <PageTop film={p.id} tone="on-night" title={OPENING.title} behind={OPENING.behind} lead={<p>{OPENING.lead}</p>}>
-          <FirstBuy id={p.id} />
-          <FilmNote id={p.id} />
-        </PageTop>
-      ) : (
         <section className="p-2 sm:p-3">
           <div className="panel on-night relative isolate flex min-h-[calc(100svh-1rem)] flex-col justify-end lg:min-h-[min(calc(100svh-1.5rem),54rem)] lg:justify-center">
             <picture className="eye-open absolute inset-x-0 top-0 -z-10 block aspect-square max-h-[100svh] w-full overflow-hidden lg:left-auto lg:aspect-auto lg:h-full lg:max-h-none lg:w-[78%]" style={{ "--ex": "56%" } as CSSProperties}>
@@ -125,14 +116,11 @@ const OneChat = () => {
               </h1>
               <p className="mt-4 max-w-[38ch] lg:max-w-[31ch] text-lg leading-relaxed text-muted-foreground md:mt-7 md:text-xl md:leading-relaxed">{OPENING.lead}</p>
               <div id="first-buy" className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-9">
-                <Price id={p.id} />
-                <BuyButton product={p.id} arrow />
+                <a href="#get" className="btn btn-main">Get the folder free <BtnArrow /></a>
               </div>
-              <FilmNote id={p.id} />
             </div>
           </div>
         </section>
-      )}
 
       <Answer path={p.path} />
       <div className="h-20 md:h-28" />
@@ -140,21 +128,9 @@ const OneChat = () => {
       <Day />
 
       <section className="wrap band">
-        <h2 className="t-title">What you get for {priceOf(p.id)}</h2>
+        <h2 className="t-title">The free starter folder</h2>
         <div className="mt-12 grid gap-14 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-16">
           <div className="space-y-12">
-            <div>
-              <h3 className="t-name">The film of the day</h3>
-              <p className="mt-3 max-w-[54ch] leading-relaxed text-muted-foreground">
-                The messages above on my real screens. What I typed, what came back, and where it got things wrong.
-              </p>
-            </div>
-            <div>
-              <h3 className="t-name">The guide, 30 pages</h3>
-              <p className="mt-3 max-w-[54ch] leading-relaxed text-muted-foreground">
-                What I typed on that day and what came back, how to set the folder up, what to do on your first day, and what I tested, with the times. A two-page test record comes with it.
-              </p>
-            </div>
             <div>
               <h3 className="t-name">The starter setup, ready to open</h3>
               <p className="mt-3 max-w-[54ch] leading-relaxed text-muted-foreground">
@@ -188,48 +164,30 @@ const OneChat = () => {
 
       <section className="bg-paper">
         <div className="wrap band">
-          <h2 className="t-title">Do it yourself, or do it with me.</h2>
-          <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-            <div id="get" className="panel on-amber p-7 sm:p-12">
-              <p className="font-display text-7xl font-semibold tabular-nums md:text-8xl">{priceOf(p.id)}</p>
-              <h3 className="t-name mt-5">The film, the guide and the starter setup</h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">Watch the day, open the folder, type your website address.</p>
-              <div className="mt-7">
-                <BuyPoint product={p.id} />
-              </div>
-              <p className="mt-6 border-t border-border pt-5 leading-relaxed">
-                <b className="font-semibold">Refunds within 24 hours of paying.</b>{" "}
-                <span className="text-muted-foreground">I refund the {priceOf(p.id)} in full, and your access ends when you are refunded.</span>
-              </p>
+          <div id="get" className="panel on-amber p-7 sm:p-12">
+            <h2 className="t-title">Get the folder free</h2>
+            <p className="mt-4 max-w-[54ch] leading-relaxed text-muted-foreground">
+              Leave your email, then download the starter folder here. Open it on your computer and type your website address.
+            </p>
+            <div className="mt-7 max-w-2xl">
+              <SignupForm context="free:one-chat" ctaLabel="Get the folder free" download={ONE_CHAT_DOWNLOAD} />
             </div>
-            <div className="panel on-plum flex flex-col p-7 sm:p-12">
-              <p className="font-display text-6xl font-semibold tabular-nums">{priceOf("live-call")}</p>
-              <h3 className="t-name mt-5">{LIVE_CALL.name}, just you and me</h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">
-                {LIVE_CALL.line} The {priceOf(p.id)} product is included, film and all.
-              </p>
-              <p className="mt-4 font-medium leading-relaxed">{LIVE_CALL.done}</p>
-              <p className="mt-4 border-t border-border pt-4 leading-relaxed text-muted-foreground">{LIVE_CALL.refund}</p>
-              <p className="mb-8 mt-4 leading-relaxed">{CALL_CREDIT}</p>
-              <Link to={LIVE_CALL.path} className="btn btn-line mt-8 self-start md:mt-auto">
-                See the call <BtnArrow />
-              </Link>
-            </div>
+            <p className="mt-6 max-w-[54ch] leading-relaxed">
+              This works when you open it; SIGHT is the full one.
+              {" "}<a href={SIGHT_URL} className="underline underline-offset-4">See SIGHT</a>.
+            </p>
           </div>
         </div>
       </section>
 
-      <SetupOrSight />
-
       <section className="wrap grid gap-8 pb-24 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14 md:pb-36">
-        <h2 className="t-title">Before you pay</h2>
+        <h2 className="t-title">Before you open it</h2>
         <Faq
           items={[
-            { q: "Do I need a paid Claude plan?", a: "Yes. Pro is $20 a month, paid to Anthropic, not to me. The free plan cannot open the folder." },
+            { q: "Do I need a paid Claude plan?", a: "Yes. You need a paid Claude plan to open the folder. That subscription is paid to Anthropic. The starter folder here is free." },
             { q: "Does it work on a phone?", a: "No. You need a Mac or Windows computer. You write no code." },
-            { q: "Is this SIGHT?", a: "No. SIGHT is the full system you see in the film, and it is connected to my ads, code and email. This is a small starter version of how I work. It is connected to nothing: you paste things in, it does the work, and you send it." },
+            { q: "Is this SIGHT?", a: "No. SIGHT is the full system behind the day shown above, and it is connected to my ads, code and email. This is a small starter version of how I work. It is connected to nothing: you paste things in, it does the work, and you send it." },
             { q: "How long does the setup take?", a: "About ten minutes. In three timed runs on my own site, the first finished page took about four of them." },
-            { q: "How do refunds work?", a: `For the ${priceOf(p.id)} product, ask within 24 hours of paying and I refund it in full. Your access ends when you are refunded. The First Job Call has its own rule: ${LIVE_CALL.refund}` },
           ]}
         />
       </section>
@@ -254,7 +212,7 @@ const OneChat = () => {
         </div>
       </section>
 
-      <StickyBuy product={p.id} name={p.name} after="first-buy" />
+
     </>
   );
 };

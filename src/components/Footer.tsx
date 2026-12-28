@@ -81,7 +81,7 @@ export const Footer = () => (
               <li key={p.id}>
                 <Link to={p.path} className="flex items-baseline justify-between gap-4 py-1.5 text-muted-foreground hover:text-foreground">
                   <span>{p.name}</span>
-                  <span className="tabular-nums text-foreground">{priceOf(p.id)}</span>
+                  <span className="tabular-nums text-foreground">{p.id === "one-chat" ? "Free" : priceOf(p.id)}</span>
                 </Link>
               </li>
             ))}
