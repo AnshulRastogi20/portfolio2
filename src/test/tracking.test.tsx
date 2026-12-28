@@ -318,7 +318,7 @@ describe("the ad tags", () => {
 
 describe("products", () => {
   it("show no buy button until a checkout exists", async () => {
-    await load("/reel-factory", {}, (m) => <m.BuyLink product="reel-factory">Buy</m.BuyLink>);
+    await load("/ads-with-claude", {}, (m) => <m.BuyLink product="ads-with-claude">Buy</m.BuyLink>);
     expect(screen.queryByText("Buy")).toBeNull();
   });
 
