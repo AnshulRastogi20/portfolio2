@@ -25,7 +25,7 @@ const end = " | Sight of Anshul";
 export const PAGES: Record<string, PageMeta> = {
   "/": { title: "Anshul Rastogi: see the problem behind the problem", description: "I run several businesses on my own. Playbooks, tools and a one-hour call for founders, from $15." },
   "/products": { title: `Products and prices${end}`, description: "Six downloads, one pack with all of them, and one live call, from $15. Each comes from something I built or run. Paid once." },
-  "/one-chat": { title: `Run Your Company From One Chat, $19${end}`, description: "I run my companies from one chat. Watch it for a day, then copy the setup to your own computer.", image: "/og/one-chat-hand.jpg" },
+  "/one-chat": { title: `Run Your Company From One Chat, free${end}`, description: "Get the folder free. A small starter setup for your own Claude app on a computer. It works when you open it; SIGHT is the full one.", image: "/og/one-chat-hand.jpg" },
   "/ai-product": { title: `Build an AI Product Strangers Pay For, $25${end}`, description: "The real story of Trikaal, my own AI product, in 47 pages. What sold, what lost money, and five files to try it with your idea.", image: "/og/ai-product.jpg" },
   "/reel-factory": { title: `The Reel Factory, $19${end}`, description: "Type what the reel is about. Get a finished, captioned video, made on your own computer. No camera, no editing.", image: "/og/reel-factory-kit.jpg" },
   "/comment-to-customer": { title: `Comment to Customer, $15${end}`, description: "Ten Instagram message flows, already written, and the method that turns a comment into a sale.", image: "/og/comment-to-customer.jpg" },

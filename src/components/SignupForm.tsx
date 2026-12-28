@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { z } from "zod";
 import { trackForm } from "@/tracking";
+import { SIGHT_URL } from "@/lib/catalog";
 
 /**
  * The email box outside /workbook.
@@ -12,6 +13,7 @@ interface Props {
   context?: string;
   ctaLabel?: string;
   label?: string;
+  download?: { url: string; name: string };
 }
 
 const emailSchema = z.string().trim().email().max(255);
@@ -20,11 +22,12 @@ const emailSchema = z.string().trim().email().max(255);
 export const NEWSLETTER_CONSENT_WORDING =
   "Email me, once a week at most, about what Anshul is building and what he finds. Unsubscribe any time.";
 
-export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your email" }: Props) => {
+export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your email", download }: Props) => {
   const id = useId();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const isList = context === "newsletter" || context === "footer";
 
   const submit = async (e: React.FormEvent) => {
@@ -35,12 +38,12 @@ export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your ema
     setState("sending");
     try {
       const { supabase } = await import("@/integrations/supabase/client");
-      if (isList) {
+      if (isList || download) {
         const { data, error: failed } = await supabase.functions.invoke("workbook-signup", {
           body: {
             email: parsed.data,
-            marketingConsent: true,
-            consentWording: NEWSLETTER_CONSENT_WORDING,
+            marketingConsent: download ? marketingConsent : true,
+            consentWording: download ? `Your email is for this folder only unless you tick the box. Optional: ${NEWSLETTER_CONSENT_WORDING}` : NEWSLETTER_CONSENT_WORDING,
             consentVersion: "v2",
             source: context,
             referrer: document.referrer || null,
@@ -63,6 +66,16 @@ export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your ema
       setError("That did not go through. Try again in a minute.");
     }
   };
+
+  if (state === "done" && download) {
+    return (
+      <div role="status" className="space-y-4">
+        <p className="font-medium">Your folder is ready.</p>
+        <a href={download.url} className="btn btn-main" download={download.name}>Download the starter folder</a>
+        <p>This works when you open it; SIGHT is the full one.{" "}<a href={SIGHT_URL} className="underline underline-offset-4">See SIGHT</a>.</p>
+      </div>
+    );
+  }
 
   if (state === "done") {
     return (
@@ -94,8 +107,14 @@ export const SignupForm = ({ context = "newsletter", ctaLabel, label = "Your ema
           {state === "sending" ? "Sending" : ctaLabel || "Join"}
         </button>
       </div>
+      {download && (
+        <label className="mt-4 flex items-start gap-3 text-sm leading-relaxed">
+          <input type="checkbox" checked={marketingConsent} onChange={(e) => setMarketingConsent(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
+          <span>{NEWSLETTER_CONSENT_WORDING}</span>
+        </label>
+      )}
       <p id={`${id}-note`} role={error ? "alert" : undefined} className={`mt-2.5 text-sm ${error ? "text-destructive" : "text-muted-foreground"}`}>
-        {error ?? (isList ? NEWSLETTER_CONSENT_WORDING : "One email, when it opens. Nothing else.")}
+        {error ?? (download ? "Your email is for this folder only unless you tick the box." : isList ? NEWSLETTER_CONSENT_WORDING : "One email, when it opens. Nothing else.")}
       </p>
     </form>
   );
