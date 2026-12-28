@@ -480,7 +480,8 @@ describe("the test shop", () => {
     const opened = async (request: Request) => (await (await offers(request)).json()) as Rec;
     expect((await opened(there("/api/pay/offers"))).test).toBe(true);
     expect(await opened(get("/api/pay/offers"))).not.toHaveProperty("test");
-    // The live site: nothing on sale, no test refund, and test keys put there by mistake count as none.
+    // Close one live product explicitly: other finished products may be on sale.
+    set(CATALOGUE["reel-factory"], "sellable", false);
     expect((await makeOrder(post("/api/pay/order", { product: "reel-factory" }))).status).toBe(409);
     expect((await testRefund(get("/api/pay/test-refund"))).status).toBe(404);
     set(CATALOGUE["reel-factory"], "sellable", true);
