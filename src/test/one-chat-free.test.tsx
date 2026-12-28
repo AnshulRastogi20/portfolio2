@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { Layout } from "@/components/Layout";
 import { SignupForm, NEWSLETTER_CONSENT_WORDING } from "@/components/SignupForm";
 import OneChat from "@/pages/OneChat";
 import { ONE_CHAT_DOWNLOAD } from "@/lib/oneChat";
@@ -9,6 +10,7 @@ import { SIGHT_URL } from "@/lib/catalog";
 import { headFor } from "@/seo/head";
 import { PAGES } from "@/lib/pages";
 import { readFileSync } from "node:fs";
+import { pageFaults, readPage } from "../../scripts/audit-pages.mjs";
 
 const invoke = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({
@@ -25,9 +27,21 @@ const form = () => render(<SignupForm context="free:one-chat" ctaLabel="Get the 
 
 describe("One Chat is free", () => {
   it("offers the folder, with no paid, refund or film flow, and points to SIGHT", () => {
-    const { container } = render(<MemoryRouter><OneChat /></MemoryRouter>);
+    const { container } = render(
+      <MemoryRouter initialEntries={["/one-chat"]}>
+        <Routes><Route element={<Layout />}><Route path="/one-chat" element={<OneChat />} /></Route></Routes>
+      </MemoryRouter>,
+    );
     expect(screen.getByRole("button", { name: "Get the folder free" })).toBeVisible();
-    expect(container.textContent).not.toMatch(/\$\d|₹|refund|film|buy|waiting list/i);
+    expect(screen.getByRole("main").textContent).not.toMatch(/\$\d|₹|refund|film|buy|waiting list/i);
+    const footerLink = container.querySelector('footer a[href="/one-chat"]')!;
+    expect(footerLink).toHaveTextContent("Free");
+    expect(footerLink).not.toHaveTextContent(/\$\d|₹|Rs\s*[\d,]+/);
+    const parsedPage = () => readPage(`<div id="root">${container.innerHTML}</div>`, "/one-chat");
+    expect(pageFaults(parsedPage())).not.toContain("/one-chat: prices the free starter in a shared link");
+    // The audit must catch the original failure outside main, not other products' legitimate footer prices.
+    footerLink.querySelector(".tabular-nums")!.textContent = "$19";
+    expect(pageFaults(parsedPage())).toContain("/one-chat: prices the free starter in a shared link");
     expect(screen.getAllByRole("link", { name: /See SIGHT/i }).every((a) => a.getAttribute("href") === SIGHT_URL)).toBe(true);
     const html = headFor(readFileSync("index.html", "utf8"), "/one-chat", PAGES["/one-chat"], []);
     expect(html).not.toContain('"@type":"Product"');

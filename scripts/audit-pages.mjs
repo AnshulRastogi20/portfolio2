@@ -50,6 +50,7 @@ export function readPage(html, address) {
     hidden: [...document.querySelectorAll('#root [style*="opacity:0"], #root [hidden]')].filter(clean).length,
     ids: new Set([...document.querySelectorAll("[id]")].map((e) => e.id)),
     links: [...document.querySelectorAll("#root a[href]")].map((a) => a.getAttribute("href")).filter((h) => !/^(mailto|tel):/.test(h)),
+    oneChatLabels: [...document.querySelectorAll('#root a[href="/one-chat"]')].map(clean),
     files: [...document.querySelectorAll("#root img[src], #root source[srcset], head script[src], head link[rel=stylesheet]")].map((e) => e.getAttribute("src") ?? e.getAttribute("srcset") ?? e.getAttribute("href")),
     frames: document.querySelectorAll("#root iframe").length,
     questions: [...document.querySelectorAll("[data-faq] > details > summary")].map(clean),
@@ -98,6 +99,7 @@ export function pageFaults(p) {
   // Its checkout frame gets the visit's ad tags from the browser, so it may only be made there, after Continue.
   if (p.address === NO_PITCH && p.frames) bad("has the checkout frame in the built file, where the visitor's ad tags are not known");
   if (p.address === "/one-chat") {
+    if (p.oneChatLabels.some((label) => /\$\d|₹|Rs\s*[\d,]+/i.test(label))) bad("prices the free starter in a shared link");
     if (!p.text.includes("Get the folder free")) bad("has no free folder CTA");
     if (/\$\d|₹|refund|film/i.test(p.text) || /\$\d/.test(p.title)) bad("still describes a paid folder or film");
     if (p.links.some((h) => /^\/buy\//.test(h))) bad("links to a checkout");

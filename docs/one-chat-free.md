@@ -36,6 +36,13 @@ page, metadata, optional consent, successful download and failed signup retry.
 audit-pages checks the served CTA, absence of paid/film copy, and SIGHT link,
 both at build time and when scripts/verify-live.mjs runs after deployment.
 
+Round-one review found that the shared footer still priced One Chat because
+the first test rendered only the page component. Footer now labels its One Chat
+link Free. The regression renders the real Layout, including Nav and Footer,
+and verifies that label. The audit reads One Chat link labels throughout root,
+including outside main; the test reinstates the old footer price and proves the
+audit rejects it. Other products' footer prices remain legitimate.
+
 After deployment: verify the exact live CTA, no price, desktop and phone,
 submit the free form without marketing consent, check the consent row, download
 the ZIP signed out, and compare its SHA-256 above. Record evidence without
