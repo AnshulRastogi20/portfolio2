@@ -136,6 +136,7 @@ const ReelFactory = () => {
       <div className="pt-24 md:pt-36">
         <GetIt id={p.id} title="The kit and the guide" text="A zip folder with the engine, three looks and two example scripts, and a 32-page guide as a PDF. Yours to use for your own business.">
         <ClaudePrompt does="It makes your first reel with you." className="mt-6" />
+          <p className="mt-6">{REEL_KIT_TESTED}</p>
       </GetIt>
       </div>
 

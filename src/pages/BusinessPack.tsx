@@ -3,7 +3,7 @@ import { BUSINESS_PACK, CATALOG, ONE_CHAT, SINGLY, PACK_SAVING } from "@/lib/cat
 import { inrPrice, productForSale } from "@/lib/productsForSale";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
-import { priceOf, StickyBuy } from "@/components/Buy";
+import { NotOnSale, priceOf, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { ClaudePrompt, FirstBuy, GetIt, PageTop } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
@@ -133,6 +133,7 @@ const BusinessPack = () => {
                   <p className="shrink-0 text-right">
                     <span className="font-display text-2xl font-semibold tabular-nums">{priceOf(item.id)}</span>
                     <span className="block text-sm text-muted-foreground">{inrPrice(productForSale(item.id))}</span>
+                    <NotOnSale id={item.id} />
                   </p>
                 </li>
               ))}
