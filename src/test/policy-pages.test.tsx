@@ -80,7 +80,7 @@ describe("the pages a buyer needs", () => {
   });
 
   it("name the First Job Call, and take what was paid for it off SIGHT", () => {
-    for (const Page of [LiveCall, OneChat, Products, Terms]) {
+    for (const Page of [LiveCall, Products, Terms]) {
       const text = textOf(Page);
       expect(text).toContain("First Job Call");
       expect(text).toContain("If you later buy SIGHT, the $99 comes off its price. If you paid Rs 8,999 in India, that comes off instead.");

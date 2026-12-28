@@ -44,7 +44,8 @@ marking the ask ledger item done.
 ## Rules used
 
 - [B-3973] Give real existing work: the reviewed starter, not a new invented file.
-- [A-3687] Deliver the useful item after a short form: email only, immediate download.
+- [A-3687] Check the actual output before release: use the reviewed, tested starter
+  and preserve its working files.
 
 ## Rules not followed, and why
 
