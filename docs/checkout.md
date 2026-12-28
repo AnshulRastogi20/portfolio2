@@ -61,6 +61,33 @@ The owner, 26 December 2026: whoever bought any of the single products (five sin
 
 They go together because the other way round somebody could buy all five, upgrade for $15, refund the five and keep them all in the pack. The upgrade is always bought later, so its own 24 hours are still open whenever theirs are. A part refund closes nothing.
 
+## Add-ons: one more product in the same payment
+
+The owner, 28 December 2026: lead with the product of the most value and "then add ONS". Each product has two settings in `server/pay/catalogue.js`:
+
+- **`addOns`**: what can be ticked beside it on `/buy/<id>`, best first, each with its one line. The page shows the first one that is on sale and that this browser has not bought (alone, as an add-on or inside the pack). The box is never ticked for the buyer. First pairing: `ads-with-claude` offers `zero-to-50`.
+- **`next`**: the one offer on the order page after paying: `business-pack` (at the buyer's own price), `live-call`, or nothing. "No thanks" stands beside it in the same size and is remembered for that order in that browser. `ads-with-claude` leads to `live-call`, the other four products to the pack, the pack to the call.
+
+To give a new product its add-ons, add those two lines to its entry. Nothing else in this repo changes. A test checks the settings.
+
+- **Price:** both list prices, in the visitor's currency, in one Razorpay order. The browser sends only `add_on: "<id>"`. An add-on that is unknown, not listed beside the product, the product itself or a list is refused with 400; one that is not on sale with 409 (the test shop sells it anyway).
+- **The order's notes** name both: `offer: soa-ads-with-claude` and `add_on: zero-to-50:1900`, the add-on and what it cost. `verify` works the amount out again from them.
+- **The CRM** keeps one sale of the whole amount, with the add-on on the same row, so revenue counts it once. It accepts any pair of the five products and the call, and the pack with the call, so changing the settings here needs no CRM release. A **new** product must be in its `SOA_PRODUCTS` first.
+- **The buyer** gets one email, one invoice that names both, and one order page with the files of both. The link names only the first product; the order says the rest. While Razorpay does not answer, the page shows the first product's files and says another may be missing.
+- **A buy button** of a product with something to add opens `/buy/<id>` instead of the payment window, because the box is there.
+- **Meta** gets one Purchase with the real total and both ids. `order_made` in the site's own count carries `add_on` when it was ticked.
+- **Never list** the pack, or one of the five beside the pack. Before listing `live-call` as an add-on, write on the refund page that the call keeps its own refund rule; the checkout, the order page and the email already say it.
+
+**Refunds of an order with an add-on** (Sight's rule, 28 December 2026, on the refund page). The amount decides, so give back one of these two sums in Razorpay:
+
+| Refund | What closes |
+|---|---|
+| The whole payment | Everything |
+| Exactly the add-on's price (in one refund or more) | Only the add-on |
+| Any other part | Nothing |
+
+There is no refund of the first product alone: give back the whole order, and the buyer can buy the other one again. An add-on that lowered the price of a pack upgrade closes that pack too when it is given back, as any counted product does.
+
 ## A sale
 
 1. `<BuyLink>` opens Razorpay's window on the page. `POST /api/pay/order` makes the order: the server picks the price from `server/pay/catalogue.js` and the currency from the visitor's country (India rupees, everyone else dollars). `<Price>` shows the same amount, from `GET /api/pay/offers`.
@@ -97,17 +124,18 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off SIGHT's price if they later buy it. On the invoice, take it off the one-time part, not the monthly support. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
 - **`test: true`** comes only from the test shop (below). The CRM then checks the payment with its own copy of the test keys, marks everything it saves as a test, writes the link with the test shop's address, emails only the owner's own addresses, sends the Purchase only with a code from Meta's Test Events tab, and issues no numbered invoice.
 
-## The order page: one main offer at a time
+## The order page: one next offer
 
-The owner, 26 December 2026: the free call is pitched once people know us and have invested. The files always come first and wait for nothing.
+The owner, 26 December 2026: the free call is pitched once people know us and have invested. 28 December: one next offer, set per product (`next`, above). The files always come first and wait for nothing.
 
-| They bought | Main offer | After it |
+| They bought | Next offer | After it |
 |---|---|---|
-| One of the five products | The pack, at their price | The First Job Call, small |
+| `ads-with-claude` | The First Job Call | |
+| Another of the five products | The pack, at their price | |
 | The pack, or the upgrade | The First Job Call | SIGHT: the film or the text, and the free 15-minute call |
-| The First Job Call | Their booking | SIGHT, the same |
+| The First Job Call, also as an add-on | Their booking | SIGHT, the same |
 
-Each offer shows only while it can be bought. The SIGHT film: [films.md](films.md#the-film-about-sight-on-the-order-page). The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=businesspack_buyer` (the product's id without hyphens, then `_buyer`) and an anonymous code of the sale in `utm_term` (`buyerRef`).
+The offer shows only while it can be bought, and not to a browser that has bought it. The SIGHT film: [films.md](films.md#the-film-about-sight-on-the-order-page). The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=businesspack_buyer` (the product's id without hyphens, then `_buyer`) and an anonymous code of the sale in `utm_term` (`buyerRef`).
 
 ## The emails after a sale
 
@@ -160,7 +188,7 @@ All of these, then one change that sets both switches:
 - **Order of switching on:** the CRM half first, then the test keys on the Worker. Without test keys the test shop sells nothing. A CRM that does not know `test` checks the payment with its live key, answers 401 and saves nothing.
 - A strip on every page says it is a test shop, the First Job Call gives no booking link, and the address stays out of search.
 - The download is always `test/test-file.txt` from the same private bucket, written there by the test shop itself, never a paid file: anyone can type Razorpay's test card.
-- `POST /api/pay/test-refund?o=...&p=...&k=...`, with the order's own link, refunds the pretend payment. After that the link must be closed.
+- `POST /api/pay/test-refund?o=...&p=...&k=...`, with the order's own link, refunds the pretend payment, or what is left of it. After that the link must be closed. With `&part=add-on` only the add-on goes back, and only its files close.
 - The visit is counted in `site_events` with `test: 1` on every row, and Meta's pixel does not load. `order_made` holds the order number, so a visit and its sale can be matched, there and on the live site. The Traffic tab leaves these rows out, and any visit opened with `utm_source=sight-test`. Delete them afterwards all the same.
 
 `npm test` covers the rules with a stand-in for Razorpay. Only a real payment can prove a live capture, a foreign card and a UPI app opening from inside Instagram.

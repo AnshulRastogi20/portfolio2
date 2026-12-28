@@ -34,7 +34,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
     const json = (b: unknown, status = 200) => Promise.resolve(Response.json(b, { status }));
-    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "reel-factory": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true } } });
+    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "reel-factory": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true }, "ads-with-claude": { price: "$25", open: true, add_ons: [{ id: "zero-to-50", name: "Zero to 50 Clicks a Day", line: "Unpaid visitors.", price: "$19", total: "$44" }] } } });
     if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "The Reel Factory" });
     if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=reel-factory&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
     if (url.startsWith("/api/pay/access")) return json(access.body, access.status);
@@ -66,6 +66,7 @@ async function open(path: string, sold: string[] = ["reel-factory"]) {
         <Routes>
           <Route path="/buy/:id" element={<Buy />} />
           <Route path="/order" element={<Order />} />
+          <Route path="/ads-with-claude" element={<BuyLink product="ads-with-claude">Get the ads guide</BuyLink>} />
           <Route path="*" element={<><Price product="reel-factory" /><BuyLink product="reel-factory">Get it</BuyLink></>} />
         </Routes>
       </MemoryRouter>,
@@ -180,6 +181,62 @@ describe("a payment", () => {
   });
 });
 
+describe("an add-on at checkout", () => {
+  const SELL = ["ads-with-claude", "zero-to-50"];
+  const box = () => screen.findByRole("checkbox", { name: /Add Zero to 50 Clicks a Day/ });
+  const sent = () => calls.find((c) => c.url === "/api/pay/order")!.body!;
+
+  it("is an unticked box; ticking it changes the total and the button, and only its id is sent", async () => {
+    await open("/buy/ads-with-claude", SELL);
+    const tick = await box();
+    expect(tick).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Pay $25" })).toBeVisible();
+    await act(async () => void fireEvent.click(tick));
+    expect(screen.getByText("Total").parentElement).toHaveTextContent("Total$44");
+    expect(screen.getByText(/only the added product/)).toBeVisible();
+    const button = screen.getByRole("button", { name: "Pay $44" });
+    await act(async () => { fireEvent.click(button); fireEvent.click(button); });
+    await waitFor(() => expect(windows).toHaveLength(1));
+    expect(calls.filter((c) => c.url === "/api/pay/order")).toHaveLength(1);
+    expect(sent()).toMatchObject({ product: "ads-with-claude", add_on: "zero-to-50" });
+    expect(Object.keys(sent())).not.toEqual(expect.arrayContaining(["amount"]));
+    // While the window is open the choice cannot change under it.
+    expect(tick).toBeDisabled();
+  });
+
+  it("is not sent when it was ticked and unticked again", async () => {
+    await open("/buy/ads-with-claude", SELL);
+    const tick = await box();
+    await act(async () => void fireEvent.click(tick));
+    await act(async () => void fireEvent.click(tick));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Pay $25" })));
+    await waitFor(() => expect(windows).toHaveLength(1));
+    expect(sent()).not.toHaveProperty("add_on");
+  });
+
+  it("is not offered to somebody who bought it in this browser, alone, as an add-on or in the pack", async () => {
+    const link = { r: paid, order: "/order?x" };
+    for (const [id, kept] of [["zero-to-50", link], ["reel-factory", { ...link, addOn: "zero-to-50" }], ["business-pack", link], ["pack-upgrade", { r: paid }]] as const) {
+      localStorage.clear();
+      localStorage.setItem(`soa.order.${id}`, JSON.stringify(kept));
+      await open("/buy/ads-with-claude", SELL);
+      expect(await screen.findByRole("button", { name: "Pay $25" }), id).toBeVisible();
+      expect(screen.queryByRole("checkbox"), id).toBeNull();
+      cleanup();
+      vi.resetModules();
+    }
+  });
+
+  it("a buy button leads to the page with the box, and opens the window itself without one", async () => {
+    await open("/ads-with-claude", SELL);
+    await waitFor(() => expect(screen.getByText("Get the ads guide")).not.toHaveAttribute("data-checkout"));
+    const kept = fireEvent.click(screen.getByText("Get the ads guide"));
+    expect(kept).toBe(true);
+    expect(screen.getByText("Get the ads guide").getAttribute("href")).toBe("/buy/ads-with-claude");
+    expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
+  });
+});
+
 describe("the checkout of a pack upgrade", () => {
   const FROM = "o=reel-factory&p=pay_1&k=abc";
 
@@ -216,19 +273,19 @@ describe("the buyer's page", () => {
   const files = [{ id: "setup", label: "The setup folder", name: "reel-factory.zip" }];
 
 const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-  const order = (product: string, name = product) => ({ status: 200, body: { state: "open", product, name, files, booking: null, ref: "abc123def456" } });
+  const NEXT: Rec = { "ads-with-claude": "live-call", "business-pack": "live-call", "pack-upgrade": "live-call", "live-call": null };
+  const order = (product: string, more: Rec = {}) => ({ status: 200, body: { state: "open", product, name: product, items: [product], files, booking: null, ref: "abc123def456", next: product in NEXT ? NEXT[product] : "business-pack", ...more } });
   const SIXTY = { price: "$60", pack: "$79", singles: "$19", least: false, count: 1, usd: 60, mailbox: false };
 
-  it("gives a single product's buyer the files, then the pack, then the call as a small second option, and no SIGHT", async () => {
+  it("gives a single product's buyer the files, then the pack as the one next offer, and no SIGHT", async () => {
     access = order("reel-factory");
     upgrade.body = { offer: SIXTY };
     await open("/order?o=reel-factory&p=pay_1&k=abc", ["reel-factory", "live-call", "business-pack"]);
     const link = await screen.findByRole("link", { name: /The setup folder/ });
     expect(link.getAttribute("href")).toBe("/api/pay/download?o=reel-factory&p=pay_1&k=abc&f=setup");
     const pack = await screen.findByRole("link", { name: "Get the pack for $60" });
-    const call = screen.getByRole("link", { name: /Book the call/ });
-    expect([after(link, pack), after(pack, call)]).toEqual([true, true]);
-    expect([pack.className.includes("btn-main"), call.className.includes("btn-main")]).toEqual([true, false]);
+    expect(after(link, pack)).toBe(true);
+    expect(screen.queryByRole("link", { name: /Book the call/ })).toBeNull();
     const words = pack.closest(".panel")!.textContent!;
     for (const part of [/for \$60 more/, /other four products and The Missing Pieces/, /costs \$79. Your product cost \$19/, /24 hours from this payment/, /closes only the pack/]) expect(words).toMatch(part);
     expect(words).toMatch(/Bought another product before, with the same email address\? Open this page from the link in your email/);
@@ -237,9 +294,50 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     // This page's address opens the files: the payment window must not open here, and the address goes to the checkout only through storage.
     expect(pack.getAttribute("href")).toBe("/buy/pack-upgrade");
     expect(localStorage.getItem("soa.upgrade")).toBe("o=reel-factory&p=pay_1&k=abc");
-    await act(async () => void fireEvent.click(call));
     expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
     expect(windows).toEqual([]);
+  });
+
+  it("offers the ads guide's buyer the call, with a no beside the yes that lasts", async () => {
+    access = order("ads-with-claude");
+    upgrade.body = { offer: SIXTY };
+    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["ads-with-claude", "live-call", "business-pack"]);
+    const yes = await screen.findByRole("link", { name: /Book the call for Rs 8,999/ });
+    const no = screen.getByRole("button", { name: "No thanks" });
+    expect(no.parentElement).toBe(yes.parentElement);
+    expect([yes, no].map((b) => b.classList.contains("btn") && !b.classList.contains("btn-sm"))).toEqual([true, true]);
+    expect(yes.closest(".panel")!.textContent).not.toMatch(/hurry|only today|last chance|expires|left/i);
+    expect(screen.queryByText(/Get the pack/)).toBeNull();
+    await act(async () => void fireEvent.click(no));
+    expect(screen.queryByText(/Book the call/)).toBeNull();
+    cleanup();
+    vi.resetModules();
+    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["live-call"]);
+    expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
+    expect(screen.queryByText(/Book the call/)).toBeNull();
+  });
+
+  it("does not offer a call that this browser has bought already", async () => {
+    localStorage.setItem("soa.order.live-call", JSON.stringify({ r: paid, order: "/order?x" }));
+    access = order("ads-with-claude");
+    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["live-call"]);
+    expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
+    expect(screen.queryByText(/Book the call/)).toBeNull();
+  });
+
+  it("shows the files of both products, says how each goes back, and which one was refunded", async () => {
+    const two = [{ id: "guide", label: "The guide", name: "a.zip", of: "Ads" }, { id: "zero-to-50.guide", label: "The guide", name: "b.zip", of: "Zero" }];
+    access = order("ads-with-claude", { items: ["ads-with-claude", "zero-to-50"], files: two });
+    await open("/order?o=ads-with-claude&p=pay_1&k=abc", []);
+    const links = await screen.findAllByRole("link", { name: /Download/ });
+    expect(links.map((l) => l.getAttribute("href")!.split("&f=")[1])).toEqual(["guide", "zero-to-50.guide"]);
+    expect(links[1]).toHaveTextContent("Zero");
+    expect(screen.getByText(/A refund of the added product closes only that one/)).toBeVisible();
+    cleanup();
+    vi.resetModules();
+    access = order("ads-with-claude", { closed: "Zero to 50 Clicks a Day" });
+    await open("/order?o=ads-with-claude&p=pay_1&k=abc", []);
+    expect(await screen.findByText("Zero to 50 Clicks a Day was refunded, so its files are closed.")).toBeVisible();
   });
 
   it("says which emails this buyer may get, and promises none", async () => {
@@ -320,7 +418,7 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
   });
 
   it("gives a call buyer the booking, and no second call", async () => {
-    access = { status: 200, body: { state: "open", product: "live-call", name: "First Job Call", files, booking: "https://www.socioverse.io/b?payment_id=pay_1" } };
+    access = order("live-call", { booking: "https://www.socioverse.io/b?payment_id=pay_1" });
     await open("/order?o=live-call&p=pay_1&k=abc", ["live-call"]);
     expect((await screen.findByRole("link", { name: "Pick a time" })).getAttribute("href")).toContain("payment_id=pay_1");
     expect(screen.queryByText(/Book the call/)).toBeNull();
@@ -328,7 +426,7 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
   });
 
   it("says a test order is one, and offers no booking", async () => {
-    access = { status: 200, body: { state: "open", product: "live-call", name: "First Job Call", files, booking: null, test: true } };
+    access = order("live-call", { test: true });
     await open("/order?o=live-call&p=pay_1&k=abc");
     expect(await screen.findByText("Test order. Nothing was bought.")).toBeVisible();
     expect(screen.queryByText(/pick your hour/)).toBeNull();

@@ -27,6 +27,12 @@ export const refundLine = (id: OrderId): string => (id === "live-call" ? CALL_RE
  */
 export const UPGRADE_REFUND = `A refund of the pack closes only the pack. If you get a refund for a product that lowered its price, the pack is refunded with it.`;
 
+/**
+ * An order with a second product ticked at checkout (Sight, 28 December 2026). Refund the whole payment, or exactly the added product's price:
+ * the server closes files by the amount that went back (server/pay/rules.js), and the CRM and the buyer email say the same.
+ */
+export const ADD_ON_REFUND = "If you added a second product at checkout, you can give back the whole order or only the added product. A refund of the added product closes only that one. A refund of the whole order closes both.";
+
 const call = productForSale("live-call");
 /**
  * The owner, 25 December 2026: what a buyer paid for the call comes off SIGHT's price. He set no expiry and no limit, so never write one. The

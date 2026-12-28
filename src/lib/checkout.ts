@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { productForSale, type OrderId, type ProductId } from "@/lib/productsForSale";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PACK_UPGRADE, productForSale, PRODUCTS_FOR_SALE, type OrderId, type ProductId } from "@/lib/productsForSale";
 import { orderTags } from "@/tracking/attribution";
 import { newId, track, trackingOn } from "@/tracking/track";
 
@@ -63,7 +63,15 @@ export function windowDisplay(currency: string): Record<string, unknown> {
 /** A tester may ask for a currency with ?currency=INR. It counts only in the test shop; on the live site the country decides. */
 const askedCurrency = () => new URLSearchParams(window.location.search).get("currency");
 
-export type Offers = Record<string, { price: string; open: boolean }>;
+/** A product that can be ticked beside another before paying. `total` is both together. */
+export interface AddOn {
+  id: ProductId;
+  name: string;
+  line: string;
+  price: string;
+  total: string;
+}
+export type Offers = Record<string, { price: string; open: boolean; add_ons?: AddOn[] }>;
 /** `test` is true only in the test shop, where the server sells everything for pretend money (docs/checkout.md). */
 interface Shop {
   offers: Offers;
@@ -103,6 +111,12 @@ export function useBuyAddress(id: ProductId): string | null {
   const { checkoutUrl } = productForSale(id);
   const { offers, test } = useOffers();
   return checkoutUrl ?? (test && offers?.[id]?.open ? buyPath(id) : null);
+}
+
+/** The one add-on to show beside a product: the first that can be bought and that this browser has not bought already. */
+export function useAddOn(id: ProductId): AddOn | null {
+  const { offers } = useOffers();
+  return offers?.[id]?.add_ons?.find((a) => !boughtHere(a.id)) ?? null;
 }
 
 /** The pack for this buyer: its price, the pack's own, what their products cost on their own and how many count. `least`: the price cannot go lower. */
@@ -165,6 +179,8 @@ export function upgradeFrom(): string | null {
 interface Kept {
   r: RazorpayResponse;
   order?: string;
+  /** Ticked beside it and paid with it. */
+  addOn?: ProductId;
 }
 const keyOf = (id: OrderId) => `soa.order.${id}`;
 const memory = new Map<string, string>();
@@ -195,6 +211,12 @@ function parse(raw: string | null): Kept | null {
     return null;
   }
 }
+/** Whether this browser holds a payment for the product: on its own, as an add-on, or inside the pack. */
+export function boughtHere(id: ProductId): boolean {
+  const holds = (order: OrderId) => parse(rawKept(order));
+  const inPack = id !== "live-call" && (holds("business-pack") || holds(PACK_UPGRADE));
+  return Boolean(inPack || holds(id) || PRODUCTS_FOR_SALE.some((p) => holds(p.id)?.addOn === id));
+}
 const watch = (fn: () => void) => {
   watchers.add(fn);
   return () => void watchers.delete(fn);
@@ -208,10 +230,11 @@ export type PayState = "idle" | "starting" | "open" | "checking" | "failed" | "u
 /** `from` is the order link a pack upgrade starts from. */
 export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?: () => void } = {}, from: string | null = null) {
   const [state, setState] = useState<PayState>("idle");
+  const paying = useRef(false);
   const kept = parse(useSyncExternalStore(watch, () => rawKept(id), () => null));
 
   const verify = useCallback(
-    async (r: RazorpayResponse) => {
+    async (r: RazorpayResponse, addOn?: ProductId) => {
       setState("checking");
       try {
         const res = await fetch("/api/pay/verify", {
@@ -221,7 +244,7 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
         });
         const j = (await res.json()) as { ok?: boolean; order?: string };
         if (!res.ok || !j.ok || !j.order) throw new Error("not verified");
-        keep(id, { r, order: j.order });
+        keep(id, { r, order: j.order, addOn });
         openOrder(j.order);
       } catch {
         // The window said paid, so money may have moved: offer the check again, never a new payment.
@@ -233,10 +256,15 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
     [id],
   );
 
-  const pay = useCallback(async () => {
+  /** `addOn` is the product ticked beside it. Only its id is sent: the server decides the amount. */
+  const pay = useCallback(async (addOn?: ProductId) => {
+    // Two clicks can arrive before the button is drawn as disabled: only the first opens a window.
+    if (paying.current) return;
+    paying.current = true;
     setState("starting");
     let step = "start";
     const failed = (props: Record<string, string>) => {
+      paying.current = false;
       track("checkout_failed", { product: id, ...props });
       setState("failed");
       on.failed?.();
@@ -249,6 +277,7 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
           body: JSON.stringify({
             ...orderTags(trackingOn()),
             product: id,
+            add_on: addOn,
             from: from ?? undefined,
             currency: askedCurrency() ?? undefined,
             event_id: newId(),
@@ -261,7 +290,7 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
       if (!res.ok || !order.order_id || !order.key_id || !order.currency) throw new Error("no order");
       step = "window";
       // The one line that ties a visit to its sale: the CRM's sale row holds the same order number.
-      track("order_made", { product: id, order: order.order_id, currency: order.currency });
+      track("order_made", { product: id, order: order.order_id, currency: order.currency, ...(addOn ? { add_on: addOn } : {}) });
       let refused = false;
       const checkout = new (razorpayWindow()!)({
         key: order.key_id,
@@ -273,11 +302,12 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
         theme: { color: "#F5B642" },
         config: { display: windowDisplay(order.currency) },
         handler: (r: RazorpayResponse) => {
-          keep(id, { r });
-          void verify(r);
+          keep(id, { r, addOn });
+          void verify(r, addOn);
         },
         modal: {
           ondismiss: () => {
+            paying.current = false;
             if (!refused) track("checkout_closed", { product: id });
             setState((s) => (s === "open" ? "idle" : s));
           },
@@ -304,11 +334,12 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
     /** Asks the server again about the payment this browser knows of. */
     recheck: useCallback(() => {
       const known = parse(rawKept(id));
-      if (known) void verify(known.r);
+      if (known) void verify(known.r, known.addOn);
     }, [id, verify]),
     /** For a second purchase, or one after a refund. */
     forget: useCallback(() => {
       keep(id, null);
+      paying.current = false;
       setState("idle");
     }, [id]),
   };

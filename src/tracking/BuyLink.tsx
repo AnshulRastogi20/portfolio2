@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
 import { toast } from "sonner";
-import { buyPath, useBuyAddress, useCheckout, useOffers } from "@/lib/checkout";
+import { buyPath, useAddOn, useBuyAddress, useCheckout, useOffers } from "@/lib/checkout";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
 
 interface Props extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
@@ -9,10 +9,12 @@ interface Props extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
 
 /**
  * The buy button: opens the payment window on the page it is on. Renders nothing until the product can be bought. /buy/<id> is the same
- * checkout as a page of its own: a new tab opens it, and it takes over when a payment is already there or could not be confirmed.
+ * checkout as a page of its own: a new tab opens it, and it takes over when a payment is already there or could not be confirmed. A product with
+ * something to add always goes there, because that is where the box is; the opened checkout is then counted there and not here.
  */
 export const BuyLink = ({ product, children, onClick, ...rest }: Props) => {
   const checkoutUrl = useBuyAddress(product);
+  const addOn = useAddOn(product);
   const { pay, busy, kept } = useCheckout(product, {
     failed: () => toast.error("The payment did not go through. If money left your account, email me before you try again."),
     unconfirmed: () => window.location.assign(buyPath(product)),
@@ -21,12 +23,12 @@ export const BuyLink = ({ product, children, onClick, ...rest }: Props) => {
   const buy = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
     const elsewhere = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !checkoutUrl.startsWith("/");
-    if (e.defaultPrevented || elsewhere || kept) return;
+    if (e.defaultPrevented || elsewhere || kept || addOn) return;
     e.preventDefault();
     if (!busy) void pay();
   };
   return (
-    <a {...rest} href={checkoutUrl} data-checkout={product} aria-busy={busy} onClick={buy}>
+    <a {...rest} href={checkoutUrl} data-checkout={addOn ? undefined : product} aria-busy={busy} onClick={buy}>
       {children}
     </a>
   );

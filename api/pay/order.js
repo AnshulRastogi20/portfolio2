@@ -1,6 +1,6 @@
-import { currencyFor, onSale, PACK_UPGRADE, productOf } from "../../server/pay/catalogue.js";
+import { CATALOGUE, currencyFor, namesOf, onSale, openAddOns, PACK_UPGRADE, productOf } from "../../server/pay/catalogue.js";
 import { json, readBody, sameOrigin, text, why } from "../../server/pay/http.js";
-import { notesOf, orderNotes } from "../../server/pay/rules.js";
+import { addOnNote, notesOf, orderNotes } from "../../server/pay/rules.js";
 import { razorpay, razorpayKeys, ready } from "../../server/pay/services.js";
 import { packOffer } from "../../server/pay/upgrade.js";
 
@@ -10,15 +10,28 @@ const usable = (order, amount, notes) =>
   order.amount === amount &&
   ["upgrade_of", "fbclid", "fbp", "fbc"].every((key) => (notesOf(order)[key] ?? "") === (notes[key] ?? ""));
 
-/** Amount, currency and receipt of this order, or null when a pack upgrade is not offered to this buyer. */
-async function terms(request, body, product, keys) {
+/** Amount, currency, receipt and own notes of this order, or null when a pack upgrade is not offered to this buyer. */
+async function terms(request, body, product, addOn, keys) {
   if (body.product === PACK_UPGRADE) return packOffer(new URLSearchParams(text(body.from, 400) ?? ""), keys);
   const currency = currencyFor(request.headers.get("x-vercel-ip-country"), body.currency, keys.test);
-  return { amount: product.minor[currency], currency, receipt: `soa-${Date.now().toString(36)}-${body.product}`.slice(0, 40) };
+  const extra = addOn ? CATALOGUE[addOn].minor[currency] : 0;
+  return {
+    amount: product.minor[currency] + extra,
+    currency,
+    receipt: `soa-${Date.now().toString(36)}-${body.product}`.slice(0, 40),
+    own: addOn ? { add_on: addOnNote(addOn, extra) } : {},
+  };
+}
+
+/** Why the ticked add-on cannot be sold with this product, or null. Only one that the catalogue lists beside it can. */
+function addOnRefusal(addOn, product, testing) {
+  if (addOn === undefined || addOn === null) return null;
+  if (typeof addOn !== "string" || !product.addOns?.some((a) => a.id === addOn)) return json({ error: "unknown add-on" }, 400);
+  return openAddOns(product, testing).some((a) => a.id === addOn) ? null : json({ error: "that add-on is not on sale" }, 409);
 }
 
 /**
- * Makes the Razorpay order. The browser says which product and where the visit came from; the price and the currency are decided here.
+ * Makes the Razorpay order. The browser says which product, which add-on if one was ticked, and where the visit came from; the price and the currency are decided here.
  * The key id in the answer is public, the secret never leaves the server.
  *
  * A pack upgrade also needs `from`, the buyer's own order link, because its price depends on what they bought (server/pay/upgrade.js).
@@ -33,12 +46,15 @@ export async function POST(request) {
   // Whether an upgrade is on sale is asked in packOffer: it follows the pack.
   if (body.product !== PACK_UPGRADE && !onSale(product) && !keys?.test) return json({ error: "not on sale yet" }, 409);
   if (!keys || !ready(request)) return json({ error: "payments are not set up" }, 503);
+  const refusal = addOnRefusal(body.add_on, product, keys.test);
+  if (refusal) return refusal;
+  const addOn = body.add_on ?? null;
 
   try {
-    const sale = await terms(request, body, product, keys);
+    const sale = await terms(request, body, product, addOn, keys);
     if (!sale) return json({ error: "there is no pack price for this order" }, 409);
-    const { amount, currency, receipt, note, made = [] } = sale;
-    const notes = { ...orderNotes(body.product, body), ...(note ? { upgrade_of: note } : {}) };
+    const { amount, currency, receipt, note, own, made = [] } = sale;
+    const notes = { ...orderNotes(body.product, body), ...own, ...(note ? { upgrade_of: note } : {}) };
     const order =
       made.find((o) => usable(o, amount, notes)) ??
       (await razorpay(keys, "POST", "/orders", {
@@ -49,7 +65,7 @@ export async function POST(request) {
         payment: { capture: "automatic", capture_options: { automatic_expiry_period: 12, manual_expiry_period: 7200, refund_speed: "normal" } },
         notes,
       }));
-    return json({ order_id: order.id, amount: order.amount, currency: order.currency, key_id: keys.id, name: product.name });
+    return json({ order_id: order.id, amount: order.amount, currency: order.currency, key_id: keys.id, name: namesOf(addOn ? [body.product, addOn] : [body.product]) });
   } catch (error) {
     console.error("soa order failed", why(error));
     return json({ error: "could not start the payment" }, 502);

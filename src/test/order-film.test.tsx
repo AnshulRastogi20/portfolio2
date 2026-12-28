@@ -21,7 +21,7 @@ let access: { status: number; body: Record<string, unknown> };
 const made = (id: string): BuyerFilm => ({ video: `https://films.test/${id}.mp4`, poster: `/media/${id}.webp`, seconds: 120, captions: `/media/${id}.vtt` });
 const bought = (product: string) => ({
   status: 200,
-  body: { state: "open", product, name: `Name of ${product}`, files: [{ id: "a", label: "The files", name: "a.zip" }], booking: null, ref: "abc123def456" },
+  body: { state: "open", product, name: `Name of ${product}`, items: [product], next: product === "live-call" ? null : /pack/.test(product) ? "live-call" : "business-pack", files: [{ id: "a", label: "The files", name: "a.zip" }], booking: null, ref: "abc123def456" },
 });
 
 beforeEach(() => {
@@ -117,7 +117,8 @@ describe("the film about SIGHT on the order page", () => {
       await open(id);
       expect(film(), id).toBeNull();
       expect(document.querySelector('[data-place="buyer film"]'), id).toBeNull();
-      expect(screen.queryByRole("button"), id).toBeNull();
+      // The call is on sale, so a pack buyer has the no beside its offer; there is no other button.
+      expect(screen.queryAllByRole("button").map((b) => b.textContent), id).toEqual(id === "live-call" ? [] : ["No thanks"]);
       expect(document.body.textContent, id).not.toMatch(/coming soon/i);
       expect(file().getAttribute("href"), id).toBe(`/api/pay/download?o=${id}&p=pay_1&k=${OPENER}&f=a`);
       expect(callLinks(), id).toHaveLength(1);

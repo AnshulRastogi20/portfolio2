@@ -10,6 +10,11 @@
  * A download is the reviewed file as it is, under its own name, so nobody unpacks or renames anything between the review and the bucket.
  * What each one holds, and its checksum: "The reviewed files" in docs/checkout.md.
  *
+ * `addOns` are the products a buyer can tick beside this one before paying, best first, each at its own price and with the one line shown
+ * beside the box (owner, 28 Dec 2026). The page shows the first one that is on sale and that this browser has not bought. One per order. Never
+ * list the pack, or a product of the pack beside the pack: the buyer would pay twice for the same files.
+ * `next` is the one offer on the order page after paying: "business-pack" (at the buyer's own price), "live-call", or nothing.
+ *
  * `claudePrompt` says where the buyer finds the prompt to paste into Claude Code: PASTE-INTO-CLAUDE-CODE.md, or the file named there. The product page lists that prompt only for products
  * that have it here, so take it out together with the file.
  */
@@ -17,7 +22,8 @@
 /**
  * @typedef {"INR" | "USD"} Currency
  * @typedef {{ id: string, name: string, label: string, path: string }} PaidFile
- * @typedef {{ name: string, minor: Record<Currency, number>, sellable: boolean, files: PaidFile[], claudePrompt?: string, booking?: string | null }} Product
+ * @typedef {{ id: string, line: string }} AddOn
+ * @typedef {{ name: string, minor: Record<Currency, number>, sellable: boolean, files: PaidFile[], claudePrompt?: string, booking?: string | null, addOns?: AddOn[], next?: string }} Product
  */
 
 /** @type {Record<string, Product>} */
@@ -27,6 +33,7 @@ export const CATALOGUE = {
     minor: { USD: 2500, INR: 229900 },
     sellable: true, // owner, 28 Dec 2026: open the finished products
     files: [{ id: "pack", name: "Build-an-AI-Product-pack.zip", label: "The guide and its files", path: "ai-product/v1/Build-an-AI-Product-pack.zip" }],
+    next: "business-pack",
     claudePrompt: "the zip, next to START-HERE.md",
   },
   "reel-factory": {
@@ -38,12 +45,14 @@ export const CATALOGUE = {
       { id: "kit", name: "reel-factory.zip", label: "The kit", path: "reel-factory/v1/reel-factory.zip" },
     ],
     claudePrompt: "reel-factory.zip, next to brand.json",
+    next: "business-pack",
   },
   "comment-to-customer": {
     name: "Comment to Customer",
     minor: { USD: 1500, INR: 139900 },
     sellable: true,
     files: [{ id: "pack", name: "Comment-to-Customer-pack.zip", label: "The guide, the ten flows and the prompts", path: "comment-to-customer/v1/Comment-to-Customer-pack.zip" }],
+    next: "business-pack",
     claudePrompt: "the zip, next to START-HERE.md",
   },
   "zero-to-50": {
@@ -52,6 +61,7 @@ export const CATALOGUE = {
     sellable: true,
     files: [{ id: "guide", name: "Zero-to-50-Clicks-a-Day-pack.zip", label: "The guide and its files", path: "zero-to-50/v1/Zero-to-50-Clicks-a-Day-pack.zip" }],
     claudePrompt: "the zip, in zero-to-50-files",
+    next: "business-pack",
   },
   "ads-with-claude": {
     name: "How I Run My Ads With Claude",
@@ -59,6 +69,8 @@ export const CATALOGUE = {
     sellable: false, // waits for one real test of its build step, then takes the new zip (docs/checkout.md)
     files: [{ id: "guide", name: "how-i-run-my-ads-with-claude.zip", label: "The guide and its files", path: "ads-with-claude/v1/how-i-run-my-ads-with-claude.zip" }],
     claudePrompt: "the zip, as 5-audit-prompt.md",
+    addOns: [{ id: "zero-to-50", line: "Ads bring visitors you pay for. This is how I got unpaid ones from Google, in 42 pages and six files for your own site." }],
+    next: "live-call",
   },
   "business-pack": {
     name: "The All-in-One Business Pack",
@@ -67,6 +79,7 @@ export const CATALOGUE = {
     // One zip: the guide, its files, the five products and the free One Chat folder.
     files: [{ id: "pack", name: "the-whole-business-pack.zip", label: "The whole pack", path: "business-pack/v1/the-whole-business-pack.zip" }],
     claudePrompt: "the zip, next to START HERE.html, and one in each product's folder",
+    next: "live-call",
   },
   "live-call": {
     name: "First Job Call",
@@ -90,7 +103,7 @@ export const SINGLES = Object.keys(CATALOGUE).filter((id) => id !== PACK && id !
 export const PACK_UPGRADE = "pack-upgrade";
 /** Never cheaper than this, however much they own: the guide comes only in the pack. Sight's choice; the CRM holds the same two numbers. */
 const UPGRADE_FLOOR = { USD: 1500, INR: 139900 };
-const UPGRADE = { name: "The All-in-One Business Pack (upgrade)", files: CATALOGUE[PACK].files, booking: null };
+const UPGRADE = { name: "The All-in-One Business Pack (upgrade)", files: CATALOGUE[PACK].files, booking: null, next: CATALOGUE[PACK].next };
 
 /** What the products in `owned` cost on their own. @param {string[]} owned @param {Currency} currency */
 export const singlesMinor = (owned, currency) => owned.reduce((sum, id) => sum + CATALOGUE[id].minor[currency], 0);
@@ -108,6 +121,12 @@ export const productOf = (id) => {
  * @param {Product} p
  */
 export const onSale = (p) => p.sellable && p.files.length > 0 && p.booking !== null;
+
+/** What can be ticked beside this product right now. In the test shop also what is not on sale. @param {Product} p @param {boolean} testing */
+export const openAddOns = (p, testing) => (p.addOns ?? []).filter((a) => testing || onSale(CATALOGUE[a.id]));
+
+/** What an order holds, in words. @param {string[]} ids */
+export const namesOf = (ids) => ids.map((id) => productOf(id).name).join(" and ");
 
 /** The order note that names the product, for this site's own checks and the CRM's. @param {string} id */
 export const offerNote = (id) => `soa-${id}`;

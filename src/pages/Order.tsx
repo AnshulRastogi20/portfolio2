@@ -4,10 +4,10 @@ import { Download } from "lucide-react";
 import { SellerEmail } from "@/components/PolicyPage";
 import { Player } from "@/components/ProductFilm";
 import { BUSINESS_PACK, SIGHT_PRICE, sightCallUrl } from "@/lib/catalog";
-import { buyPath, keepUpgradeFrom, useBuyAddress, usePackOffer } from "@/lib/checkout";
+import { boughtHere, buyPath, keepUpgradeFrom, useBuyAddress, usePackOffer } from "@/lib/checkout";
 import { buyerFilm, leadsToSight } from "@/lib/films";
-import { PACK_UPGRADE, productForSale, type OrderId } from "@/lib/productsForSale";
-import { refundLine, REFUND_WINDOW, UPGRADE_REFUND } from "@/lib/saleTerms";
+import { PACK_UPGRADE, productForSale, type OrderId, type ProductId } from "@/lib/productsForSale";
+import { ADD_ON_REFUND, refundLine, REFUND_WINDOW, UPGRADE_REFUND } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
 import { Price, trackOrderPage } from "@/tracking";
 
@@ -19,8 +19,17 @@ interface Open {
   state: "open";
   product: OrderId;
   name: string;
-  files: { id: string; label: string; name: string }[];
+  /** Everything this payment bought that was not given back: the product and its add-on. */
+  items: OrderId[];
+  /** `of`: the product a file belongs to, when there are two. */
+  files: { id: string; label: string; name: string; of?: string }[];
+  /** The add-on that was given back alone. */
+  closed?: string;
+  /** Razorpay did not answer, so an add-on would not be listed. */
+  unread?: true;
   booking: string | null;
+  /** The one offer on this page, set per product in server/pay/catalogue.js. */
+  next: "business-pack" | "live-call" | null;
   /** The sale's anonymous code, for the link to SIGHT. */
   ref: string;
   test?: true;
@@ -90,7 +99,7 @@ const Title = ({ children }: { children: React.ReactNode }) => (
  * The pack, for a buyer of single products (owner, 26 December 2026): the one main offer on their page, right under the files. It is asked for
  * once the files are there and shows nothing until the server names a price. Which products the price counts is not said, only how many.
  */
-const PackStep = ({ order, query }: { order: Open; query: string }) => {
+const PackStep = ({ order, query, onNo }: { order: Open; query: string; onNo: () => void }) => {
   const { offer } = usePackOffer(query);
   useEffect(() => {
     if (offer) keepUpgradeFrom(query);
@@ -116,41 +125,73 @@ const PackStep = ({ order, query }: { order: Open; query: string }) => {
         You have {REFUND_WINDOW} from this payment to ask for a refund. {UPGRADE_REFUND}
       </p>
       {/* A plain link, so a full page load: Razorpay's script must never run on this page, whose address opens the files. */}
-      <a href={buyPath(PACK_UPGRADE)} className="btn btn-main">
-        Get the pack for {price}
-      </a>
+      <YesOrNo onNo={onNo}>
+        <a href={buyPath(PACK_UPGRADE)} className="btn btn-main">
+          Get the pack for {price}
+        </a>
+      </YesOrNo>
     </div>
   );
 };
 
-/** The First Job Call: the main offer once somebody has the pack, a smaller second one before that. */
-const CallStep = ({ main }: { main: boolean }) => {
+/** The First Job Call. */
+const CallStep = ({ onNo }: { onNo: () => void }) => {
   const address = useBuyAddress("live-call");
   if (!address) return null;
-  const button = (look: string) => (
-    <a href={address} className={`btn ${look}`}>
-      <span>
-        Book the call for <Price product="live-call" />
-      </span>
-    </a>
-  );
-  if (!main)
-    return (
-      <div className="mt-10">
-        <h2 className="mb-2 font-medium">Want us to do the first job together?</h2>
-        <p className="mb-4 text-base text-muted-foreground">The First Job Call: one hour, one to one, until one job works in your own Claude.</p>
-        {button("btn-line btn-sm")}
-      </div>
-    );
   return (
-    <div className="panel on-amber mt-16 p-7 sm:p-10">
+    <div className="panel on-amber mt-16 p-7 sm:p-10" data-place="call step">
       <h2 className="t-name mb-3">Want us to do the first job together?</h2>
       <p className="mb-6 text-muted-foreground">
         The First Job Call: one hour, one to one. You share your screen and we get one job working in your own Claude, with your company in it. If you later buy SIGHT, what you paid for the call comes off its price.
       </p>
-      {button("btn-main")}
+      <YesOrNo onNo={onNo}>
+        <a href={address} className="btn btn-main">
+          <span>
+            Book the call for <Price product="live-call" />
+          </span>
+        </a>
+      </YesOrNo>
     </div>
   );
+};
+
+/** The no stands beside the yes, in the same size. */
+const YesOrNo = ({ children, onNo }: { children: React.ReactNode; onNo: () => void }) => (
+  <div className="flex flex-wrap gap-3">
+    {children}
+    <button type="button" className="btn btn-line" onClick={onNo}>
+      No thanks
+    </button>
+  </div>
+);
+
+/** A no is kept for this order in this browser, so a reload does not ask again. */
+function useNo(key: string): [boolean, () => void] {
+  const name = `soa.no.${key}`;
+  const [no, setNo] = useState(() => {
+    try {
+      return localStorage.getItem(name) !== null;
+    } catch {
+      return false;
+    }
+  });
+  const say = () => {
+    setNo(true);
+    try {
+      localStorage.setItem(name, "1");
+    } catch {
+      // Blocked storage: gone for this visit only.
+    }
+  };
+  return [no, say];
+}
+
+/** The one next offer (owner, 28 December 2026). Not for what this browser has bought already, and gone after a no. */
+const NextStep = ({ order, query, next }: { order: Open; query: string; next: ProductId }) => {
+  const [no, sayNo] = useNo(`${next}.${new URLSearchParams(query).get("p")}`);
+  if (no || boughtHere(next)) return null;
+  if (next === "live-call") return <CallStep onNo={sayNo} />;
+  return next === BUSINESS_PACK.id ? <PackStep order={order} query={query} onNo={sayNo} /> : null;
 };
 
 /**
@@ -202,9 +243,9 @@ const SightStep = ({ order, film }: { order: Open; film: ReturnType<typeof buyer
 };
 
 /** Which emails may follow, by what was bought. The CRM sends them (docs/checkout.md, "The emails after a sale"): change both together. */
-const emailsLine = (id: OrderId): string => {
+const emailsLine = (id: OrderId, hasCall: boolean): string => {
   const stop = "Every one has a link that stops them.";
-  if (id === "live-call") return "I may also send you one email about SIGHT, the day after your call. It has a link that stops these emails.";
+  if (hasCall) return "I may also send you one email about SIGHT, the day after your call. It has a link that stops these emails.";
   if (leadsToSight(id)) return `I may also send you up to three emails over about ten days: one on getting started, one about the First Job Call and one about SIGHT. ${stop}`;
   if (!productForSale("business-pack").checkoutUrl) return `I may also send you up to three emails over about ten days: one on getting started, one about the First Job Call and one about SIGHT. ${stop}`;
   return `I may also send you up to four emails over about ten days: one on getting started, one about ${BUSINESS_PACK.name}, one about the First Job Call and one about SIGHT. If you buy the pack later, its own emails take over from there. ${stop}`;
@@ -212,8 +253,10 @@ const emailsLine = (id: OrderId): string => {
 
 const Bought = ({ order, query }: { order: Open; query: string }) => {
   const isCall = order.product === "live-call";
-  // Buyers of the pack or the call are led to SIGHT, everyone else to the pack. One main offer at a time.
-  const invested = leadsToSight(order.product);
+  const hasCall = order.items.includes("live-call");
+  const second = order.items[1];
+  // Buyers of the pack or the call are led to SIGHT too, everyone else only to the one next offer.
+  const invested = order.items.some(leadsToSight);
   return (
     <>
       <Title>{order.test ? "Test order. Nothing was bought." : isCall ? "Paid. Now pick your hour." : "It's yours."}</Title>
@@ -225,12 +268,15 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         </p>
       )}
 
-      {isCall && <h2 className="t-name mb-3">Included with your call</h2>}
+      {isCall && !second && <h2 className="t-name mb-3">Included with your call</h2>}
+      {order.closed && <p className="mb-6">{order.closed} was refunded, so its files are closed.</p>}
+      {order.unread && <p className="mb-6">Bought something together with this? If it is missing here, reload the page in a few minutes.</p>}
       <ul className="divide-y divide-border border-y border-border">
         {order.files.map((f) => (
           <li key={f.id}>
             <a href={`/api/pay/download?${query}&f=${f.id}`} className="flex items-center justify-between gap-4 py-4 hover:text-brand">
               <span className="min-w-0">
+                {f.of && <span className="block text-sm">{f.of}</span>}
                 <span className="block font-medium">{f.label}</span>
                 <span className="block break-all text-sm text-muted-foreground">{f.name}</span>
               </span>
@@ -242,17 +288,18 @@ const Bought = ({ order, query }: { order: Open; query: string }) => {
         ))}
       </ul>
 
-      {isCall && <p className="mt-6">If you later buy SIGHT, what you paid for this call comes off its price. A refunded call gives no credit.</p>}
+      {hasCall && <p className="mt-6">If you later buy SIGHT, what you paid for this call comes off its price. A refunded call gives no credit.</p>}
       <p className="mt-6 text-muted-foreground">Bookmark this page. It opens your order again on any device, so keep the link to yourself.</p>
       <p className="mt-3 text-muted-foreground">
-        {refundLine(order.product)} {order.product === PACK_UPGRADE && `${UPGRADE_REFUND} `}Write to <SellerEmail />.
+        {refundLine(order.product)} {second && refundLine(second) !== refundLine(order.product) && `${order.files.find((f) => f.id.startsWith(`${second}.`))?.of}: ${refundLine(second)} `}
+        {second && `${ADD_ON_REFUND} `}
+        {order.product === PACK_UPGRADE && `${UPGRADE_REFUND} `}Write to <SellerEmail />.
       </p>
 
-      {!invested && <PackStep order={order} query={query} />}
-      {!isCall && <CallStep main={invested} />}
+      {order.next && <NextStep order={order} query={query} next={order.next} />}
       {invested && <SightStep order={order} film={buyerFilm(order.product)} />}
 
-      <p className="mt-8 text-sm text-muted-foreground">{emailsLine(order.product)}</p>
+      <p className="mt-8 text-sm text-muted-foreground">{emailsLine(order.product, hasCall)}</p>
 
       <p className="mt-12 text-sm">
         <Link to="/" className="link">Back to the site</Link>

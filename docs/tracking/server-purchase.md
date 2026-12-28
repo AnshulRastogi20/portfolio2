@@ -29,7 +29,7 @@ The value and currency in the table are the list prices. **The event sends what 
 | `event_id` | `purchase-<Socioverse order id>` |
 | `event_time` | when the order was paid (the webhook's own time), in seconds, at most 7 days old |
 | `action_source` | `website` |
-| `custom_data` | `value`, `currency`, `content_ids: ["<product id>"]`, `content_name`, `content_type: "product"`, `num_items: 1`, `order_id` |
+| `custom_data` | `value`, `currency`, `content_ids: ["<product id>"]`, `content_name`, `content_type: "product"`, `num_items: 1`, `order_id`. With an add-on it is still one event: the whole amount, both ids, `num_items: 2` |
 | `user_data` | `em` (SHA-256 of the trimmed, lower-case email), `fbp`, `fbc`, `client_ip_address`, `client_user_agent`; the last four unhashed |
 
 The product ids are the ones in `src/lib/productsForSale.ts`, so Meta sees the same product in ViewContent, InitiateCheckout and Purchase.

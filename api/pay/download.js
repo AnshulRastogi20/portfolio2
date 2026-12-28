@@ -15,7 +15,8 @@ export async function GET(request) {
   if (order.state === "linked") return say("The pack is closed, because a product that lowered its price was refunded. Email me if you still wait for its money back.", 403);
   if (order.state === "unchecked") return say("Your order could not be checked just now. Nothing is lost: try again later, or email me.", 503);
   if (order.state !== "open") return say("This download link is not valid.", 403);
-  const file = order.product.files.find((f) => f.id === query.get("f"));
+  if (order.closed && query.get("f")?.startsWith(`${order.closed}.`)) return say("This product was refunded, so its files are closed.", 403);
+  const file = order.files.find((f) => f.id === query.get("f"));
   if (!file) return say("There is no such file in this order.", 404);
   try {
     return new Response(null, { status: 302, headers: { ...PRIVATE, Location: await signedFile(file, order.test) } });

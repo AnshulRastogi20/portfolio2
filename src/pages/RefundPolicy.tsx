@@ -1,6 +1,6 @@
 import { PageLink, PolicyPage, PolicySection, SellerDetails, SellerEmail } from "@/components/PolicyPage";
 import { productForSale } from "@/lib/productsForSale";
-import { CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND, UPGRADE_REFUND } from "@/lib/saleTerms";
+import { ADD_ON_REFUND, CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND, UPGRADE_REFUND } from "@/lib/saleTerms";
 
 const RefundPolicy = () => (
   <PolicyPage name="Refunds and cancellation" title={<>Refunds and cancellation.</>}>
@@ -14,6 +14,7 @@ const RefundPolicy = () => (
         This covers Build an AI Product Strangers Pay For, The Reel Factory, Comment to
         Customer, Zero to 50 Clicks a Day, How I Run My Ads With Claude and The All-in-One Business Pack. The pack is one purchase, so it is refunded as a whole.
       </p>
+      <p>{ADD_ON_REFUND} The 24 hours are the same for both, and count from that one payment.</p>
       {productForSale("business-pack").checkoutUrl && (
         <p>If you bought the pack later, at a lower price because you already owned some of the products, its 24 hours count from that payment. {UPGRADE_REFUND}</p>
       )}
@@ -45,7 +46,7 @@ const RefundPolicy = () => (
 
     <PolicySection title="How the money comes back">
       <p>
-        The full amount goes back through Razorpay to the card, UPI account or bank you paid from. Once I have issued it,
+        The full amount, or the full price of the added product, goes back through Razorpay to the card, UPI account or bank you paid from. Once I have issued it,
         it usually arrives in 5 to 7 working days. Your bank decides the exact day.
       </p>
     </PolicySection>
