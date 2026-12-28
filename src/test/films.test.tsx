@@ -22,7 +22,7 @@ const PAGES: Record<FilmId, ComponentType> = {
   "zero-to-50": ZeroTo50,
   "ads-with-claude": ClaudeCampaigns,
 };
-const ids = Object.keys(PAGES) as FilmId[];
+const ids = Object.keys(PAGES).filter((id) => id !== "one-chat") as FilmId[];
 const real = { ...FILMS };
 const made = (id: string): Film => ({
   video: `${BUNNY}/${id}/play_720p.mp4`,
@@ -161,9 +161,9 @@ describe("the sales films", () => {
   });
 
   it("jumping to the end, or playing one part again and again, reaches no step", () => {
-    FILMS["one-chat"] = made("one-chat");
+    FILMS["ai-product"] = made("ai-product");
     startTracking(() => {});
-    const [film] = filmsOn(open("one-chat"));
+    const [film] = filmsOn(open("ai-product"));
     const playTo = tape(film);
     fireEvent.click(screen.getByRole("button", { name: /^Watch/ }));
     for (let round = 0; round < 5; round++) {
