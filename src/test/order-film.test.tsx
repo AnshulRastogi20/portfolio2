@@ -82,6 +82,13 @@ const click = (link: HTMLElement) => {
 const clickCall = () => click(callLinks()[0]);
 
 describe("the film about SIGHT on the order page", () => {
+  it("leaves the closed pack out of a single buyer's offers and email description", async () => {
+    await open("ai-product");
+    expect(document.querySelector('a[href="/buy/business-pack"]')).toBeNull();
+    expect(document.querySelector('a[href="/buy/ads-with-claude"]')).toBeNull();
+    expect(document.body.textContent).not.toContain("one about The All-in-One Business Pack");
+    expect(document.body.textContent).toContain("up to three emails");
+  });
   it("set: files first, then the film, then the free call directly under it, for buyers of the pack and the call", async () => {
     for (const id of INVESTED) {
       await open(id, { shared: made("shared") });

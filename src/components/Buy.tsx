@@ -7,7 +7,10 @@ import { BtnArrow } from "./motion";
 
 /** The price as text. One Chat is listed among the products and costs nothing. */
 export const priceOf = (id: ProductId | "one-chat") => (id === "one-chat" ? "Free" : `$${productForSale(id).price}`);
-const useIsOpen = (id: ProductId) => useBuyAddress(id) !== null;
+/** Under the price of a listed product that cannot be bought yet, so a price never reads as an offer. Nothing for one on sale. */
+export const NotOnSale = ({ id }: { id: ProductId | "one-chat" }) =>
+  id === "one-chat" || productForSale(id).checkoutUrl ? null : <span className="mt-2 block font-sans text-base font-semibold">Not on sale yet</span>;
+const useIsOpen =(id: ProductId) => useBuyAddress(id) !== null;
 
 /** A buy button names the amount the payment window will show: rupees in India, dollars elsewhere. */
 const GetItFor = ({ product, say = "Get it for" }: { product: ProductId; say?: string }) => (

@@ -35,6 +35,9 @@ const call = productForSale("live-call");
 export const CALL_CREDIT = `If you later buy SIGHT, the $${call.price} comes off its price. If you paid ${inrPrice(call)} in India, that comes off instead.`;
 export const CALL_CREDIT_REFUNDED = "A refunded call gives no credit.";
 
+/** What the kit has not been tested on. It stands in both buy boxes of its page and on its checkout page; the buy bar shows only after the first box. Take it out only after a real test. */
+export const REEL_KIT_TESTED = "Tested on Linux only so far. Windows and Mac are not tested yet.";
+
 /** The finish line of the call. "Working" means both. */
 export const CALL_WORKING = [
   "It has written a reply to a real message, and you say you would send it.",

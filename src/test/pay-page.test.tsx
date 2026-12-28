@@ -251,7 +251,7 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     const singles = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
     for (const [id, line] of [...singles.map((s) => [s, single]), ["business-pack", pack], ["pack-upgrade", pack], ["live-call", call]]) {
       access = order(id);
-      await open(`/order?o=${id}&p=pay_1&k=abc`, []);
+      await open(`/order?o=${id}&p=pay_1&k=abc`, ["business-pack"]);
       expect((await screen.findByText(/^I may also send you/)).textContent, id).toBe(line);
       cleanup();
       vi.resetModules();

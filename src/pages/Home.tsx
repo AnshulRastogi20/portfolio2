@@ -5,7 +5,7 @@ import { CATALOG, LISTED, LIVE_CALL, ONE_CHAT, SIGHT_PRICE, SIGHT_URL, type Cata
 import { SITE } from "@/lib/data";
 import { useReviews } from "@/lib/reviews";
 import { usePage } from "@/lib/usePage";
-import { priceOf } from "@/components/Buy";
+import { NotOnSale, priceOf } from "@/components/Buy";
 import { Lens } from "@/components/Lens";
 import { ReelLoop } from "@/components/ReelLoop";
 import { BLOG_POSTS } from "@/lib/posts";
@@ -33,7 +33,7 @@ const Panel = ({ i, p, tone, children }: { i: number; p: (typeof LISTED)[number]
   <li style={{ "--i": i } as CSSProperties} className="pb-4 md:pb-6">
     <Link to={p.path} className={`panel group grid min-h-[34rem] shadow-[0_-14px_40px_-24px_rgb(0_0_0/0.55)] md:min-h-[33rem] md:grid-cols-2 ${tone}`}>
       <div className="flex flex-col items-start p-7 sm:p-10 lg:p-14">
-        <p className="font-display text-5xl font-semibold tabular-nums md:text-7xl">{priceOf(p.id)}</p>
+        <p className="font-display text-5xl font-semibold tabular-nums md:text-7xl">{priceOf(p.id)}<NotOnSale id={p.id} /></p>
         <h3 className="t-title mt-4 md:mt-auto md:pt-10">{p.name}</h3>
         <p className="mt-3 max-w-[40ch] leading-relaxed text-muted-foreground md:mt-4 md:text-lg">{p.line}</p>
         <span className="btn btn-main mt-6 md:mt-8">

@@ -6,7 +6,7 @@ import { Player } from "@/components/ProductFilm";
 import { BUSINESS_PACK, SIGHT_PRICE, sightCallUrl } from "@/lib/catalog";
 import { buyPath, keepUpgradeFrom, useBuyAddress, usePackOffer } from "@/lib/checkout";
 import { buyerFilm, leadsToSight } from "@/lib/films";
-import { PACK_UPGRADE, type OrderId } from "@/lib/productsForSale";
+import { PACK_UPGRADE, productForSale, type OrderId } from "@/lib/productsForSale";
 import { refundLine, REFUND_WINDOW, UPGRADE_REFUND } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
 import { Price, trackOrderPage } from "@/tracking";
@@ -206,6 +206,7 @@ const emailsLine = (id: OrderId): string => {
   const stop = "Every one has a link that stops them.";
   if (id === "live-call") return "I may also send you one email about SIGHT, the day after your call. It has a link that stops these emails.";
   if (leadsToSight(id)) return `I may also send you up to three emails over about ten days: one on getting started, one about the First Job Call and one about SIGHT. ${stop}`;
+  if (!productForSale("business-pack").checkoutUrl) return `I may also send you up to three emails over about ten days: one on getting started, one about the First Job Call and one about SIGHT. ${stop}`;
   return `I may also send you up to four emails over about ten days: one on getting started, one about ${BUSINESS_PACK.name}, one about the First Job Call and one about SIGHT. If you buy the pack later, its own emails take over from there. ${stop}`;
 };
 

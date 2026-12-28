@@ -158,13 +158,13 @@ const Privacy = () => (
         <strong className="text-foreground">Emails after you buy.</strong> I may send you a few. Which ones depends on what you bought:
       </p>
       <ul className="list-disc pl-5 space-y-2 mb-4">
-        <li>One of the five products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT.</li>
-        <li>The pack: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.</li>
+        <li>{productForSale("business-pack").checkoutUrl ? "One of the five products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT." : "A single product: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT."}</li>
+        {productForSale("business-pack").checkoutUrl && <li>The pack: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.</li>}
         <li>The First Job Call: one about SIGHT, the day after your call.</li>
       </ul>
       <p className="mb-4">
-        If you buy the pack after a single product, the pack's emails take over. Then it can be five in total, and later than ten days after
-        your first purchase. An offer that is not on sale is left out.
+        {productForSale("business-pack").checkoutUrl && "If you buy the pack after a single product, the pack's emails take over. Then it can be five in total, and later than ten days after your first purchase. "}
+        An offer that is not on sale is left out.
       </p>
       <p className="mb-4">
         Each email has a link that stops them. They also stop if you are refunded for anything you bought here, book the free SIGHT call or

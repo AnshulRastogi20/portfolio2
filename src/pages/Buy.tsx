@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
 import { openOrder, upgradeFrom, useBuyAddress, useCheckout, useOffers, usePackOffer } from "@/lib/checkout";
 import { PACK_UPGRADE, PRODUCTS_FOR_SALE, type OrderId, type ProductForSale } from "@/lib/productsForSale";
-import { refundLine, UPGRADE_REFUND } from "@/lib/saleTerms";
+import { REEL_KIT_TESTED, refundLine, UPGRADE_REFUND } from "@/lib/saleTerms";
 import { Price } from "@/tracking";
 import { trackCheckoutOpened, type TrackedProduct } from "@/tracking/track";
 import NotFound from "./NotFound";
@@ -29,7 +29,9 @@ const Listed = ({ product }: { product: ProductForSale }) => {
       price={<Price product={product.id} />}
       open={Boolean(address && offers?.[product.id]?.open)}
       closed={failed ? "The price could not be loaded. Reload the page in a minute." : offers && "This is not on sale yet."}
-    />
+    >
+      {product.id === "reel-factory" && <p className="mt-3 text-muted-foreground">{REEL_KIT_TESTED}</p>}
+    </Checkout>
   );
 };
 

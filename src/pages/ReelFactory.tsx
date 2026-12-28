@@ -1,4 +1,5 @@
 import { CATALOG } from "@/lib/catalog";
+import { REEL_KIT_TESTED } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
 import { trackFilm, useProductView } from "@/tracking";
 import { useEffect, useRef } from "react";
@@ -50,7 +51,7 @@ const STEPS: [string, string][] = [
 ];
 
 const NEEDS: [string, string][] = [
-  ["A computer", "8 GB of memory and 2.5 GB of free space. Tested on Linux only so far. Windows and Mac are not tested yet."],
+  ["A computer", `8 GB of memory and 2.5 GB of free space. ${REEL_KIT_TESTED}`],
   ["Node.js 22 or newer", "Free. Setup is one command, and it checks each part."],
   ["Time", "On a server without a graphics card, a 21 second reel took 27 to 45 minutes. A computer with one should be much faster. I have not measured that yet."],
 ];
@@ -70,6 +71,7 @@ const ReelFactory = () => {
         aside={<ReelLoop className="w-[62%] max-w-[270px] md:w-[300px] md:max-w-none" />}
       >
         <FirstBuy id={p.id} />
+        <p className="mt-5 text-muted-foreground">{REEL_KIT_TESTED}</p>
       </PageTop>
 
       <Answer path={p.path} />
@@ -134,6 +136,7 @@ const ReelFactory = () => {
       <div className="pt-24 md:pt-36">
         <GetIt id={p.id} title="The kit and the guide" text="A zip folder with the engine, three looks and two example scripts, and a 32-page guide as a PDF. Yours to use for your own business.">
         <ClaudePrompt does="It makes your first reel with you." className="mt-6" />
+          <p className="mt-6">{REEL_KIT_TESTED}</p>
       </GetIt>
       </div>
 

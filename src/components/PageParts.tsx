@@ -5,7 +5,7 @@ import { BUSINESS_PACK, LISTED, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
 import { FILMS, type FilmId } from "@/lib/films";
 import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
 import { DOWNLOAD_REFUND } from "@/lib/saleTerms";
-import { BuyButton, BuyPoint, priceOf } from "./Buy";
+import { BuyButton, BuyPoint, NotOnSale, priceOf } from "./Buy";
 import { BtnArrow } from "./motion";
 import { ProductFilm } from "./ProductFilm";
 
@@ -160,7 +160,7 @@ export const OtherProducts = ({ not }: { not: ProductId }) => (
           .map((p) => (
             <li key={p.id}>
               <Link to={p.path} className="panel group flex h-full flex-col bg-background p-7">
-                <p className="font-display text-3xl font-semibold tabular-nums">{priceOf(p.id)}</p>
+                <p className="font-display text-3xl font-semibold tabular-nums">{priceOf(p.id)}<NotOnSale id={p.id} /></p>
                 <h3 className="t-name mt-4">{p.name}</h3>
                 <p className="mb-7 mt-2 leading-relaxed text-muted-foreground">{p.line}</p>
                 <span className="btn btn-line btn-sm mt-auto self-start">

@@ -20,6 +20,7 @@ import ClaudeCampaigns from "@/pages/ClaudeCampaigns";
 import LiveCall from "@/pages/LiveCall";
 import OneChat from "@/pages/OneChat";
 import Products from "@/pages/Products";
+import ReelFactory from "@/pages/ReelFactory";
 import RefundPolicy from "@/pages/RefundPolicy";
 import Terms from "@/pages/Terms";
 import ZeroTo50 from "@/pages/ZeroTo50";
@@ -67,6 +68,28 @@ describe("the pages a buyer needs", () => {
     const open = PRODUCTS_FOR_SALE.filter((p) => p.checkoutUrl).length;
     expect(screen.queryByText(/^buy /i)).toBeNull();
     expect(text.includes("Payment is not open yet")).toBe(open === 0);
+    // A price without a way to pay says so, there and on the cards under every product page.
+    for (const p of PRODUCTS_FOR_SALE)
+      expect(container.querySelector(`article#${p.id}`)!.textContent!.includes("Not on sale yet"), p.id).toBe(p.checkoutUrl === null);
+    cleanup();
+    const footer = show(Footer).container;
+    for (const p of PRODUCTS_FOR_SALE)
+      expect(footer.querySelector(`a[href="/${p.id}"]`)!.textContent!.endsWith(p.checkoutUrl ? `$${p.price}` : "Not on sale yet"), p.id).toBe(true);
+    cleanup();
+    for (const row of show(BusinessPack).container.querySelectorAll("li")) {
+      const p = PRODUCTS_FOR_SALE.find((x) => row.querySelector(`h3 a[href="/${x.id}"]`));
+      if (p) expect(row.textContent!.includes("Not on sale yet"), p.id).toBe(p.checkoutUrl === null);
+    }
+    cleanup();
+    for (const card of show(ZeroTo50).container.querySelectorAll('a[href="/ads-with-claude"], a[href="/business-pack"], a[href="/ai-product"]'))
+      expect(card.textContent!.includes("Not on sale yet"), card.textContent!).toBe(card.getAttribute("href") !== "/ai-product");
+  });
+
+  it("say at the first buy button of The Reel Factory that Windows and Mac are not tested", () => {
+    const { container } = show(ReelFactory);
+    const top = container.querySelector("#first-buy")!.parentElement!;
+    expect(top.textContent).toContain("Windows and Mac are not tested yet.");
+    expect(container.querySelector("#get")!.textContent).toContain("Windows and Mac are not tested yet.");
   });
 
   it("give the owner's refund terms wherever refunds are described", () => {
@@ -129,9 +152,9 @@ describe("the pages a buyer needs", () => {
       expect(text).toContain("within 24 hours of paying. Your access ends when you are refunded.");
       expect(text).not.toMatch(/\bvalued at\b|hurry|limited|only today|(hours|days) left|guaranteed/i);
     }
-    for (const Page of [ZeroTo50, ClaudeCampaigns]) {
+    for (const [Page, id] of [[ZeroTo50, "zero-to-50"], [ClaudeCampaigns, "ads-with-claude"]] as const) {
       const { container } = show(Page);
-      expect(container.querySelector("[data-checkout]")).toBeNull();
+      expect(container.querySelector("[data-checkout]") === null).toBe(PRODUCTS_FOR_SALE.find((p) => p.id === id)!.checkoutUrl === null);
       cleanup();
     }
   });
@@ -140,15 +163,17 @@ describe("the pages a buyer needs", () => {
     const text = textOf(Privacy);
     for (const part of [
       "Emails after you buy. I may send you a few.",
-      "One of the five products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT.",
-      "The pack: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.",
+      "A single product: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.",
       "The First Job Call: one about SIGHT, the day after your call.",
-      "it can be five in total, and later than ten days after your first purchase",
       "An offer that is not on sale is left out.",
       "refunded for anything you bought here, book the free SIGHT call or reply",
       "I also look up what else was bought with your email address",
     ]) expect(text).toContain(part);
     expect(text).not.toContain("Emails after you buy One Chat");
+    // The pack's own emails are described only while somebody can buy the pack.
+    const packOpen = PRODUCTS_FOR_SALE.find((p) => p.id === "business-pack")!.checkoutUrl !== null;
+    for (const part of ["The pack: up to three over about ten days.", "it can be five in total, and later than ten days after your first purchase"])
+      expect(text.includes(part), part).toBe(packOpen);
   });
 
   it("name the seller and how to reach him", () => {
