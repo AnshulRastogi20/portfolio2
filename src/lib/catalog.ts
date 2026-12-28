@@ -13,15 +13,17 @@ export interface CatalogEntry {
   image: { src: string; alt: string; width: number; height: number };
 }
 
+/** Free since 28 December 2026 (owner: "Give it free, leads to SIGHT"). Never in a price, a total or an upgrade. */
+export const ONE_CHAT = {
+  id: "one-chat" as const,
+  path: "/one-chat",
+  name: "Run Your Company From One Chat",
+  line: "I run my companies from one chat. Read one real day of it, then copy the starter folder.",
+  inside: "A small starter setup for your own Claude app: my rules, your company, the jobs, and my day to copy",
+  image: { src: "/media/anshul-still.webp", alt: "Anshul at his desk, making a point with one hand", width: 1600, height: 900 },
+};
+
 export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">]: CatalogEntry & { id: Id } } = {
-  "one-chat": {
-    id: "one-chat",
-    path: "/one-chat",
-    name: "Run Your Company From One Chat",
-    line: "I run my companies from one chat. Watch it for a day, then copy it.",
-    inside: "The film of one real day, a 30-page guide, and a small starter setup for your own Claude app",
-    image: { src: "/media/anshul-still.webp", alt: "Anshul at his desk, making a point with one hand", width: 1600, height: 900 },
-  },
   "ai-product": {
     id: "ai-product",
     path: "/ai-product",
@@ -64,13 +66,16 @@ export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">
   },
 };
 
-/** The six above and the guide that joins them, in one download (owner, 25 December 2026). */
+/** One Chat first, then everything sold on its own. */
+export const LISTED = [ONE_CHAT, ...Object.values(CATALOG)];
+
+/** The five above, the free One Chat folder and the guide that joins them, in one download (owner, 25 December 2026). */
 export const BUSINESS_PACK: CatalogEntry = {
   id: "business-pack",
   path: "/business-pack",
   name: "The All-in-One Business Pack",
-  line: "All six products, and a guide to the steps they leave out.",
-  inside: "The Missing Pieces, a 41-page guide you only get here, its five files, and the six products",
+  line: "All five products, the free One Chat folder, and a guide to the steps they leave out.",
+  inside: "The Missing Pieces, a 41-page guide you only get here, its five files, the five products and the free One Chat folder",
   image: { src: "/media/cover-missing-pieces.webp", alt: "Cover of the guide, The Missing Pieces", width: 700, height: 950 },
 };
 
@@ -80,8 +85,7 @@ const singlyInr = singly.reduce((sum, p) => sum + p.priceInr, 0);
 const pack = productForSale("business-pack");
 /** The products bought singly. Worked out from the prices, so it stays true when one changes. The guide is given no value of its own. */
 export const SINGLY = { usd: `$${singlyUsd}`, inr: rupees(singlyInr) };
-export const PACK_SAVING = `Bought one by one, the six products cost ${SINGLY.usd}, or ${SINGLY.inr} in India. The pack saves you $${singlyUsd - pack.price}, or ${rupees(singlyInr - pack.priceInr)}. That counts One Chat at its full price, which covers its film too. The pack leaves the film out.`;
-export const PACK_NO_FILM = "The One Chat film is not in the pack.";
+export const PACK_SAVING = `Bought one by one, the five products cost ${SINGLY.usd}, or ${SINGLY.inr} in India. The pack saves you $${singlyUsd - pack.price}, or ${rupees(singlyInr - pack.priceInr)}.`;
 
 export const LIVE_CALL = {
   id: "live-call" as const,

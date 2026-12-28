@@ -7,7 +7,7 @@ import config from "../../vercel.json";
 import { ACHIEVEMENTS, NOW, PROJECTS, RECEIPTS, SERVICES, SOCIOVERSE_FAQ, TIMELINE, VALUES, VENTURES } from "@/lib/data";
 import { MOVED, ORIGIN, pageFiles, PAGES, sitemapXml } from "@/lib/pages";
 import { BLOG_POSTS } from "@/lib/posts";
-import { PRODUCTS_FOR_SALE, withoutUnfinished } from "@/lib/productsForSale";
+import { PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
 import { REVIEWS } from "@/lib/reviews";
 import { CATALOGUE } from "../../server/pay/catalogue.js";
 import { prefetchRoute, ROUTE_PATHS } from "@/lib/routes";
@@ -66,7 +66,7 @@ describe("the site", () => {
       ["reel-factory", [/two example scripts/, /32-page guide/]],
       ["comment-to-customer", [/The guide, 52 pages/, /The long version, 40 pages/, /The ten flows/, /The rewrite prompt/, /A checklist and a weekly sheet/, /The sources and my tests/]],
       ["zero-to-50", [/42-page PDF, the six files and a table/]],
-      ["business-pack", [/41-page guide/, /Five files come with it/, /The 30-page guide and the starter setup/]],
+      ["business-pack", [/41-page guide/, /Five files come with it/, /free One Chat folder/]],
     ];
     for (const [id, said] of HOLDS) {
       const { container } = await open(`/${id}`);
@@ -132,17 +132,15 @@ describe("the site", () => {
     expect(container.textContent).not.toContain("could not be loaded");
   }, 30000);
 
-  it("does not sell the film, or the call that includes it, before the film exists", async () => {
-    const linked = withoutUnfinished(PRODUCTS_FOR_SALE.map((p) => ({ ...p, checkoutUrl: `/buy/${p.id}` })));
-    for (const p of linked) expect(p.checkoutUrl === null, p.id).toBe(p.waitsForFilm === true);
-    for (const id of ["live-call"]) {
-      const { container } = await open(`/${id}`);
-      const waits = linked.find((p) => p.id === id)!.waitsForFilm === true;
-      expect(/film is not finished yet/.test(container.textContent!), id).toBe(waits);
-      if (waits) expect(container.querySelector("[data-checkout]"), id).toBeNull();
+  // Free since 28 December 2026, and its film was stopped.
+  it("gives One Chat away everywhere: no price on it, no film, and never one of the products that are counted", async () => {
+    for (const path of ["/", "/products", "/business-pack", "/live-call", "/ai-product", "/one-chat", "/terms", "/refund-policy", "/now"]) {
+      const { container } = await open(path);
+      for (const a of container.querySelectorAll('a[href="/one-chat"]')) expect(a.textContent, path).not.toMatch(/\$\d|Rs \d/);
+      expect(container.textContent, path).not.toMatch(/One Chat film|film (is|of one day|of one real day)|six (products|downloads)|\$19 setup|\$122|Rs 11,094/i);
       cleanup();
     }
-  }, 30000);
+  }, 60000);
 
   // The owner, 25 December 2026: "1 triple 9 plus 400 monthly until we get the first 3 to 5 clients everywhere."
   it("shows SIGHT at $1,999 plus $400 a month with its terms, and $4,999 only as the price after the founding clients", async () => {

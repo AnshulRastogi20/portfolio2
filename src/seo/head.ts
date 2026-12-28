@@ -1,4 +1,4 @@
-import { BUSINESS_PACK, CATALOG, LIVE_CALL } from "@/lib/catalog";
+import { BUSINESS_PACK, CATALOG, LIVE_CALL, ONE_CHAT } from "@/lib/catalog";
 import { COURSE, SITE } from "@/lib/data";
 import { APP_ONLY, canonicalPath, ORIGIN, PAGES, SHARE_IMAGE, type PageMeta } from "@/lib/pages";
 import { BLOG_POSTS } from "@/lib/posts";
@@ -44,7 +44,7 @@ const offers = (id: ProductId, url: string) => {
 const name = (title: string) => title.split(" | ")[0].replace(/, \$\d+$/, "");
 
 const trail = (path: string, title: string) => {
-  const parent = path.startsWith("/blog/") ? "/blog" : path.startsWith("/reviews/") ? "/reviews" : DOWNLOADS.some((p) => p.path === path) || path === LIVE_CALL.path ? "/products" : null;
+  const parent = path.startsWith("/blog/") ? "/blog" : path.startsWith("/reviews/") ? "/reviews" : [...DOWNLOADS, ONE_CHAT, LIVE_CALL].some((p) => p.path === path) ? "/products" : null;
   const steps = [["/", "Home"], ...(parent ? [[parent, name(PAGES[parent].title)]] : []), [path, name(title)]];
   return { "@type": "BreadcrumbList", itemListElement: steps.map(([p, label], i) => ({ "@type": "ListItem", position: i + 1, name: label, item: ORIGIN + p })) };
 };
@@ -57,7 +57,7 @@ export interface Question {
 const graph = (path: string, meta: PageMeta, questions: Question[]) => {
   const url = ORIGIN + path;
   const own: object[] = [];
-  const product = DOWNLOADS.find((p) => p.path === path && p.id !== "one-chat");
+  const product = DOWNLOADS.find((p) => p.path === path);
   const post = BLOG_POSTS.find((p) => path === `/blog/${p.slug}`);
   if (product) own.push({ "@type": "Product", "@id": `${url}#product`, name: product.name, description: product.line, image: ORIGIN + product.image.src, url, brand: { "@type": "Brand", name: SITE.brand }, offers: offers(product.id, url) });
   if (path === LIVE_CALL.path) own.push({ "@type": "Service", "@id": `${url}#service`, name: LIVE_CALL.name, description: LIVE_CALL.line, url, provider: { "@id": PERSON }, offers: offers(LIVE_CALL.id, url) });

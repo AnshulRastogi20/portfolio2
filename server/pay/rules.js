@@ -50,7 +50,7 @@ const hmac = (secret, message) => createHmac("sha256", secret).update(message).d
 export const signatureOk = (orderId, paymentId, signature, secret) => same(hmac(secret, `${orderId}|${paymentId}`), signature);
 
 /**
- * The purchases whose prices came off a pack upgrade, as the order's note: "one-chat:pay_x,zero-to-50:pay_y". Six fit in the 256 characters.
+ * The purchases whose prices came off a pack upgrade, as the order's note: "reel-factory:pay_x,zero-to-50:pay_y". Five fit in the 256 characters.
  * @param {{ product: string, payment_id: string }[]} owned
  */
 export const countedNote = (owned) => owned.map((o) => `${o.product}:${o.payment_id}`).join(",");

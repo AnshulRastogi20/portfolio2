@@ -22,8 +22,8 @@ Page views, product views and checkouts opened carry the same id in both places.
 ```tsx
 import { BuyLink, Price, trackFilm, useProductView } from "@/tracking";
 
-useProductView("one-chat");                        // in the product page
-<BuyLink product="one-chat">Get it for <Price product="one-chat" /></BuyLink> // the buy button, in the visitor's currency
+useProductView("ai-product");                      // in the product page
+<BuyLink product="ai-product">Get it for <Price product="ai-product" /></BuyLink> // the buy button, in the visitor's currency
 useEffect(() => trackFilm(ref.current!, "reel-factory sample"), []);  // any other <video> on this site
 ```
 

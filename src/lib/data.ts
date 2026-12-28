@@ -349,7 +349,7 @@ export const COACHING = [
 
 /** What is true this week. `before` is what this page said earlier, kept with its date. */
 export const NOW = {
-  updated: "2026-12-24",
+  updated: "2026-12-28",
   items: [
     {
       title: "Running",
@@ -357,7 +357,7 @@ export const NOW = {
     },
     {
       title: "Making",
-      text: "Six products, one pack with all of them, and the First Job Call, out of the work I do every day. The first one needs a film of one real day, and I have not shot it yet."
+      text: "Five products, one pack with all of them, and the First Job Call, out of the work I do every day. One Chat, the starter folder, is free."
     },
     {
       title: "Installing",

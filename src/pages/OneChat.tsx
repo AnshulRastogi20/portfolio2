@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { CATALOG, SIGHT_URL } from "@/lib/catalog";
+import { ONE_CHAT, SIGHT_URL } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
-import { useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
 import { SignupForm } from "@/components/SignupForm";
 import { ONE_CHAT_DOWNLOAD } from "@/lib/oneChat";
@@ -96,9 +95,8 @@ const Day = () => {
 };
 
 const OneChat = () => {
-  const p = CATALOG["one-chat"];
+  const p = ONE_CHAT;
   usePage(p.path);
-  useProductView(p.id);
 
   return (
     <>

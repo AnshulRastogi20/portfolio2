@@ -14,8 +14,6 @@
  * that have it here, so take it out together with the file.
  */
 
-const ONE_CHAT_FILES = [{ id: "setup", name: "One-Chat-pack.zip", label: "The guide and the starter setup", path: "one-chat/v1/One-Chat-pack.zip" }];
-
 /**
  * @typedef {"INR" | "USD"} Currency
  * @typedef {{ id: string, name: string, label: string, path: string }} PaidFile
@@ -24,13 +22,6 @@ const ONE_CHAT_FILES = [{ id: "setup", name: "One-Chat-pack.zip", label: "The gu
 
 /** @type {Record<string, Product>} */
 export const CATALOGUE = {
-  "one-chat": {
-    name: "Run Your Company From One Chat",
-    minor: { USD: 1900, INR: 169900 },
-    sellable: false, // the film and the page are not approved yet
-    files: ONE_CHAT_FILES,
-    claudePrompt: "one-chat.zip inside the pack, in the one-chat folder",
-  },
   "ai-product": {
     name: "Build an AI Product Strangers Pay For",
     minor: { USD: 2500, INR: 229900 },
@@ -73,26 +64,27 @@ export const CATALOGUE = {
     name: "The All-in-One Business Pack",
     minor: { USD: 7900, INR: 719900 },
     sellable: false, // the zip still holds the old copies: rebuild it from the reviewed files, the ads guide last
-    // One zip: the guide, its files and the six products. The One Chat film is not in it.
+    // One zip: the guide, its files, the five products and the free One Chat folder.
     files: [{ id: "pack", name: "the-whole-business-pack.zip", label: "The whole pack", path: "business-pack/v1/the-whole-business-pack.zip" }],
     claudePrompt: "the zip, next to START HERE.html, and one in each product's folder",
   },
   "live-call": {
     name: "First Job Call",
     minor: { USD: 9900, INR: 899900 },
-    sellable: false, // it includes the one-chat files, which wait for the film
-    files: ONE_CHAT_FILES,
+    sellable: false, // the owner has not opened it, and its folder is not in the bucket yet
+    // The same folder anybody gets free on /one-chat (docs/one-chat-free.md).
+    files: [{ id: "setup", name: "one-chat.zip", label: "The starter setup", path: "one-chat/v1/one-chat.zip" }],
     // The unlisted booking in the owner's Socioverse store: free there, because it is paid here. Null would take the call off sale.
     booking: "https://www.socioverse.io/planet/anshulrastogi/book/live-setup-call",
   },
 };
 
 export const PACK = "business-pack";
-/** The six products sold on their own: what a pack upgrade can count. */
+/** The five products sold on their own: what a pack upgrade can count. One Chat is free since 28 Dec 2026, so it is not in the catalogue. */
 export const SINGLES = Object.keys(CATALOGUE).filter((id) => id !== PACK && id !== "live-call");
 
 /**
- * The pack for a buyer who owns some of the six (owner, 26 Dec 2026): its price less theirs. It is not in the catalogue because it has no
+ * The pack for a buyer who owns some of the five (owner, 26 Dec 2026): its price less theirs. It is not in the catalogue because it has no
  * price of its own and nobody can buy it without an order (upgrade.js). It is on sale exactly while the pack is.
  */
 export const PACK_UPGRADE = "pack-upgrade";

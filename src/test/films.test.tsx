@@ -8,21 +8,19 @@ import { BUNNY, BUYER_FILMS, FILMS, type BuyerFilm, type Film, type FilmId } fro
 import AiProduct from "@/pages/AiProduct";
 import ClaudeCampaigns from "@/pages/ClaudeCampaigns";
 import CommentToCustomer from "@/pages/CommentToCustomer";
-import OneChat from "@/pages/OneChat";
 import ReelFactory from "@/pages/ReelFactory";
 import ZeroTo50 from "@/pages/ZeroTo50";
 import { flushSiteEvents } from "@/tracking/siteEvents";
 import { startTracking, stopTracking } from "@/tracking/track";
 
 const PAGES: Record<FilmId, ComponentType> = {
-  "one-chat": OneChat,
   "ai-product": AiProduct,
   "reel-factory": ReelFactory,
   "comment-to-customer": CommentToCustomer,
   "zero-to-50": ZeroTo50,
   "ads-with-claude": ClaudeCampaigns,
 };
-const ids = Object.keys(PAGES).filter((id) => id !== "one-chat") as FilmId[];
+const ids = Object.keys(PAGES) as FilmId[];
 const real = { ...FILMS };
 const made = (id: string): Film => ({
   video: `${BUNNY}/${id}/play_720p.mp4`,

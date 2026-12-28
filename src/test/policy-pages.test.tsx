@@ -50,16 +50,19 @@ describe("the pages a buyer needs", () => {
     expect(config.redirects).toContainEqual({ source: "/shipping", destination: "/delivery", permanent: true });
   });
 
-  it("show all eight offers with both prices, and say payment is closed only while it is", () => {
+  it("show all seven offers with both prices, One Chat as free, and say payment is closed only while it is", () => {
     const text = textOf(Products);
     expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
-      [19, "Rs 1,699"], [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [19, "Rs 1,699"], [25, "Rs 2,299"], [79, "Rs 7,199"], [99, "Rs 8,999"],
+      [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [19, "Rs 1,699"], [25, "Rs 2,299"], [79, "Rs 7,199"], [99, "Rs 8,999"],
     ]);
     for (const p of PRODUCTS_FOR_SALE) {
       expect(text).toContain(p.name);
       expect(text).toContain(`$${p.price} or ${inrPrice(p)} in India`);
     }
-    show(Products);
+    const { container } = show(Products);
+    const free = container.querySelector("article#one-chat")!.textContent!;
+    expect(free).toContain("Free");
+    expect(free).not.toMatch(/\$\d|Rs \d|film/i);
     // What may have a checkout is decided and tested with the catalogue (pay-server.test.ts).
     const open = PRODUCTS_FOR_SALE.filter((p) => p.checkoutUrl).length;
     expect(screen.queryByText(/^buy /i)).toBeNull();
@@ -100,8 +103,9 @@ describe("the pages a buyer needs", () => {
     expect(text).not.toMatch(/\$99|Rs 8,999/);
     for (const name of [...singly.map((p) => p.name), "The Missing Pieces"]) expect(text).toContain(name);
     for (const page of [text, textOf(Products)]) {
-      expect(page).toContain("Bought one by one, the six products cost $122, or Rs 11,094 in India. The pack saves you $43, or Rs 3,895. That counts One Chat at its full price, which covers its film too. The pack leaves the film out.");
-      expect(page).toContain("The One Chat film is not in the pack.");
+      expect(page).toContain("Bought one by one, the five products cost $103, or Rs 9,395 in India. The pack saves you $24, or Rs 2,196.");
+      expect(page).toMatch(/free One Chat folder/);
+      expect(page).not.toMatch(/One Chat film/);
     }
     expect(text).toContain("within 24 hours of paying. Your access ends when you are refunded.");
     // "Operator" and "install" are SIGHT's words; the guide gets no value of its own, and nothing hurries the buyer.
@@ -136,7 +140,7 @@ describe("the pages a buyer needs", () => {
     const text = textOf(Privacy);
     for (const part of [
       "Emails after you buy. I may send you a few.",
-      "One of the six products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT.",
+      "One of the five products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT.",
       "The pack: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.",
       "The First Job Call: one about SIGHT, the day after your call.",
       "it can be five in total, and later than ten days after your first purchase",

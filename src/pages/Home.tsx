@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { CATALOG, LIVE_CALL, SIGHT_PRICE, SIGHT_URL, type CatalogEntry } from "@/lib/catalog";
+import { CATALOG, LISTED, LIVE_CALL, ONE_CHAT, SIGHT_PRICE, SIGHT_URL, type CatalogEntry } from "@/lib/catalog";
 import { SITE } from "@/lib/data";
 import { useReviews } from "@/lib/reviews";
 import { usePage } from "@/lib/usePage";
@@ -29,7 +29,7 @@ const Pages = ({ p, page, alt }: { p: CatalogEntry; page: string; alt: string })
   </div>
 );
 
-const Panel = ({ i, p, tone, children }: { i: number; p: CatalogEntry; tone: string; children: ReactNode }) => (
+const Panel = ({ i, p, tone, children }: { i: number; p: (typeof LISTED)[number]; tone: string; children: ReactNode }) => (
   <li style={{ "--i": i } as CSSProperties} className="pb-4 md:pb-6">
     <Link to={p.path} className={`panel group grid min-h-[34rem] shadow-[0_-14px_40px_-24px_rgb(0_0_0/0.55)] md:min-h-[33rem] md:grid-cols-2 ${tone}`}>
       <div className="flex flex-col items-start p-7 sm:p-10 lg:p-14">
@@ -46,17 +46,17 @@ const Panel = ({ i, p, tone, children }: { i: number; p: CatalogEntry; tone: str
 );
 
 const Offers = () => {
-  const { "one-chat": lead, "ai-product": ai, "reel-factory": reel, "comment-to-customer": comment, "zero-to-50": search, "ads-with-claude": ads } = CATALOG;
+  const { "ai-product": ai, "reel-factory": reel, "comment-to-customer": comment, "zero-to-50": search, "ads-with-claude": ads } = CATALOG;
   return (
     <section id="products" className="wrap pb-24 md:pb-36">
       <h2 className="t-title max-w-[16ch]">Take the part you need.</h2>
-      <p className="t-lead mt-5">Each one comes from something I built or run. One price, paid once.</p>
+      <p className="t-lead mt-5">Each one comes from something I built or run. One Chat is free. The others have one price, paid once.</p>
       <ul className="stack mt-10 md:mt-14">
-        <Panel i={0} p={lead} tone="on-amber">
+        <Panel i={0} p={ONE_CHAT} tone="on-amber">
           <Rise className="h-full">
             <div className="tray h-full">
               <div className="shot h-full min-h-[14rem]">
-                <img src={lead.image.src} alt={lead.image.alt} width={1600} height={900} loading="lazy" decoding="async" className="transition-transform duration-1000 [transition-timing-function:var(--ease)] group-hover:scale-105" />
+                <img src={ONE_CHAT.image.src} alt={ONE_CHAT.image.alt} width={1600} height={900} loading="lazy" decoding="async" className="transition-transform duration-1000 [transition-timing-function:var(--ease)] group-hover:scale-105" />
               </div>
             </div>
           </Rise>
@@ -84,7 +84,7 @@ const Offers = () => {
           <p className="font-display text-4xl font-semibold tabular-nums">{priceOf("live-call")}</p>
           <h3 className="t-name mt-5">Do it with me, live</h3>
           <p className="mb-8 mt-3 leading-relaxed text-foreground/80">
-            The First Job Call: one hour by video. We get one job working in your own Claude app, a small starter setup with your company in it. It works whenever you open it and ask. Run Your Company From One Chat is included.
+            The First Job Call: one hour by video. We get one job working in your own Claude app, a small starter setup with your company in it. It works whenever you open it and ask. The free One Chat folder is included.
           </p>
           <span className="btn btn-line mt-auto">
             See the call <BtnArrow />

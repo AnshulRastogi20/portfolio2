@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
-import { PACK_NO_FILM } from "@/lib/catalog";
 import { openOrder, upgradeFrom, useBuyAddress, useCheckout, useOffers, usePackOffer } from "@/lib/checkout";
 import { PACK_UPGRADE, PRODUCTS_FOR_SALE, type OrderId, type ProductForSale } from "@/lib/productsForSale";
 import { refundLine, UPGRADE_REFUND } from "@/lib/saleTerms";
@@ -52,7 +51,7 @@ const Upgrade = () => {
       from={from}
     >
       <p className="mt-3 text-muted-foreground">
-        {UPGRADE_REFUND} {PACK_NO_FILM}
+        {UPGRADE_REFUND}
       </p>
     </Checkout>
   );

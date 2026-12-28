@@ -1,8 +1,8 @@
 # Sales films on the product pages
 
-Each of the six products can have one sales film (VSL) at the top of its page: beside the buy button on a laptop, right under it on a phone. The list is `FILMS` in `src/lib/films.ts`. **`null` means no film, and the page is exactly what it was without this feature.** All six are `null` on 26 December 2026: no film has been made yet.
+Each of the five products can have one sales film (VSL) at the top of its page: beside the buy button on a laptop, right under it on a phone. The list is `FILMS` in `src/lib/films.ts`. **`null` means no film, and the page is exactly what it was without this feature.** All are `null` on 26 December 2026: no film has been made yet.
 
-These films are free to watch and also go on the owner's YouTube. The paid film inside One Chat is another thing: it never goes here (`waitsForFilm`, [checkout.md](checkout.md)).
+These films are free to watch and also go on the owner's YouTube. One Chat is free since 28 December 2026 and has no film: the film of one day was stopped.
 
 ## Adding a finished film
 
@@ -25,8 +25,6 @@ Then, for each film, one change:
 ```
 
 `npm test` fails when the address is not Bunny's, a file is missing or the chapters are out of order. `chapters: []` shows no list. After the deploy, press Watch on the live page: Bunny does not play on localhost. The privacy page names Bunny by itself as soon as one film is in the list.
-
-On `/one-chat` the film takes the place of the opening photo. While `waitsForFilm` is set, that page also says "The film is not finished yet", which means the paid film; read the two together before adding the sales film there.
 
 ## The film about SIGHT on the order page
 

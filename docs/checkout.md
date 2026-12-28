@@ -1,10 +1,9 @@
 # Checkout and delivery
 
-Razorpay (the Up N Running account) on this site, for eight products. The owner decided five on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. Buyers see `live-call` as **First Job Call** (25 December); the id stays. Nothing is on sale until its switch is turned on, see "Putting a product on sale".
+Razorpay (the Up N Running account) on this site, for seven products. The owner decided the first ones on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. **One Chat is free since 28 December 2026** ([one-chat-free.md](one-chat-free.md)) and its film was stopped, so it is not in the catalogue, in a total or in an upgrade. Buyers see `live-call` as **First Job Call** (25 December); the id stays. Nothing is on sale until its switch is turned on, see "Putting a product on sale".
 
 | Id | Dollars | Rupees, GST inside |
 |---|---|---|
-| `one-chat` | 19 | 1,699 |
 | `ai-product` | 25 | 2,299 |
 | `reel-factory` | 19 | 1,699 |
 | `comment-to-customer` | 15 | 1,399 |
@@ -15,7 +14,7 @@ Razorpay (the Up N Running account) on this site, for eight products. The owner 
 
 The dollar prices of `zero-to-50` and `ads-with-claude` came with the brief for their pages (25 December 2026). Sight set their rupee prices to match his other products at the same dollar price; the owner did not pick those one by one.
 
-**The pack** (The All-in-One Business Pack) is the six downloads and the guide The Missing Pieces, in one zip. The owner asked for about 35% off the single prices (25 December 2026): $122 and Rs 11,094 become $79 and Rs 7,199. It was $59 and Rs 5,299 while it held four. The One Chat film is never in it, but the One Chat guide is. The saving on its page is worked out from the single prices (`src/lib/catalog.ts`).
+**The pack** (The All-in-One Business Pack) is the five downloads, the free One Chat folder and the guide The Missing Pieces, in one zip, at $79 and Rs 7,199. The owner set that price on 25 December 2026 as about 35% off, when One Chat was still sold. Without it the five cost $103 and Rs 9,395, so the pack saves $24 and Rs 2,196 (about 23%). He decides the pack's price again after the new $99 product. The saving on its page is worked out from the single prices (`src/lib/catalog.ts`).
 
 ## The reviewed files
 
@@ -23,13 +22,13 @@ Reviewed page by page; this list is the final review of 27 December 2026. Nothin
 
 | Product | File | Holds | sha256 starts with |
 |---|---|---|---|
-| `one-chat`, `live-call` | `One-Chat-pack.zip` | The guide (30 pages), `one-chat.zip` (the setup folder), the test record (2 pages). The film is still missing | `9fdef81f87a5d7a2` |
+| `live-call` | `one-chat.zip` | The setup folder, the same file that is free on `/one-chat` | `7b23c91426e9a71a` |
 | `ai-product` | `Build-an-AI-Product-pack.zip` | The guide (47 pages), the long version (44), START-HERE, the five files, a filled-in example of them, the source table, the Claude Code prompt | `68c29d85602c5979` |
 | `reel-factory` | `Reel-Factory.pdf` | The guide (32 pages) | `4202a71e6d60d30f` |
 | `reel-factory` | `reel-factory.zip` | The kit, with two example scripts and the Claude Code prompt | `056687fbe1793d39` |
 | `comment-to-customer` | `Comment-to-Customer-pack.zip` | The guide (52 pages), the long version (40), START-HERE, the rewrite prompt, the ten flows, the source table, two test records, the launch checklist, the weekly sheet, the Claude Code prompt | `82d2a502a23993c0` |
 | `zero-to-50` | `Zero-to-50-Clicks-a-Day-pack.zip` | The guide (42 pages), the source table, the six files, the Claude Code prompt | `e21ee0a28e537702` |
-| `business-pack` | `the-whole-business-pack.zip` | Must be rebuilt: it holds the old copies. The Missing Pieces inside it is reviewed: the guide (41 pages), the long version (42), five files, a filled-in example, the Claude Code prompt | none yet |
+| `business-pack` | `the-whole-business-pack.zip` | Must be rebuilt: it holds the old copies, and its guide still counts six products and names the One Chat film. The Missing Pieces inside it is reviewed: the guide (41 pages), the long version (42), five files, a filled-in example, the Claude Code prompt | none yet |
 
 **`ads-with-claude` waits for one test:** the build step has never run on a real Meta account, only on a stand-in. Its new zip (`How-I-Run-My-Ads-With-Claude-pack.zip`, `f2b1177a0abf99cc` before that test) has a 98-page guide and eight numbered files. Its catalogue entry and page are untouched and still describe the old one. When the test is done:
 
@@ -44,13 +43,13 @@ Reviewed page by page; this list is the final review of 27 December 2026. Nothin
 
 ## The pack for buyers of single products (`pack-upgrade`)
 
-The owner, 26 December 2026: whoever bought any of the six single products is offered the pack right after paying, and pays only the rest. **On sale exactly while `business-pack` is**; it has no switch of its own.
+The owner, 26 December 2026: whoever bought any of the single products (five since One Chat is free) is offered the pack right after paying, and pays only the rest. **On sale exactly while `business-pack` is**; it has no switch of its own.
 
 - **Price:** the pack's price less the list prices of the products they own, in the currency of the order whose link they hold. A $15 product gives $64, $19 gives $60, $25 gives $54, a $19 and a $25 one $35. In India Rs 5,800, 5,500, 4,900 and 3,201. Never under **$15 / Rs 1,399** (`UPGRADE_FLOOR`), because the guide comes only in the pack. Sight set that floor and the owner has not confirmed it yet: ask before the pack goes on sale. With it, somebody who owns more than $64 of products pays a little over the pack's price in all. Nothing is typed: `upgradeMinor` in `server/pay/catalogue.js` works it out, and the CRM accepts exactly the prices the same list can give. Change prices and floor in both repos together.
 - **What counts:** `server/pay/upgrade.js` asks the CRM (`soa_upgrade_basis`, below) for the buyer's other purchases under the payment's email address, then asks Razorpay whether each is still paid. Each product counts once. **Other purchases count only when the page was opened from the buyer's email.** That link has a second key, `m` (hex HMAC-SHA256 of `soa-mail|<product>|<payment id>` under the Razorpay key secret), which the page after paying does not have. Nobody checks the address typed at payment, so without `m` a stranger could learn or use up another buyer's purchases. Right after paying, or without an address, only the order in the link counts, and the offer says how to get the rest off. So a buyer who owns a pack and buys a single product sees an offer there until they open the email. The page says how many products count, never which.
 - **No offer** for a buyer who holds a pack, for a pack, call or upgrade order, for a purchase an earlier upgrade counted (also a refunded upgrade), or while the CRM or Razorpay does not answer. The files show first and never wait for it.
 - **Once per purchase:** all orders of one upgrade have the receipt `soa-up-<oldest payment it counts>`. A paid one ends the offer at once, and an open one is used again, so two windows normally share one order. They get two when they count other purchases or answered differently about tracking. If both are paid, the CRM opens the incident "A pack upgrade was paid twice" and names the one to refund.
-- **The order** carries the note `offer: soa-pack-upgrade` and `upgrade_of: one-chat:pay_x,zero-to-50:pay_y`. `verify` works the price out again from that note.
+- **The order** carries the note `offer: soa-pack-upgrade` and `upgrade_of: reel-factory:pay_x,zero-to-50:pay_y`. `verify` works the price out again from that note.
 - **The checkout** is `/buy/pack-upgrade`. The order link reaches it through the browser's storage, never through the address, which the trackers read.
 
 **Refunds**
@@ -60,7 +59,7 @@ The owner, 26 December 2026: whoever bought any of the six single products is of
 | The upgrade, within 24 hours of its own payment | Only the pack | Nothing more. The earlier purchases stay open |
 | A product that lowered the upgrade's price | That product, and the pack at once ("This pack is closed") | Refund the upgrade too, in Razorpay. The CRM opens the incident "Refund the pack upgrade too" and closes it after that refund |
 
-They go together because the other way round somebody could buy all six, upgrade for $15, refund the six and keep them all in the pack. The upgrade is always bought later, so its own 24 hours are still open whenever theirs are. A part refund closes nothing.
+They go together because the other way round somebody could buy all five, upgrade for $15, refund the five and keep them all in the pack. The upgrade is always bought later, so its own 24 hours are still open whenever theirs are. A part refund closes nothing.
 
 ## A sale
 
@@ -90,7 +89,7 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 | `offer` | `soa-<product id>`, the note on the order |
 | `event_id`, `landing_path`, `utm_*`, `ad_id`, `adset_id`, `campaign_id`, `fbclid`, `fbp`, `fbc` | the notes on the order, each only when known |
 
-- **Tell products apart by the order's `offer` note, never by price.** `one-chat`, `reel-factory` and the agency's `copy-my-ai-setup` all cost 1900 USD cents on the same account. The hourly catch-up's `listCapturedPayments` picks the offer by price today, so it must be changed for these.
+- **Tell products apart by the order's `offer` note, never by price.** `reel-factory`, `zero-to-50` and the agency's `copy-my-ai-setup` all cost 1900 USD cents on the same account. The hourly catch-up's `listCapturedPayments` picks the offer by price today, so it must be changed for these.
 - **Meta:** the Purchase goes to dataset 1824206505534137, only when the order carries `fbp`, `fbc` or `fbclid`. The site adds those only while the visitor's tracking is on.
 - **The link in the email:** `https://www.sightofanshul.com/order?o=<product>&p=<payment id>&k=<key>`, where the key is the hex HMAC-SHA256 of `soa-order|<product>|<payment id>` under the Razorpay key secret.
 - **A pack upgrade** has `product_id: "pack-upgrade"` and the note `upgrade_of`; the CRM keeps the payment ids in it. It is one Purchase with what was really paid, and moves the buyer to the pack's follow-up emails ([below](#the-emails-after-a-sale)).
@@ -104,7 +103,7 @@ The owner, 26 December 2026: the free call is pitched once people know us and ha
 
 | They bought | Main offer | After it |
 |---|---|---|
-| One of the six products | The pack, at their price | The First Job Call, small |
+| One of the five products | The pack, at their price | The First Job Call, small |
 | The pack, or the upgrade | The First Job Call | SIGHT: the film or the text, and the free 15-minute call |
 | The First Job Call | Their booking | SIGHT, the same |
 
@@ -116,7 +115,7 @@ They come from the CRM (repo upnrunning-crm: `growth-intake/upsell.ts`, words in
 
 | They bought | Emails, counted from the payment |
 |---|---|
-| One of the six products | Up to four: getting started (day 1), the pack at their price (day 3), the First Job Call (day 6), SIGHT (day 10) |
+| One of the five products | Up to four: getting started (day 1), the pack at their price (day 3), the First Job Call (day 6), SIGHT (day 10) |
 | The pack, or the upgrade | Up to three: getting started with the pack (day 1), the First Job Call (day 6), SIGHT (day 10) |
 | The First Job Call | One: SIGHT, a day after the call has ended. Nothing until a call is booked |
 
@@ -147,8 +146,8 @@ All of these, then one change that sets both switches:
 
 1. The owner has accepted the files. **This repo is public: files go to the private bucket `paid-products`**, at the paths in the catalogue, never into git. A new version gets a new folder (`v2`), so old links keep working through the catalogue. Where the catalogue has `claudePrompt`, open the final file and see that the prompt is in it (`PASTE-INTO-CLAUDE-CODE.md`; in the ads guide it is `5-audit-prompt.md`): the page lists it.
 2. The CRM half is live, so the buyer gets the email that `/delivery` promises.
-3. For `live-call` and `one-chat`: the film is in the download, and `waitsForFilm` is removed in `src/lib/productsForSale.ts`. The call's hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
-4. For `business-pack`: the owner has accepted the guide and all six products, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
+3. For `live-call`: `one-chat.zip` is in the bucket. The call waits for no film. Its hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
+4. For `business-pack`: the owner has accepted the guide and all five products, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
 5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout. The same goes for the emails after a sale: the UK and EU also want a chance to refuse them while buying, which the payment window does not offer yet.
 6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. With the pack on sale the upgrade is too, so the CRM must also know `pack-upgrade` (its migration `growth_pack_upgrade`). It refuses a payment it does not know. Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
 7. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.

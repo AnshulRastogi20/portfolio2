@@ -7,7 +7,7 @@ import { countable, razorpay } from "./services.js";
  * What the holder of an order link pays for the pack, or null when there is no offer. The only place the upgrade's price is decided, for the
  * page and for the order alike. There is an offer only
  *   - while the pack is on sale (always in the test shop);
- *   - for a paid, unrefunded order of one of the six single products that no upgrade has counted before;
+ *   - for a paid, unrefunded order of one of the five single products that no upgrade has counted before;
  *   - for a buyer who holds no pack.
  * The CRM knows what else the payment's email address bought, and says so only for a link opened from that mailbox (countable in services.js);
  * otherwise this order counts alone. Razorpay is asked again about every one of those payments, because the CRM

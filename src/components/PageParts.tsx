@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Check, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { BUSINESS_PACK, CATALOG, PACK_NO_FILM, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
+import { BUSINESS_PACK, LISTED, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
 import { FILMS, type FilmId } from "@/lib/films";
 import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
 import { DOWNLOAD_REFUND } from "@/lib/saleTerms";
@@ -44,12 +44,6 @@ export const Price = ({ id, className = "text-5xl md:text-6xl" }: { id: ProductI
     <span className="mt-2 block text-sm text-muted-foreground">or {inrPrice(productForSale(id))} in India</span>
   </p>
 );
-
-/** Said beside the price of everything that includes the film, until the film exists. */
-export const FilmNote = ({ id }: { id: ProductId }) =>
-  productForSale(id).waitsForFilm ? (
-    <p className="mt-4 text-sm text-muted-foreground">{id === "live-call" ? "It includes my film of one day, and the film is not finished yet. Calls open when it is." : "The film is not finished yet. It goes on sale when it is."}</p>
-  ) : null;
 
 /** Price and button for the first screen of a product page. */
 export const FirstBuy = ({ id }: { id: ProductId }) => (
@@ -161,7 +155,7 @@ export const OtherProducts = ({ not }: { not: ProductId }) => (
     <div className="wrap band">
       <h2 className="t-title">The other parts</h2>
       <ul className="mt-10 grid gap-4 md:mt-14 md:grid-cols-3">
-        {[...Object.values(CATALOG), { ...BUSINESS_PACK, line: `${BUSINESS_PACK.line} ${PACK_NO_FILM}` }]
+        {[...LISTED, BUSINESS_PACK]
           .filter((p) => p.id !== not)
           .map((p) => (
             <li key={p.id}>
@@ -186,15 +180,15 @@ const ROWS: [string, string, string][] = [
   ["What it touches", "Nothing outside its folder. You paste things in, and you send what goes out", "The one or two tools its jobs need. It asks for your yes from your phone"],
   ["Where it lives", "On your computer", "On your company's own server"],
   ["Who sets it up", "You, or the two of us on the $99 call", "I install it for you"],
-  ["Price", "$19, or $99 with me on a call", `${SIGHT_PRICE.line} ${SIGHT_PRICE.terms} ${SIGHT_PRICE.founding}`],
+  ["Price", "Free, or $99 with me on a call", `${SIGHT_PRICE.line} ${SIGHT_PRICE.terms} ${SIGHT_PRICE.founding}`],
 ];
 
-/** The $19 setup and SIGHT next to each other, because people mix them up. The film shows SIGHT. */
+/** The free setup and SIGHT next to each other, because people mix them up. */
 export const SetupOrSight = () => (
   <section className="wrap band">
     <h2 className="t-title max-w-[20ch]">The starter setup, and the full system.</h2>
     <p className="t-lead mt-5">
-      The system you see at work in my film is SIGHT. The $19 setup is a small starter version of how I work with it. They are two different things.
+      The system I run my companies on is SIGHT. The starter setup is a small, free version of how I work with it. They are two different things.
     </p>
     <div className="mt-10 grid gap-4 md:mt-14 md:grid-cols-2">
       {([1, 2] as const).map((col) => (

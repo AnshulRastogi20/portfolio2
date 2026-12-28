@@ -34,9 +34,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
     const json = (b: unknown, status = 200) => Promise.resolve(Response.json(b, { status }));
-    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "one-chat": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true } } });
-    if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "Run Your Company From One Chat" });
-    if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=one-chat&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
+    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "reel-factory": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true } } });
+    if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "The Reel Factory" });
+    if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=reel-factory&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
     if (url.startsWith("/api/pay/access")) return json(access.body, access.status);
     if (url.startsWith("/api/pay/upgrade")) return json(upgrade.body, upgrade.status);
     return json({});
@@ -49,7 +49,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function open(path: string, sold: string[] = ["one-chat"]) {
+async function open(path: string, sold: string[] = ["reel-factory"]) {
   vi.doMock("@/lib/productsForSale", async (original) => {
     const real = await original<typeof import("@/lib/productsForSale")>();
     const list = real.PRODUCTS_FOR_SALE.map((p) => ({ ...p, checkoutUrl: sold.includes(p.id) ? `/buy/${p.id}` : null }));
@@ -66,7 +66,7 @@ async function open(path: string, sold: string[] = ["one-chat"]) {
         <Routes>
           <Route path="/buy/:id" element={<Buy />} />
           <Route path="/order" element={<Order />} />
-          <Route path="*" element={<><Price product="one-chat" /><BuyLink product="one-chat">Get it</BuyLink></>} />
+          <Route path="*" element={<><Price product="reel-factory" /><BuyLink product="reel-factory">Get it</BuyLink></>} />
         </Routes>
       </MemoryRouter>,
     );
@@ -78,7 +78,7 @@ const click = async (name: string) => act(async () => void fireEvent.click(scree
 
 describe("the buy button", () => {
   it("opens the window on the page, UPI apps first in India, with the price shown", async () => {
-    await open("/one-chat");
+    await open("/reel-factory");
     expect(screen.getByText("Rs 1,699")).toBeVisible();
     await click("Get it");
     await waitFor(() => expect(windows).toHaveLength(1));
@@ -87,7 +87,7 @@ describe("the buy button", () => {
     expect(display.sequence).toEqual(["block.upi_apps"]);
     expect(display.blocks.upi_apps.instruments[0]).toMatchObject({ method: "upi", flows: ["intent", "qr"] });
     const { body } = calls.find((c) => c.url === "/api/pay/order")!;
-    expect(body).toMatchObject({ product: "one-chat", landing_path: "/one-chat" });
+    expect(body).toMatchObject({ product: "reel-factory", landing_path: "/reel-factory" });
     expect(Object.keys(body!)).not.toContain("amount");
   });
 
@@ -105,7 +105,7 @@ describe("the buy button", () => {
 
   it("ties the visit to its order in the site's own count, only while tracking is on", async () => {
     const counted = () => calls.filter((c) => c.url.includes("/rest/v1/site_events")).flatMap((c) => c.body as unknown as Rec[]);
-    await open("/one-chat");
+    await open("/reel-factory");
     const { startTracking, stopTracking } = await import("@/tracking/track");
     const { flushSiteEvents } = await import("@/tracking/siteEvents");
     await click("Get it");
@@ -119,13 +119,13 @@ describe("the buy button", () => {
     await waitFor(() => expect(windows).toHaveLength(2));
     flushSiteEvents();
     stopTracking();
-    expect(counted()).toMatchObject([{ event: "order_made", path: "/one-chat", props: { product: "one-chat", order: "order_1", currency: "INR" } }]);
+    expect(counted()).toMatchObject([{ event: "order_made", path: "/reel-factory", props: { product: "reel-factory", order: "order_1", currency: "INR" } }]);
     expect(counted()[0].visit_id).toBeTruthy();
   });
 
   it("shows cards first abroad", async () => {
     currency = "USD";
-    await open("/one-chat");
+    await open("/reel-factory");
     expect(screen.getByText("$19")).toBeVisible();
     await click("Get it");
     await waitFor(() => expect(windows).toHaveLength(1));
@@ -134,21 +134,21 @@ describe("the buy button", () => {
 
   it("is there for everything in the test shop, on sale or not", async () => {
     testShop = true;
-    await open("/one-chat", []);
+    await open("/reel-factory", []);
     await click("Get it");
     await waitFor(() => expect(windows).toHaveLength(1));
     cleanup();
     vi.resetModules();
-    await open("/buy/one-chat", []);
+    await open("/buy/reel-factory", []);
     expect(await screen.findByRole("button", { name: /Pay/ })).toBeVisible();
   });
 
   it("is not there for a product that cannot be delivered, and its page says so", async () => {
-    await open("/one-chat", []);
+    await open("/reel-factory", []);
     expect(screen.queryByText("Get it")).toBeNull();
     cleanup();
     vi.resetModules();
-    await open("/buy/one-chat", []);
+    await open("/buy/reel-factory", []);
     expect(await screen.findByText("This is not on sale yet.")).toBeVisible();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText(/within 24 hours of paying. Your access ends when you are refunded/)).toBeVisible();
@@ -158,7 +158,7 @@ describe("the buy button", () => {
 describe("a payment", () => {
   it("that cannot be confirmed is checked again, never paid again", async () => {
     verified = false;
-    await open("/buy/one-chat");
+    await open("/buy/reel-factory");
     await act(async () => void fireEvent.click(await screen.findByRole("button", { name: /Pay/ })));
     await waitFor(() => expect(windows).toHaveLength(1));
     await act(async () => windows[0].handler(paid));
@@ -172,8 +172,8 @@ describe("a payment", () => {
   });
 
   it("that is confirmed is kept, so the page offers the order next time", async () => {
-    localStorage.setItem("soa.order.one-chat", JSON.stringify({ r: paid, order: "/order?o=one-chat&p=pay_1&k=abc" }));
-    await open("/buy/one-chat");
+    localStorage.setItem("soa.order.reel-factory", JSON.stringify({ r: paid, order: "/order?o=reel-factory&p=pay_1&k=abc" }));
+    await open("/buy/reel-factory");
     expect(screen.getByText("Open my order")).toBeVisible();
     await click("Buy it again");
     expect(await screen.findByRole("button", { name: /Pay/ })).toBeVisible();
@@ -181,7 +181,7 @@ describe("a payment", () => {
 });
 
 describe("the checkout of a pack upgrade", () => {
-  const FROM = "o=one-chat&p=pay_1&k=abc";
+  const FROM = "o=reel-factory&p=pay_1&k=abc";
 
   it("shows this buyer's price and sends their order link, never a price", async () => {
     localStorage.setItem("soa.upgrade", FROM);
@@ -190,7 +190,6 @@ describe("the checkout of a pack upgrade", () => {
     const button = await screen.findByRole("button", { name: "Pay $60" });
     expect(calls.find((c) => c.url.startsWith("/api/pay/upgrade"))!.url).toBe(`/api/pay/upgrade?${FROM}`);
     expect(screen.getByText(/closes only the pack/)).toBeVisible();
-    expect(screen.getByText(/The One Chat film is not in the pack/)).toBeVisible();
     await act(async () => void fireEvent.click(button));
     await waitFor(() => expect(windows).toHaveLength(1));
     const { body } = calls.find((c) => c.url === "/api/pay/order")!;
@@ -214,30 +213,30 @@ describe("the checkout of a pack upgrade", () => {
 });
 
 describe("the buyer's page", () => {
-  const files = [{ id: "setup", label: "The setup folder", name: "one-chat.zip" }];
+  const files = [{ id: "setup", label: "The setup folder", name: "reel-factory.zip" }];
 
 const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
   const order = (product: string, name = product) => ({ status: 200, body: { state: "open", product, name, files, booking: null, ref: "abc123def456" } });
   const SIXTY = { price: "$60", pack: "$79", singles: "$19", least: false, count: 1, usd: 60, mailbox: false };
 
   it("gives a single product's buyer the files, then the pack, then the call as a small second option, and no SIGHT", async () => {
-    access = order("one-chat");
+    access = order("reel-factory");
     upgrade.body = { offer: SIXTY };
-    await open("/order?o=one-chat&p=pay_1&k=abc", ["one-chat", "live-call", "business-pack"]);
+    await open("/order?o=reel-factory&p=pay_1&k=abc", ["reel-factory", "live-call", "business-pack"]);
     const link = await screen.findByRole("link", { name: /The setup folder/ });
-    expect(link.getAttribute("href")).toBe("/api/pay/download?o=one-chat&p=pay_1&k=abc&f=setup");
+    expect(link.getAttribute("href")).toBe("/api/pay/download?o=reel-factory&p=pay_1&k=abc&f=setup");
     const pack = await screen.findByRole("link", { name: "Get the pack for $60" });
     const call = screen.getByRole("link", { name: /Book the call/ });
     expect([after(link, pack), after(pack, call)]).toEqual([true, true]);
     expect([pack.className.includes("btn-main"), call.className.includes("btn-main")]).toEqual([true, false]);
     const words = pack.closest(".panel")!.textContent!;
-    for (const part of [/for \$60 more/, /other five products and The Missing Pieces/, /costs \$79. Your product cost \$19/, /The One Chat film is not in the pack. You keep yours/, /24 hours from this payment/, /closes only the pack/]) expect(words).toMatch(part);
+    for (const part of [/for \$60 more/, /other four products and The Missing Pieces/, /costs \$79. Your product cost \$19/, /24 hours from this payment/, /closes only the pack/]) expect(words).toMatch(part);
     expect(words).toMatch(/Bought another product before, with the same email address\? Open this page from the link in your email/);
     expect(words).not.toMatch(/install|operator|hurry|only today|[\u2013\u2014]/i);
     expect(document.querySelector('a[href*="sight/call"]')).toBeNull();
     // This page's address opens the files: the payment window must not open here, and the address goes to the checkout only through storage.
     expect(pack.getAttribute("href")).toBe("/buy/pack-upgrade");
-    expect(localStorage.getItem("soa.upgrade")).toBe("o=one-chat&p=pay_1&k=abc");
+    expect(localStorage.getItem("soa.upgrade")).toBe("o=reel-factory&p=pay_1&k=abc");
     await act(async () => void fireEvent.click(call));
     expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
     expect(windows).toEqual([]);
@@ -249,7 +248,7 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     const single = `I may also send you up to four emails over about ten days: ${start}one about The All-in-One Business Pack, ${rest} If you buy the pack later, its own emails take over from there. Every one has a link that stops them.`;
     const pack = `I may also send you up to three emails over about ten days: ${start}${rest} Every one has a link that stops them.`;
     const call = "I may also send you one email about SIGHT, the day after your call. It has a link that stops these emails.";
-    const singles = ["one-chat", "ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
+    const singles = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
     for (const [id, line] of [...singles.map((s) => [s, single]), ["business-pack", pack], ["pack-upgrade", pack], ["live-call", call]]) {
       access = order(id);
       await open(`/order?o=${id}&p=pay_1&k=abc`, []);
@@ -264,19 +263,18 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     upgrade.body = { offer: { price: "Rs 3,201", pack: "Rs 7,199", singles: "Rs 3,998", least: false, count: 2, usd: 35, mailbox: true } };
     await open("/order?o=zero-to-50&p=pay_1&k=abc", []);
     const words = (await screen.findByRole("link", { name: "Get the pack for Rs 3,201" })).closest(".panel")!.textContent!;
-    expect(words).toMatch(/the four products you don't have, and The Missing Pieces/);
+    expect(words).toMatch(/the three products you don't have, and The Missing Pieces/);
     expect(words).toMatch(/Your 2 products cost Rs 3,998/);
     expect(words).not.toMatch(/Bought another product before/);
-    expect(words).toMatch(/The One Chat film is not in the pack/);
-    expect(words).not.toMatch(/You keep yours/);
+    expect(words).not.toMatch(/One Chat|film/);
     cleanup();
     vi.resetModules();
-    upgrade.body = { offer: { price: "$15", pack: "$79", singles: "$122", least: true, count: 6, usd: 15 } };
+    upgrade.body = { offer: { price: "$15", pack: "$79", singles: "$103", least: true, count: 5, usd: 15 } };
     await open("/order?o=zero-to-50&p=pay_1&k=abc", []);
     const least = (await screen.findByRole("link", { name: "Get the pack for $15" })).closest(".panel")!.textContent!;
     expect(least).toMatch(/You get The Missing Pieces/);
     expect(least).toMatch(/With what you already own, you pay \$15/);
-    expect(least).not.toContain("$122");
+    expect(least).not.toContain("$103");
   });
 
   it("shows no trace of the pack without an offer, or when it could not be worked out, and the files are there all the same", async () => {
@@ -339,7 +337,7 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
 
   it("is closed after a refund and for a broken link", async () => {
     access = { status: 403, body: { state: "refunded" } };
-    await open("/order?o=one-chat&p=pay_1&k=abc");
+    await open("/order?o=reel-factory&p=pay_1&k=abc");
     expect(await screen.findByText("This order was refunded.")).toBeVisible();
     expect(screen.queryByText(/SIGHT/)).toBeNull();
     expect(screen.queryByRole("link", { name: /Download/ })).toBeNull();
@@ -352,6 +350,6 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
 
   it("is private to the trackers", async () => {
     const { isPrivatePath } = await import("@/tracking/config");
-    expect([isPrivatePath("/order"), isPrivatePath("/unsubscribe"), isPrivatePath("/orders-of-magnitude"), isPrivatePath("/buy/one-chat")]).toEqual([true, true, false, false]);
+    expect([isPrivatePath("/order"), isPrivatePath("/unsubscribe"), isPrivatePath("/orders-of-magnitude"), isPrivatePath("/buy/reel-factory")]).toEqual([true, true, false, false]);
   });
 });

@@ -11,7 +11,7 @@ const RefundPolicy = () => (
         files and delete them.
       </p>
       <p>
-        This covers Run Your Company From One Chat, Build an AI Product Strangers Pay For, The Reel Factory, Comment to
+        This covers Build an AI Product Strangers Pay For, The Reel Factory, Comment to
         Customer, Zero to 50 Clicks a Day, How I Run My Ads With Claude and The All-in-One Business Pack. The pack is one purchase, so it is refunded as a whole.
       </p>
       {productForSale("business-pack").checkoutUrl && (
@@ -31,7 +31,7 @@ const RefundPolicy = () => (
       </ol>
       <p>If we don't get there on the call, the follow-up call to finish it is free.</p>
       <p>
-        The call includes Run Your Company From One Chat. If the call is refunded, your access to that ends too, and it
+        The call includes the One Chat folder, which is free for everyone. If the call is refunded, your order page closes, and the call
         no longer counts towards the price of SIGHT.
       </p>
     </PolicySection>
