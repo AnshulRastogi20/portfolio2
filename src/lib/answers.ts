@@ -59,7 +59,7 @@ export const ANSWERS: Record<string, Answer> = {
   "/ads-with-claude": {
     question: "How do I find out what is wrong with my Facebook ads?",
     answer:
-      "Start with money, not clicks. Take what last week's orders left you after costs, and subtract what the ads cost. If that is a loss, compare the week with the 30 days before, step by step, from view to sale. Fix the step that got worse the most, and only that one.",
+      "Start with money, not clicks. Take what last week's orders left you after costs, and subtract what the ads cost. If that is a loss, compare the week with the month before, step by step, from view to sale. Fix the step that got worse the most, and only that one.",
     next: { label: "Your first hour with the kit", to: "#order" },
   },
   "/live-call": {

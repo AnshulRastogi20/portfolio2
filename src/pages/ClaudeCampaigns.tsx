@@ -22,7 +22,7 @@ const PAGES: BookPage[] = [
 
 const ORDER: [string, string][] = [
   ["What one sale leaves you", "Your price, minus tax, making it, sending it and the payment fee. The sheet does the sum."],
-  ["Your numbers", "The last 7 full days and the 30 days before, from your own orders and from Ads Manager. Leave out what you don't know."],
+  ["Your numbers", "The last 7 full days and the month before, from your own orders and from Ads Manager. Leave out what you don't know."],
   ["The check", "Give the rules and your numbers to Claude, or do it by hand. You don't connect your ad account."],
   ["One repair", "Open the one sheet that fits. Everything else stays as it is."],
   ["Your stop amount", "What you can lose from today and still be fine. You write it down before you change anything."],
