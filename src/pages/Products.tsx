@@ -15,7 +15,7 @@ const CHOOSE: [string, string][] = [
   ["I should be posting, but I don't film or edit", "reel-factory"],
   ["My reels get comments, not customers", "comment-to-customer"],
   ["I have a site, and Google sends nobody to it", "zero-to-50"],
-  ["I want to run my own Meta ads, with Claude doing the reading", "ads-with-claude"],
+  ["My ads run, and I can't tell if they earn", "ads-with-claude"],
   ["I want all of them, and the steps in between", "business-pack"],
   ["I want us to set it up together", "live-call"],
 ];
@@ -88,8 +88,8 @@ const Products = () => {
               <span className="text-muted-foreground"> or {inrPrice(productForSale(BUSINESS_PACK.id))} in India</span>
               <NotOnSale id={BUSINESS_PACK.id} />
             </p>
-            <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">{PACK_SAVING}</p>
-            <Link to={BUSINESS_PACK.path} className="btn btn-main mt-auto">
+            {PACK_SAVING && <p className="mt-3 leading-relaxed text-muted-foreground">{PACK_SAVING}</p>}
+            <Link to={BUSINESS_PACK.path} className="btn btn-main mt-8">
               See what's inside <BtnArrow />
             </Link>
           </div>

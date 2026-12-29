@@ -54,7 +54,7 @@ describe("the pages a buyer needs", () => {
   it("show all seven offers with both prices, One Chat as free, and say payment is closed only while it is", () => {
     const text = textOf(Products);
     expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
-      [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [19, "Rs 1,699"], [25, "Rs 2,299"], [79, "Rs 7,199"], [99, "Rs 8,999"],
+      [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [19, "Rs 1,699"], [99, "Rs 8,999"], [79, "Rs 7,199"], [99, "Rs 8,999"],
     ]);
     for (const p of PRODUCTS_FOR_SALE) {
       expect(text).toContain(p.name);
@@ -123,10 +123,11 @@ describe("the pages a buyer needs", () => {
     const singly = PRODUCTS_FOR_SALE.filter((p) => p.id !== "business-pack" && p.id !== "live-call");
     const text = textOf(BusinessPack);
     expect(text).toContain("$79or Rs 7,199 in India");
-    expect(text).not.toMatch(/\$99|Rs 8,999/);
+    expect(text).toContain("The First Job CallThe hour with me is separate.");
     for (const name of [...singly.map((p) => p.name), "The Missing Pieces"]) expect(text).toContain(name);
     for (const page of [text, textOf(Products)]) {
-      expect(page).toContain("Bought one by one, the five products cost $103, or Rs 9,395 in India. The pack saves you $24, or Rs 2,196.");
+      // Its price is set again before it opens, so a closed pack promises no saving and is compared with nothing.
+      expect(/saves you|one by one/i.test(page)).toBe(pack.checkoutUrl !== null);
       expect(page).toMatch(/free One Chat folder/);
       expect(page).not.toMatch(/One Chat film/);
     }
@@ -146,6 +147,9 @@ describe("the pages a buyer needs", () => {
     const campaigns = textOf(ClaudeCampaigns);
     expect(campaigns).toContain("That is sales, not profit");
     expect(campaigns).toContain("They are not Meta's count.");
+    // The kit's rules are not all his own work, so its page does not say they are.
+    expect(campaigns).not.toContain("worked out for myself");
+    expect(campaigns).toContain("what I learned from others");
     expect(campaigns).not.toMatch(/SIGHT\b(?!.of)|act_\d|\d{12,}/);
     for (const text of [search, campaigns]) {
       expect(text).toContain("There is no guarantee they will work for you.");

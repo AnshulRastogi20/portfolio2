@@ -8,36 +8,37 @@ import { BookPages, ClaudePrompt, FirstBuy, GetIt, NotFor, OtherProducts, PageTo
 import { Rise } from "@/components/motion";
 
 /**
- * /ads-with-claude. Every number is in the guide (pages 1, 2, 5, 17, 25 and 29) and its sources.xlsx. Sales are from Trikaal's own orders, ad
- * links only, refunds taken out, and never Meta's count; money back is sales, never profit. The examples are the video course and Trikaal only.
- * The file and picture names avoid the word "ads", because ad blockers hide such files.
+ * /ads-with-claude: the kit "What Is Wrong With My Ads?" (owner, 28 Dec 2026). The address stays from the $25 guide it replaced. Everything said
+ * here is in the kit: 00-START-HERE, CONTENTS.md and the guide's pages 2, 4, 5, 12, 14, 25, 41, 42, 75 and 98. Sales are from Trikaal's own orders,
+ * ad links only, refunds taken out, and never Meta's count; money back is sales, never profit. "Is every part tested?" must match page 98.
+ * The picture names avoid the word "ads", because ad blockers hide such files.
  */
 const PAGES: BookPage[] = [
-  { src: "/media/campaigns-apps.webp", alt: "Page 25: by 27 August, 94 of every 100 rupees went to other apps and games", title: "Where my money went", text: "I had left one box ticked. On 27 August, 94 of every 100 rupees went to other apps and games." },
-  { src: "/media/campaigns-leads.webp", alt: "Page 17: 373 free readings brought 5 sales, then 21 sales the week after I asked for sales", title: "Cheap leads fooled me", text: "373 people took the free part in one week. Five bought. What I changed, and the week after it." },
-  { src: "/media/campaigns-picture.webp", alt: "Page 29: a screen recording brought 4 sales, a still picture brought 31", title: "A plain picture beat my video", text: "Both real ads, side by side, with what each one cost and what came back." },
-  { src: "/media/campaigns-audit.webp", alt: "Page 16: what my audit prompt found on my own ad account", title: "What Claude found", text: "I ran the audit prompt on my own account. It read everything and changed nothing." },
+  { src: "/media/kit-page-money.webp", alt: "Page 42, a made-up example: you sell at Rs 1,000 and keep Rs 550, so an ad can cost at most Rs 550 a sale", title: "What one sale can cost", text: "The number everything else hangs on. The sheet works out yours." },
+  { src: "/media/kit-page-went.webp", alt: "Page 25: by 27 August, 94 of every 100 rupees left Facebook and Instagram", title: "Where my money went", text: "I had left one box ticked. On 27 August, 94 of every 100 rupees went to other apps and games." },
+  { src: "/media/kit-page-stop.webp", alt: "Page 41: when to stop, when to wait and when to go up 15%", title: "When to stop", text: "You write the amount down before you spend. Later you will want to argue." },
+  { src: "/media/kit-page-found.webp", alt: "Page 16: what my audit prompt found on my own ad account", title: "What Claude found", text: "I ran the audit prompt on my own account. It read everything and changed nothing." },
 ];
 
 const ORDER: [string, string][] = [
-  ["Accounts and a limit", "What to set up first, and a ceiling that pauses every ad when you reach it"],
-  ["Prove a purchase", "Six things to see before you pay for one ad"],
-  ["Connect Claude", "Step by step, with three locks before it can touch money"],
-  ["One sales campaign", "My settings, box by box, and when I would break my own rule"],
-  ["Shut the junk door", "Where to switch off other apps and games, and how to check it stayed off"],
-  ["Read. Raise. Stop.", "Two minutes a day, one real look a week, and stop rules you write before you spend"],
+  ["What one sale leaves you", "Your price, minus tax, making it, sending it and the payment fee. The sheet does the sum."],
+  ["Your numbers", "The last 7 full days and the month before, from your own orders and from Ads Manager. Leave out what you don't know."],
+  ["The check", "Give the rules and your numbers to Claude, or do it by hand. You don't connect your ad account."],
+  ["One repair", "Open the one sheet that fits. Everything else stays as it is."],
+  ["Your stop amount", "What you can lose from today and still be fine. You write it down before you change anything."],
+  ["Seven full days", "Then you fill in the sheet again. \"Too early to say\" and \"nothing to fix\" are real answers too."],
 ];
 
-const CLAUDE = ["Reads every number", "Spots what broke", "Drafts the ad text", "Builds it paused", "Fills in the weekly sheet"];
-const ME = ["Set the money", "Look at every ad", "Check the claims", "Say yes, or no", "Pull the plug"];
+const CLAUDE = ["Does the sums from your sheet", "Compares this week with the month before", "Names the first thing to look at", "Drafts a new version of an ad"];
+const YOU = ["Fill in the sheet", "Check its sums against the green boxes", "Set the money", "Look at every ad", "Say yes, or no"];
 
 const FILES: [string, string][] = [
-  ["Account checklist", "Accounts, a spending limit and one proven purchase. Days 1 to 3."],
-  ["Campaign brief", "Your settings and your ads on one page, with the words to paste for Claude."],
-  ["Ads sheets", "What one sale can cost you, your ad tests, the weekly look and a log of what you changed."],
-  ["Stop rules", "My numbers next to an empty column for yours. Fill it in before you switch on."],
-  ["Audit prompt", "Claude checks your ad account from A to H and is told to change nothing."],
-  ["Read-only settings", "A file for Claude Code, made to block the tools that can change something."],
+  ["The money sheet", "What one sale leaves you, and what last week's ads left you. Type in the blue boxes, read the green ones."],
+  ["The check", "Rules and a prompt for a normal Claude chat. It says what lost the money, how sure that is, and what to do first."],
+  ["Six repair sheets", "One for each place a sale can break: being seen, tapping, arriving, starting to pay, paying, and money per sale."],
+  ["Stop and change log", "Your stop amount, signed by you, and a list of what you changed and when."],
+  ["The rule book", "Eight rules for a bad day, with an example for each. Print it and keep it on your desk."],
+  ["The full guide", "98 pages with my real screens, from the first account to the weekly look, and what my mistakes cost."],
 ];
 const TRAYS = ["bg-[#FBE7B8]", "bg-[#CFE6E2]", "bg-[#E4E7E1]", "bg-[#F1DCE7]", "on-plum", "bg-[#FBE7B8]"];
 
@@ -50,12 +51,12 @@ const ClaudeCampaigns = () => {
       <PageTop
         film={p.id}
         tone="on-amber"
-        title="My first ads cost Rs 1,501."
-        behind="Nobody bought."
-        lead={<p>I was selling my video course. Then I changed the product and how I run ads, and Claude now does the reading and the building. This is every step, every setting and what my mistakes cost.</p>}
+        title="What is wrong with my ads?"
+        behind="What do I fix first?"
+        lead={<p>You pay for Facebook and Instagram ads. People buy. And you still can't say if the ads earn you money. This kit takes your own numbers and gives you a clear answer: the one thing to change next, or a day to look again.</p>}
         aside={
           <div className="relative mx-auto h-[24rem] w-full max-w-[440px] md:h-[33rem]">
-            <img src="/media/campaigns-settings.webp" alt="Page 21: my settings in Ads Manager, box by box" width={700} height={950} className="absolute right-0 top-10 w-[56%] rotate-[7deg] rounded-lg shadow-[0_30px_60px_-20px_rgb(80_50_0/0.5)]" />
+            <img src="/media/kit-page-repair.webp" alt="Repair sheet 3 of 6: people tap the ad, but never arrive on the page" width={700} height={950} className="absolute right-0 top-10 w-[56%] rotate-[7deg] rounded-lg shadow-[0_30px_60px_-20px_rgb(80_50_0/0.5)]" />
             <img src={p.image.src} alt={p.image.alt} width={700} height={950} fetchPriority="high" className="settle absolute left-0 top-2 w-[62%] -rotate-[5deg] rounded-lg shadow-[0_30px_60px_-18px_rgb(80_50_0/0.6)]" />
           </div>
         }
@@ -66,25 +67,25 @@ const ClaudeCampaigns = () => {
       <Answer path={p.path} />
 
       <section className="wrap band">
-        <p className="lit max-w-[24ch] font-display text-[clamp(2rem,1.2rem+3.4vw,4.2rem)] font-semibold leading-[1.06]">I had asked Meta for visits. I&nbsp;got visits.</p>
+        <p className="lit max-w-[24ch] font-display text-[clamp(2rem,1.2rem+3.4vw,4.2rem)] font-semibold leading-[1.06]">My first ads cost Rs&nbsp;1,501. Nobody bought.</p>
         <div className="mt-10 grid gap-8 text-lg leading-relaxed text-muted-foreground md:mt-14 md:grid-cols-2 md:gap-16">
           <p>
-            18 to 31 August 2026: 2,161 clicks, 37 taps on a buy button, no sale. In September I ran ads for Trikaal, my astrology product, with a free part first. Rs 4,740 of ads, 27 sales.
+            That was my video course, 18 to 31 August 2026: 2,161 clicks, 37 taps on a buy button, no sale. I had asked Meta for visits, and I got visits. In September I ran ads for Trikaal, my astrology product, with a free part first. Rs 4,740 of ads, 27 sales.
           </p>
           <p>
-            By 24 December, Trikaal's ads had cost Rs 59,212 and brought back Rs 64,795 in 174 sales. That is sales, not profit: making the readings, fees and tax come out of it too. October lost money, and the guide shows that month as well.
+            By 24 December, Trikaal's ads had cost Rs 59,212 and brought back Rs 64,795 in 174 sales. That is sales, not profit: making the readings, fees and tax come out of it too. October lost money. The money sheet in this kit starts where that count stops: with what the ads really leave.
           </p>
         </div>
         <p className="t-small mt-8 max-w-[70ch]">Ad costs are Meta's. Sales are from my own orders since 1 September, only the ones that came through an ad link, with refunds taken out. They are not Meta's count.</p>
       </section>
 
-      <BookPages title="Four real pages from the guide." text="My own ads, my own ad account, my own orders. The account numbers are left out." pages={PAGES} />
+      <BookPages title="Four real pages from the guide." text="My own ads and my own account, but for the first one, which is a made-up example." pages={PAGES} />
 
       <section id="order" className="wrap band grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14">
         <div>
           <div className="md:sticky md:top-32">
-            <h2 className="t-title">The order to do it in.</h2>
-            <p className="t-lead mt-5">48 pages, one idea on each. The last part puts it into your first 14 days.</p>
+            <h2 className="t-title">Your first hour, then a week.</h2>
+            <p className="t-lead mt-5">Have your order list open before you start. The first four steps and your stop amount take about an hour.</p>
           </div>
         </div>
         <ol>
@@ -105,9 +106,9 @@ const ClaudeCampaigns = () => {
       <section className="px-2 sm:px-3">
         <div className="panel on-night">
           <div className="wrap band">
-            <h2 className="t-title max-w-[18ch]">It does the work. The money waits for my yes.</h2>
+            <h2 className="t-title max-w-[18ch]">It does the sums. The money waits for your yes.</h2>
             <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-2 md:gap-16">
-              {([["Claude", CLAUDE], ["Me", ME]] as const).map(([who, does]) => (
+              {([["Claude", CLAUDE], ["You", YOU]] as const).map(([who, does]) => (
                 <div key={who}>
                   <h3 className="t-name text-brand">{who}</h3>
                   <ul className="mt-5">
@@ -125,7 +126,7 @@ const ClaudeCampaigns = () => {
       </section>
 
       <section className="wrap band">
-        <h2 className="t-title max-w-[18ch]">Six files. All but two work without Claude.</h2>
+        <h2 className="t-title max-w-[18ch]">What is in the kit.</h2>
         <ul className="mt-10 grid gap-4 md:mt-14 md:grid-cols-3">
           {FILES.map(([name, text], i) => (
             <li key={name} className={`panel p-7 sm:p-9 ${TRAYS[i]}`}>
@@ -136,24 +137,37 @@ const ClaudeCampaigns = () => {
             </li>
           ))}
         </ul>
-        <p className="t-lead mt-8">A start sheet says which one to open on which day, and a source table says where every number was read.</p>
+        <p className="t-lead mt-8">Also in the folder: a page check, a sheet for remaking an ad that is getting tired, four made-up shops to practise on with the answers, a checklist for a new ad account, and a table that says where every number in the guide was read.</p>
       </section>
 
-      <NotFor />
+      <section className="wrap grid gap-8 pb-24 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14 md:pb-36">
+        <h2 className="t-title">Look here before you pay</h2>
+        <div className="space-y-6 text-lg leading-relaxed">
+          <p>
+            <b className="font-semibold">It fits if</b> you spend $15 a day or more on Facebook and Instagram ads, strangers already buy from you and pay online, and you keep a list of your own orders.
+          </p>
+          <p>
+            <b className="font-semibold">Not yet, if</b> nobody has bought from you. Sell five by hand first: ads do not fix an offer. And not if you sell only by phone or quote, because the check needs orders paid online.
+          </p>
+        </div>
+      </section>
 
-      <GetIt id={p.id} title="The guide and the six files" text="One zip folder with a 48-page PDF. Start with the account checklist, before you spend anything.">
-        <ClaudePrompt does="It audits your ad account and tells you what to look at first." className="mt-6" />
+      <NotFor from="Being honest, I put these sheets, rules and prompts together from my own ads, Meta's help pages and what I learned from others." />
+
+      <GetIt id={p.id} title="The whole kit" text="One zip folder. Open 00-START-HERE.pdf first, with your order list next to you.">
+        <ClaudePrompt does="It reads your ad account and tells you what to look at first. You don't need it for the check." className="mt-6" />
       </GetIt>
 
       <section className="wrap grid gap-8 pb-24 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-14 md:pb-36">
         <h2 className="t-title">Before you pay</h2>
         <Faq
           items={[
-            { q: "Will my ads make money?", a: "I can't tell you that. My ads worked for my readings and not for my course. If nobody has bought from you yet, sell five by hand first: ads do not fix an offer." },
+            { q: "Will my ads make money?", a: "I can't tell you that. My ads worked for my readings and not for my course. The kit shows what your ads leave you and where to look first. The fixing is still your work." },
             { q: "Which ads is this about?", a: "Meta ads: Facebook and Instagram. Google Ads and other platforms are not in it." },
-            { q: "Do I need Claude?", a: "No. The checklist, the sheets and the rules work by hand. The audit prompt needs Claude Code, which comes with Claude Pro at $20 a month, paid to Anthropic. I read that price on 25 December 2026." },
-            { q: "Can I connect Claude to my ad account today?", a: "Maybe not yet. Meta says some ad accounts are held back for now. My own setup is older and custom, so I have not run the audit prompt or tested the read-only file through Meta's new connector. The guide shows what to check first." },
-            { q: "How much do I need for ads?", a: "An amount you can lose and still be fine. Meta bills you for it, not me. My first month for Trikaal was about Rs 158 a day." },
+            { q: "Do I need Claude?", a: "No. The sheet does the sums, and you can do the check by hand with the repair sheets. With Claude, a normal chat is enough. Only letting it read your ad account or build a campaign needs Claude Code, which comes with Claude Pro at $20 a month, paid to Anthropic. I read that price on 25 December 2026." },
+            { q: "Can Claude get it wrong?", a: "Yes. It can get a sum wrong or blame the wrong step. The green boxes in your sheet do the same sums. If the two differ, trust the sheet, and look at the step yourself before you change it." },
+            { q: "Is every part tested?", a: "No. I ran the audit prompt on my own ad account on 27 December 2026. The part where Claude builds a campaign, switched off, has only run on a stand-in for Meta. The sheet was tested in LibreOffice, not in Excel or Google Sheets, and I walked the steps on Windows, not on a Mac. Nobody outside has tried the kit yet. The last page of the guide lists the screens I have not seen." },
+            { q: "Can I connect Claude to my ad account today?", a: "Maybe not yet. Meta says some ad accounts are held back for now. Then you type your numbers in by hand, and the check works the same." },
             { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access ends when you are refunded.` },
           ]}
         />

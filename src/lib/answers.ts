@@ -57,10 +57,10 @@ export const ANSWERS: Record<string, Answer> = {
     next: { label: "What I did, in eight parts", to: "#way" },
   },
   "/ads-with-claude": {
-    question: "How do you run Meta ads with Claude?",
+    question: "How do I find out what is wrong with my Facebook ads?",
     answer:
-      "Claude reads the numbers, spots what broke, drafts the text and builds each ad paused. I set the money, look at every ad and say yes or no. Before that, I check that one purchase is counted, and I ask Meta for sales. My first ads asked for visits, and nobody bought.",
-    next: { label: "The six steps, in order", to: "#order" },
+      "Start with money, not clicks. Take what last week's orders left you after costs, and subtract what the ads cost. If that is a loss, compare the week with the month before, step by step, from view to sale. Fix the step that got worse the most, and only that one.",
+    next: { label: "Your first hour with the kit", to: "#order" },
   },
   "/live-call": {
     question: "What can you set up in Claude in one hour?",

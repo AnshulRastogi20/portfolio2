@@ -71,7 +71,7 @@ const Offers = () => {
           <Pages p={comment} page="/media/page-comment.webp" alt="Page 18 of the long version: the finished messages for a hair salon" />
         </Panel>
         <Panel i={4} p={ads} tone="on-plum">
-          <Pages p={ads} page="/media/campaigns-settings.webp" alt="Page 21: my settings in Ads Manager, box by box" />
+          <Pages p={ads} page="/media/kit-page-repair.webp" alt="Repair sheet 3 of 6: people tap the ad, but never arrive on the page" />
         </Panel>
         <Panel i={5} p={reel} tone="on-night">
           <ReelLoop className="w-[46%] max-w-[250px] sm:w-[250px] sm:max-w-none" />

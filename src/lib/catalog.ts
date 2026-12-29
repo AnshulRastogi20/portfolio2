@@ -59,10 +59,10 @@ export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">
   "ads-with-claude": {
     id: "ads-with-claude",
     path: "/ads-with-claude",
-    name: "How I Run My Ads With Claude",
-    line: "Every step and every setting of my Meta ads, and the parts that cost me money.",
-    inside: "48 pages from my own ad account, and six files to set up yours",
-    image: { src: "/media/cover-campaigns.webp", alt: "Cover of How I Run My Ads With Claude", width: 700, height: 950 },
+    name: "What Is Wrong With My Ads?",
+    line: "See what your Facebook and Instagram ads really leave you, and the one thing to fix first.",
+    inside: "A money sheet, a check to give to Claude, six repair sheets, a stop rule and a 98-page guide",
+    image: { src: "/media/cover-campaign-check.webp", alt: "Cover of the guide, What Is Wrong With My Ads?", width: 700, height: 950 },
   },
 };
 
@@ -85,7 +85,8 @@ const singlyInr = singly.reduce((sum, p) => sum + p.priceInr, 0);
 const pack = productForSale("business-pack");
 /** The products bought singly. Worked out from the prices, so it stays true when one changes. The guide is given no value of its own. */
 export const SINGLY = { usd: `$${singlyUsd}`, inr: rupees(singlyInr) };
-export const PACK_SAVING = `Bought one by one, the five products cost ${SINGLY.usd}, or ${SINGLY.inr} in India. The pack saves you $${singlyUsd - pack.price}, or ${rupees(singlyInr - pack.priceInr)}.`;
+/** Null while the pack is closed: its price is set again before it opens (docs/checkout.md), so no page promises a saving until then. */
+export const PACK_SAVING = pack.checkoutUrl === null ? null : `Bought one by one, the five products cost ${SINGLY.usd}, or ${SINGLY.inr} in India. The pack saves you $${singlyUsd - pack.price}, or ${rupees(singlyInr - pack.priceInr)}.`;
 
 export const LIVE_CALL = {
   id: "live-call" as const,
