@@ -1,9 +1,9 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { offerNote, PACK_UPGRADE, productOf, SINGLES, upgradeMinor } from "./catalogue.js";
+import { CATALOGUE, offerNote, PACK, PACK_UPGRADE, productOf, SINGLES, upgradeMinor } from "./catalogue.js";
 
 /** The payment rules, without any network. Ported from the agency site (repo website, src/lib/lunch.ts and setup.ts). */
 
-/** What may ride on an order, under the names the CRM reads. Razorpay allows 15 notes of 256 characters; `offer` is one of them, and `upgrade_of` of a pack upgrade the last. */
+/** What may ride on an order, under the names the CRM reads. Razorpay allows 15 notes of 256 characters; `offer` is one of them, and the last is `add_on`, or `upgrade_of` of a pack upgrade. */
 export const NOTE_KEYS = [
   "event_id",
   "landing_path",
@@ -65,9 +65,32 @@ export function countedOf(order) {
   return good && new Set(owned.map((o) => o.product)).size === owned.length ? owned : null;
 }
 
-/** What an order for this product must cost: the catalogue's price, or for an upgrade the pack less what its note counts. */
+/** The add-on as the order's note: the product and what it cost, so a later price change never moves what its refund is. @param {string} id @param {number} minor */
+export const addOnNote = (id, minor) => `${id}:${minor}`;
+
+/**
+ * The add-on read back from an order: null when it has none, undefined when the note is not one this site wrote.
+ * @returns {{ id: string, minor: number } | null | undefined}
+ */
+export function addOnOf(order) {
+  const { offer, add_on: note } = notesOf(order);
+  if (note === undefined) return null;
+  const [, id, minor] = String(note).match(/^([a-z0-9-]+):([1-9]\d*)$/) ?? [];
+  const sold = id !== undefined && Object.prototype.hasOwnProperty.call(CATALOGUE, id) && id !== PACK && offer !== offerNote(id) && offer !== offerNote(PACK_UPGRADE);
+  return sold ? { id, minor: Number(minor) } : undefined;
+}
+
+/**
+ * What an order for this product must cost: the catalogue's price and the add-on's, or for an upgrade the pack less what its note counts.
+ * The add-on need not be listed beside the product any more: somebody may be paying while the settings change.
+ */
 function priceOn(id, order) {
-  if (id !== PACK_UPGRADE) return productOf(id)?.minor[order.currency];
+  if (id !== PACK_UPGRADE) {
+    const addOn = addOnOf(order);
+    if (addOn === undefined || (addOn && CATALOGUE[addOn.id].minor[order.currency] !== addOn.minor)) return undefined;
+    const price = productOf(id)?.minor[order.currency];
+    return price === undefined ? undefined : price + (addOn?.minor ?? 0);
+  }
   const owned = countedOf(order);
   return owned && (order.currency === "USD" || order.currency === "INR") ? upgradeMinor(owned.map((o) => o.product), order.currency) : undefined;
 }
@@ -86,8 +109,14 @@ export function paymentMatches(id, order, payment) {
   );
 }
 
-/** Fully given back. A partial refund is not: that buyer keeps access. */
+/** Fully given back. A partial refund is not: that buyer keeps access, unless it was the add-on's (below). */
 export const refunded = (payment) => payment.status === "refunded" || payment.refund_status === "full";
+
+/**
+ * Only the add-on was given back: a part refund of exactly its price closes it and nothing else. Any other part refund closes nothing. The CRM
+ * goes by the same rule (growth_setup_claim).
+ */
+export const addOnRefunded = (payment, addOn) => Boolean(addOn) && !refunded(payment) && payment.amount_refunded === addOn.minor;
 
 /** The id of the sale event the CRM sends to Meta. The browser never sends one. */
 export const purchaseEventId = (paymentId) => `purchase-${paymentId}`;

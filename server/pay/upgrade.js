@@ -1,6 +1,6 @@
-import { openOrder } from "./access.js";
+import { openOrder, stillTheirs } from "./access.js";
 import { CATALOGUE, offerNote, onSale, PACK, PACK_UPGRADE, SINGLES, singlesMinor, upgradeMinor } from "./catalogue.js";
-import { countedNote, notesOf, refunded } from "./rules.js";
+import { countedNote, notesOf } from "./rules.js";
 import { countable, razorpay } from "./services.js";
 
 /**
@@ -27,9 +27,8 @@ export async function packOffer(query, keys) {
   const found = await countable(order.id, order.paymentId, query.get("k"), query.get("m"), keys.test);
   if (!found) return null;
 
-  const paid = async (id) => !refunded(await razorpay(keys, "GET", `/payments/${encodeURIComponent(id)}`));
-  for (const id of found.packs) if (await paid(id)) return null;
-  const good = await Promise.all(found.basis.map(async (b) => SINGLES.includes(b.product) && (await paid(b.payment_id))));
+  for (const payment_id of found.packs) if (await stillTheirs(keys, { product: PACK, payment_id })) return null;
+  const good = await Promise.all(found.basis.map(async (b) => SINGLES.includes(b.product) && (await stillTheirs(keys, b))));
   const owned = found.basis.filter((_, i) => good[i]);
   if (!owned.some((o) => o.payment_id === order.paymentId)) return null;
 

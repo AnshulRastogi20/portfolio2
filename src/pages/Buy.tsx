@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
-import { openOrder, upgradeFrom, useBuyAddress, useCheckout, useOffers, usePackOffer } from "@/lib/checkout";
+import { openOrder, upgradeFrom, useAddOn, useBuyAddress, useCheckout, useOffers, usePackOffer, type AddOn } from "@/lib/checkout";
 import { PACK_UPGRADE, PRODUCTS_FOR_SALE, type OrderId, type ProductForSale } from "@/lib/productsForSale";
-import { REEL_KIT_TESTED, refundLine, UPGRADE_REFUND } from "@/lib/saleTerms";
+import { ADD_ON_REFUND, REEL_KIT_TESTED, refundLine, UPGRADE_REFUND } from "@/lib/saleTerms";
 import { Price } from "@/tracking";
 import { trackCheckoutOpened, type TrackedProduct } from "@/tracking/track";
 import NotFound from "./NotFound";
@@ -22,11 +22,13 @@ const Buy = () => {
 const Listed = ({ product }: { product: ProductForSale }) => {
   const { offers, failed } = useOffers();
   const address = useBuyAddress(product.id);
+  const addOn = useAddOn(product.id);
   return (
     <Checkout
       id={product.id}
       product={product}
       price={<Price product={product.id} />}
+      addOn={addOn}
       open={Boolean(address && offers?.[product.id]?.open)}
       closed={failed ? "The price could not be loaded. Reload the page in a minute." : offers && "This is not on sale yet."}
     >
@@ -73,12 +75,36 @@ interface CheckoutProps {
   /** What stands in place of the button while it is not open. */
   closed: ReactNode;
   from?: string | null;
+  /** What can be ticked before paying. */
+  addOn?: AddOn | null;
   /** More terms, under the refund rule. */
   children?: ReactNode;
 }
 
-const Checkout = ({ id, product, price, open, closed, from, children }: CheckoutProps) => {
+/** One more product in the same payment. The box is never ticked for the buyer, and the total under it is always what will be charged. */
+const AddOnBox = ({ addOn, price, ticked, busy, onTick }: { addOn: AddOn; price: ReactNode; ticked: boolean; busy: boolean; onTick: (on: boolean) => void }) => (
+  <div className="mb-8" data-place="add-on">
+    <label className="flex cursor-pointer items-start gap-4 rounded-2xl bg-paper p-5 sm:p-6">
+      <input type="checkbox" checked={ticked} disabled={busy} onChange={(e) => onTick(e.target.checked)} className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer accent-foreground" />
+      <span className="min-w-0">
+        <span className="flex flex-wrap justify-between gap-x-4 font-semibold">
+          <span>Add {addOn.name}</span>
+          <span className="tabular-nums">+ {addOn.price}</span>
+        </span>
+        <span className="mt-1 block text-muted-foreground">{addOn.line}</span>
+      </span>
+    </label>
+    <p className="mt-5 flex justify-between gap-4 px-5 text-lg font-semibold sm:px-6" aria-live="polite">
+      <span>Total</span>
+      <span className="tabular-nums">{ticked ? addOn.total : price}</span>
+    </p>
+  </div>
+);
+
+const Checkout = ({ id, product, price, open, closed, from, addOn = null, children }: CheckoutProps) => {
   const { state, busy, kept, pay, recheck, forget } = useCheckout(id, {}, from);
+  const [ticked, setTicked] = useState(false);
+  const added = ticked ? addOn : null;
   const line = LINES[state];
 
   useEffect(() => {
@@ -112,20 +138,23 @@ const Checkout = ({ id, product, price, open, closed, from, children }: Checkout
           </p>
         </>
       ) : open ? (
-        <button
-          type="button"
-          className="btn btn-main"
-          disabled={busy}
-          data-no-track
-          onClick={() => {
-            trackCheckoutOpened(product, "checkout page");
-            void pay();
-          }}
-        >
-          <span>
-            Pay {price}
-          </span>
-        </button>
+        <>
+          {addOn && <AddOnBox addOn={addOn} price={price} ticked={ticked} busy={busy} onTick={setTicked} />}
+          <button
+            type="button"
+            className="btn btn-main"
+            disabled={busy}
+            data-no-track
+            onClick={() => {
+              trackCheckoutOpened(product, "checkout page");
+              void pay(added?.id);
+            }}
+          >
+            <span>
+              Pay {added ? added.total : price}
+            </span>
+          </button>
+        </>
       ) : (
         closed && <p>{closed}</p>
       )}
@@ -133,6 +162,7 @@ const Checkout = ({ id, product, price, open, closed, from, children }: Checkout
       <p role="status" aria-live="polite" className={line ? "mt-5" : "sr-only"}>{line}</p>
 
       <p className="mt-10 border-t border-border pt-6 text-muted-foreground">{refundLine(id)}</p>
+      {added && <p className="mt-3 text-muted-foreground">{refundLine(added.id) !== refundLine(id) && `${added.name}: ${refundLine(added.id)} `}{ADD_ON_REFUND}</p>}
       {children}
       {open && (
         <p className="mt-3 text-sm text-muted-foreground">
