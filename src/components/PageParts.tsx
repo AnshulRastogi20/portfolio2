@@ -118,8 +118,11 @@ export const BookPages = ({ title, text, pages }: { title: string; text: string;
   </section>
 );
 
-/** Who a guide is not for, in the owner's own words of 25 December 2026. The same page stands in the guides. */
-export const NotFor = () => (
+/**
+ * Who a guide is not for, in the owner's own words of 25 December 2026. The same page stands in the guides. `from` says where the product comes
+ * from when it is not all his own work.
+ */
+export const NotFor = ({ from = "Being honest, these are tips, prompts and strategies I worked out for myself." }: { from?: string }) => (
   <section className="px-2 pb-24 sm:px-3 md:pb-36">
     <div className="panel on-plum">
       <div className="wrap band grid gap-10 md:grid-cols-2 md:gap-16">
@@ -141,7 +144,7 @@ export const NotFor = () => (
         <div className="space-y-5 text-lg leading-relaxed text-muted-foreground md:pt-2">
           <p className="font-display text-2xl font-semibold leading-snug text-foreground">Your hard work is most of it. This guide is a few drops, a catalyst in your reaction.</p>
           <p>
-            Being honest, these are tips, prompts and strategies I worked out for myself. There is no guarantee they will work for you. But you have a better chance if you start with them than without them. That slight chance is all you are buying.
+            {from} There is no guarantee they will work for you. But you have a better chance if you start with them than without them. That slight chance is all you are buying.
           </p>
         </div>
       </div>

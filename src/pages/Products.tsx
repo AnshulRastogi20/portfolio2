@@ -88,8 +88,8 @@ const Products = () => {
               <span className="text-muted-foreground"> or {inrPrice(productForSale(BUSINESS_PACK.id))} in India</span>
               <NotOnSale id={BUSINESS_PACK.id} />
             </p>
-            <p className="mb-8 mt-3 leading-relaxed text-muted-foreground">{PACK_SAVING}</p>
-            <Link to={BUSINESS_PACK.path} className="btn btn-main mt-auto">
+            {PACK_SAVING && <p className="mt-3 leading-relaxed text-muted-foreground">{PACK_SAVING}</p>}
+            <Link to={BUSINESS_PACK.path} className="btn btn-main mt-8">
               See what's inside <BtnArrow />
             </Link>
           </div>

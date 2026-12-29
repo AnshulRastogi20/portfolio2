@@ -73,7 +73,7 @@ const ClaudeCampaigns = () => {
             That was my video course, 18 to 31 August 2026: 2,161 clicks, 37 taps on a buy button, no sale. I had asked Meta for visits, and I got visits. In September I ran ads for Trikaal, my astrology product, with a free part first. Rs 4,740 of ads, 27 sales.
           </p>
           <p>
-            By 24 December, Trikaal's ads had cost Rs 59,212 and brought back Rs 64,795 in 174 sales. That is sales, not profit: making the readings, fees and tax come out of it too. October lost money. So I made this check for myself, to see each week what the ads really left me.
+            By 24 December, Trikaal's ads had cost Rs 59,212 and brought back Rs 64,795 in 174 sales. That is sales, not profit: making the readings, fees and tax come out of it too. October lost money. The money sheet in this kit starts where that count stops: with what the ads really leave.
           </p>
         </div>
         <p className="t-small mt-8 max-w-[70ch]">Ad costs are Meta's. Sales are from my own orders since 1 September, only the ones that came through an ad link, with refunds taken out. They are not Meta's count.</p>
@@ -152,7 +152,7 @@ const ClaudeCampaigns = () => {
         </div>
       </section>
 
-      <NotFor />
+      <NotFor from="Being honest, I put these sheets, rules and prompts together from my own ads, Meta's help pages and what I learned from others." />
 
       <GetIt id={p.id} title="The whole kit" text="One zip folder. Open 00-START-HERE.pdf first, with your order list next to you.">
         <ClaudePrompt does="It reads your ad account and tells you what to look at first. You don't need it for the check." className="mt-6" />

@@ -130,7 +130,7 @@ const ZeroTo50 = () => {
             { q: "How long does it take?", a: "The plan covers one month, and that only sets it up. Google can take weeks to notice a change. My free tool started bringing people in September." },
             { q: "Do I need to be able to code?", a: "No. The page check and the sheets need none. To build the free tool you paste a prompt into an AI chat, and an AI coding assistant can run the site check." },
             { q: "Do I need a paid AI plan?", a: "Not for the guide, the sheets or the six prompts. Only the Claude Code prompt needs one." },
-            { q: "Is this about ads?", a: "No. It is only about unpaid Google clicks. How I run ads is a separate guide." },
+            { q: "Is this about ads?", a: "No. It is only about unpaid Google clicks. Finding out what is wrong with your ads is a separate kit." },
             { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access ends when you are refunded.` },
           ]}
         />

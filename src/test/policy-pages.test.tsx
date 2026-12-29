@@ -126,7 +126,8 @@ describe("the pages a buyer needs", () => {
     expect(text).toContain("The First Job CallThe hour with me is separate.");
     for (const name of [...singly.map((p) => p.name), "The Missing Pieces"]) expect(text).toContain(name);
     for (const page of [text, textOf(Products)]) {
-      expect(page).toContain("Bought one by one, the five products cost $177, or Rs 16,095 in India. The pack saves you $98, or Rs 8,896.");
+      // Its price is set again before it opens, so a closed pack promises no saving and is compared with nothing.
+      expect(/saves you|one by one/i.test(page)).toBe(pack.checkoutUrl !== null);
       expect(page).toMatch(/free One Chat folder/);
       expect(page).not.toMatch(/One Chat film/);
     }
@@ -146,6 +147,9 @@ describe("the pages a buyer needs", () => {
     const campaigns = textOf(ClaudeCampaigns);
     expect(campaigns).toContain("That is sales, not profit");
     expect(campaigns).toContain("They are not Meta's count.");
+    // The kit's rules are not all his own work, so its page does not say they are.
+    expect(campaigns).not.toContain("worked out for myself");
+    expect(campaigns).toContain("what I learned from others");
     expect(campaigns).not.toMatch(/SIGHT\b(?!.of)|act_\d|\d{12,}/);
     for (const text of [search, campaigns]) {
       expect(text).toContain("There is no guarantee they will work for you.");

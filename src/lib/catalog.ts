@@ -85,7 +85,8 @@ const singlyInr = singly.reduce((sum, p) => sum + p.priceInr, 0);
 const pack = productForSale("business-pack");
 /** The products bought singly. Worked out from the prices, so it stays true when one changes. The guide is given no value of its own. */
 export const SINGLY = { usd: `$${singlyUsd}`, inr: rupees(singlyInr) };
-export const PACK_SAVING = `Bought one by one, the five products cost ${SINGLY.usd}, or ${SINGLY.inr} in India. The pack saves you $${singlyUsd - pack.price}, or ${rupees(singlyInr - pack.priceInr)}.`;
+/** Null while the pack is closed: its price is set again before it opens (docs/checkout.md), so no page promises a saving until then. */
+export const PACK_SAVING = pack.checkoutUrl === null ? null : `Bought one by one, the five products cost ${SINGLY.usd}, or ${SINGLY.inr} in India. The pack saves you $${singlyUsd - pack.price}, or ${rupees(singlyInr - pack.priceInr)}.`;
 
 export const LIVE_CALL = {
   id: "live-call" as const,
