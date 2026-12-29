@@ -54,7 +54,7 @@ describe("the pages a buyer needs", () => {
   it("show all seven offers with both prices, One Chat as free, and say payment is closed only while it is", () => {
     const text = textOf(Products);
     expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
-      [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [19, "Rs 1,699"], [25, "Rs 2,299"], [79, "Rs 7,199"], [99, "Rs 8,999"],
+      [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [19, "Rs 1,699"], [99, "Rs 8,999"], [79, "Rs 7,199"], [99, "Rs 8,999"],
     ]);
     for (const p of PRODUCTS_FOR_SALE) {
       expect(text).toContain(p.name);
@@ -123,7 +123,7 @@ describe("the pages a buyer needs", () => {
     const singly = PRODUCTS_FOR_SALE.filter((p) => p.id !== "business-pack" && p.id !== "live-call");
     const text = textOf(BusinessPack);
     expect(text).toContain("$79or Rs 7,199 in India");
-    expect(text).not.toMatch(/\$99|Rs 8,999/);
+    expect(text).toContain("The First Job CallThe hour with me is separate.");
     for (const name of [...singly.map((p) => p.name), "The Missing Pieces"]) expect(text).toContain(name);
     for (const page of [text, textOf(Products)]) {
       expect(page).toContain("Bought one by one, the five products cost $177, or Rs 16,095 in India. The pack saves you $98, or Rs 8,896.");

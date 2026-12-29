@@ -537,8 +537,8 @@ describe("an add-on", () => {
 
   it("is offered with its price and the total, only while both are on sale", async () => {
     const shown = async (country: string) => ((await (await offers(get("/api/pay/offers", { "x-vercel-ip-country": country }))).json()).offers as Rec)[ADS].add_ons;
-    expect(await shown("US")).toEqual([{ id: SEO, name: "Zero to 50 Clicks a Day", line: CATALOGUE[ADS].addOns![0].line, price: "$19", total: "$44" }]);
-    expect((await shown("IN"))[0]).toMatchObject({ price: "Rs 1,699", total: "Rs 3,998" });
+    expect(await shown("US")).toEqual([{ id: SEO, name: "Zero to 50 Clicks a Day", line: CATALOGUE[ADS].addOns![0].line, price: "$19", total: "$118" }]);
+    expect((await shown("IN"))[0]).toMatchObject({ price: "Rs 1,699", total: "Rs 10,698" });
     set(CATALOGUE[SEO], "sellable", false);
     expect(await shown("US")).toBeUndefined();
     set(CATALOGUE[SEO], "sellable", true);
@@ -838,7 +838,7 @@ describe("what is on sale", () => {
     expect(refundLine("live-call")).toMatch(/cancel at least 24 hours before/);
   });
 
-  /** The files as reviewed on 27 December 2026 (docs/checkout.md, "The reviewed files"). The ads kit is the repaired one of 28 December; the pack is still to be rebuilt. */
+  /** The files as reviewed on 27 December 2026 (docs/checkout.md, "The reviewed files"). The ads kit is the one of 29 December; the pack is still to be rebuilt. */
   it("delivers each reviewed file under its own name, the Reel Factory guide too", () => {
     const names = Object.fromEntries(Object.entries(CATALOGUE as Record<string, { files: { name: string; path: string }[] }>).map(([id, p]) => [id, p.files.map((f) => f.name)]));
     expect(names).toMatchObject({

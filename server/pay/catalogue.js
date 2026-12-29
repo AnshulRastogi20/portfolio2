@@ -67,7 +67,7 @@ export const CATALOGUE = {
   "ads-with-claude": {
     name: "What Is Wrong With My Ads?",
     minor: { USD: 9900, INR: 899900 }, // owner, 28 Dec 2026: $99, the first product people buy. Rupees: Sight's choice, the same as the $99 call
-    sellable: false, // waits for the owner's yes, after one business owner has tried the kit (docs/checkout.md)
+    sellable: false, // opens after test orders at this price (docs/checkout.md)
     files: [{ id: "guide", name: "What-Is-Wrong-With-My-Ads-kit.zip", label: "The kit", path: "ads-with-claude/v2/What-Is-Wrong-With-My-Ads-kit.zip" }],
     claudePrompt: "the zip, as 5-audit-prompt.md",
     addOns: [{ id: "zero-to-50", line: "Ads bring visitors you pay for. This is how I got unpaid ones from Google, in 42 pages and six files for your own site." }],
