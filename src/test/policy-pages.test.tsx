@@ -82,7 +82,7 @@ describe("the pages a buyer needs", () => {
     }
     cleanup();
     for (const card of show(ZeroTo50).container.querySelectorAll('a[href="/ads-with-claude"], a[href="/business-pack"], a[href="/ai-product"]'))
-      expect(card.textContent!.includes("Not on sale yet"), card.textContent!).toBe(card.getAttribute("href") !== "/ai-product");
+      expect(card.textContent!.includes("Not on sale yet"), card.textContent!).toBe(card.getAttribute("href") === "/business-pack");
   });
 
   it("say at the first buy button of The Reel Factory that Windows and Mac are not tested", () => {

@@ -624,6 +624,7 @@ describe("the test shop", () => {
   });
 
   it("sells an add-on while nothing is on sale, and gives back only it or everything", async () => {
+    for (const p of Object.values(CATALOGUE)) set(p, "sellable", false);
     const res = await makeOrder(there("/api/pay/order", { product: "ads-with-claude", add_on: "zero-to-50", currency: "INR" }));
     const order = (await res.json()) as Rec;
     expect(order.amount).toBe(1069800);
@@ -769,17 +770,15 @@ describe("a buyer's link", () => {
 });
 
 describe("what is on sale", () => {
-  it("opens only the five finished products and leaves the ads kit and the pack closed", async () => {
+  it("opens the ads kit with the five finished products and leaves the pack closed", async () => {
     asShipped();
-    const open = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "live-call"];
+    const open = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude", "live-call"];
     expect(Object.entries(CATALOGUE).filter(([, p]) => onSale(p)).map(([id]) => id).sort()).toEqual(open.sort());
     const response = await offers(new Request(`${SITE}/api/pay/offers`));
     const body = await response.json();
     for (const id of open) expect(body.offers[id].open, id).toBe(true);
-    for (const id of ["ads-with-claude", "business-pack"]) {
-      expect(body.offers[id].open, id).toBe(false);
-      expect((await makeOrder(post("/api/pay/order", { product: id }))).status).toBe(409);
-    }
+    expect(body.offers["business-pack"].open).toBe(false);
+    expect((await makeOrder(post("/api/pay/order", { product: "business-pack" }))).status).toBe(409);
   });
   it("shows the currency that will be charged, and follows the country on the live site", async () => {
     const shown = async (country: string, q = "") => (await offers(get(`/api/pay/offers${q}`, { "x-vercel-ip-country": country }))).json();
