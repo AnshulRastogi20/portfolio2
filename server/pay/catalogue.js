@@ -13,7 +13,8 @@
  * `addOns` are the products a buyer can tick beside this one before paying, best first, each at its own price and with the one line shown
  * beside the box (owner, 28 Dec 2026). The page shows the first one that is on sale and that this browser has not bought. One per order. Never
  * list the pack, or a product of the pack beside the pack: the buyer would pay twice for the same files.
- * `next` is the one offer on the order page after paying: "business-pack" (at the buyer's own price), "live-call", or nothing.
+ * `next` is the one offer on the order page after paying: "business-pack" (at the buyer's own price), "live-call", or nothing. While the pack is
+ * not on sale, the call stands in for it (nextOffer).
  *
  * `claudePrompt` says where the buyer finds the prompt to paste into Claude Code: PASTE-INTO-CLAUDE-CODE.md, or the file named there. The product page lists that prompt only for products
  * that have it here, so take it out together with the file.
@@ -124,6 +125,15 @@ export const onSale = (p) => p.sellable && p.files.length > 0 && p.booking !== n
 
 /** What can be ticked beside this product right now. In the test shop also what is not on sale. @param {Product} p @param {boolean} testing */
 export const openAddOns = (p, testing) => (p.addOns ?? []).filter((a) => testing || onSale(CATALOGUE[a.id]));
+
+/**
+ * The one offer after paying, or null. A closed pack is never offered, so its buyers see the call until it opens. Never something this order holds.
+ * @param {Product} p @param {string[]} items @param {boolean} testing
+ */
+export const nextOffer = (p, items, testing) => {
+  const next = p.next === PACK && !testing && !onSale(CATALOGUE[PACK]) ? "live-call" : p.next;
+  return next && !items.includes(next) ? next : null;
+};
 
 /** What an order holds, in words. @param {string[]} ids */
 export const namesOf = (ids) => ids.map((id) => productOf(id).name).join(" and ");

@@ -65,8 +65,8 @@ They go together because the other way round somebody could buy all five, upgrad
 
 The owner, 28 December 2026: lead with the product of the most value and "then add ONS". Each product has two settings in `server/pay/catalogue.js`:
 
-- **`addOns`**: what can be ticked beside it on `/buy/<id>`, best first, each with its one line. The page shows the first one that is on sale and that this browser has not bought (alone, as an add-on or inside the pack). The box is never ticked for the buyer. First pairing: `ads-with-claude` offers `zero-to-50`.
-- **`next`**: the one offer on the order page after paying: `business-pack` (at the buyer's own price), `live-call`, or nothing. "No thanks" stands beside it in the same size and is remembered for that order in that browser. `ads-with-claude` leads to `live-call`, the other four products to the pack, the pack to the call.
+- **`addOns`**: what can be ticked beside it on `/buy/<id>`, best first, each with its one line. The page shows the first one that is on sale and that this browser has not bought (alone, as an add-on or inside the pack). The box is never ticked for the buyer. First pairing: `ads-with-claude` offers `zero-to-50`, so no buyer sees a box until the ads guide is on sale.
+- **`next`**: the one offer on the order page after paying: `business-pack` (at the buyer's own price), `live-call`, or nothing. "No thanks" stands beside it in the same size and is remembered for that order in that browser. `ads-with-claude` leads to `live-call`, the other four products to the pack, the pack to the call. While the pack is not on sale, the call stands in for it (`nextOffer`).
 
 To give a new product its add-ons, add those two lines to its entry. Nothing else in this repo changes. A test checks the settings.
 
@@ -131,7 +131,7 @@ The owner, 26 December 2026: the free call is pitched once people know us and ha
 | They bought | Next offer | After it |
 |---|---|---|
 | `ads-with-claude` | The First Job Call | |
-| Another of the five products | The pack, at their price | |
+| Another of the five products | The pack, at their price. While the pack is closed: the First Job Call | |
 | The pack, or the upgrade | The First Job Call | SIGHT: the film or the text, and the free 15-minute call |
 | The First Job Call, also as an add-on | Their booking | SIGHT, the same |
 
@@ -177,7 +177,7 @@ All of these, then one change that sets both switches:
 3. For `live-call`: `one-chat.zip` is in the bucket. The call waits for no film. Its hidden booking exists (Monday, Wednesday, Friday, 20:30 to 21:30 IST).
 4. For `business-pack`: the owner has accepted the guide and all five products, and the zip was rebuilt from the final files without its draft notes. A new version of a product in it means a new version of the pack.
 5. Before selling to the UK or EU on the 24-hour rule: buyers there have 14 days to change their mind on a download, unless they agree to instant delivery and accept losing that right. Ask the accountant, and add that tick box to the checkout. The same goes for the emails after a sale: the UK and EU also want a chance to refuse them while buying, which the payment window does not offer yet.
-6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. With the pack on sale the upgrade is too, so the CRM must also know `pack-upgrade` (its migration `growth_pack_upgrade`). It refuses a payment it does not know. Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
+6. The CRM has the same ids and prices, live: `SOA_PRODUCTS` in `supabase/functions/growth-intake/soa.ts`, with the same lines in `soa.test.ts` and `AGENTS.md`. With the pack on sale the upgrade is too, so the CRM must also know `pack-upgrade` (its migration `growth_pack_upgrade`). It refuses a payment it does not know. For a product with `addOns` it must also accept the note `add_on` (CRM pull request 272 and its migration `growth_add_ons`, both live). Not live when this was written (25 December 2026): `zero-to-50` (19 and 1699), `ads-with-claude` (25 and 2299) and `business-pack` at 79 and 7199 (it was 59 and 5299). All three are written in CRM pull request 262, which merges after this note. Do not write them again: check that 262 is merged and the live `growth-intake` function was deployed after it. Until then keep these three switched off.
 7. `sellable: true` in `server/pay/catalogue.js` and `checkoutUrl: "/buy/<id>"` in `src/lib/productsForSale.ts`. A test fails if they disagree.
 
 ## Trying it without money

@@ -527,6 +527,14 @@ describe("an add-on", () => {
     expect(await page(q)).toMatchObject({ items: [ADS, "live-call"], next: null, booking: expect.stringContaining("payment_id=pay_ABC12345") });
   });
 
+  it("the next offer is the pack, and the call while the pack is closed", async () => {
+    const { proof } = await pay("reel-factory", "US", { status: "captured" });
+    const q = (await (await check(proof)).json()).order.split("?")[1];
+    expect((await page(q)).next).toBe("business-pack");
+    set(CATALOGUE["business-pack"], "sellable", false);
+    expect((await page(q)).next).toBe("live-call");
+  });
+
   it("is offered with its price and the total, only while both are on sale", async () => {
     const shown = async (country: string) => ((await (await offers(get("/api/pay/offers", { "x-vercel-ip-country": country }))).json()).offers as Rec)[ADS].add_ons;
     expect(await shown("US")).toEqual([{ id: SEO, name: "Zero to 50 Clicks a Day", line: CATALOGUE[ADS].addOns![0].line, price: "$19", total: "$44" }]);

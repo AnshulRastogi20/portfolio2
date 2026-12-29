@@ -10,7 +10,8 @@ interface Props extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
 /**
  * The buy button: opens the payment window on the page it is on. Renders nothing until the product can be bought. /buy/<id> is the same
  * checkout as a page of its own: a new tab opens it, and it takes over when a payment is already there or could not be confirmed. A product with
- * something to add always goes there, because that is where the box is; the opened checkout is then counted there and not here.
+ * something to add goes there once the prices are loaded, because that is where the box is; the opened checkout is then counted there and not here.
+ * A click before that opens the window for the product alone, at its own price.
  */
 export const BuyLink = ({ product, children, onClick, ...rest }: Props) => {
   const checkoutUrl = useBuyAddress(product);

@@ -1,5 +1,5 @@
 import { openOrder } from "../../server/pay/access.js";
-import { productOf } from "../../server/pay/catalogue.js";
+import { nextOffer, productOf } from "../../server/pay/catalogue.js";
 import { json } from "../../server/pay/http.js";
 import { bookingAddress, buyerRef, contactFrom } from "../../server/pay/rules.js";
 import { razorpayKeys } from "../../server/pay/services.js";
@@ -24,7 +24,7 @@ export async function GET(request) {
     files: order.files.map((f) => ({ id: f.id, label: f.label, name: f.name, ...(f.of ? { of: f.of } : {}) })),
     ref: buyerRef(paymentId),
     booking: booking && !test ? bookingAddress(booking, paymentId, payment && contactFrom(payment).email) : null,
-    next: product.next && !items.includes(product.next) ? product.next : null,
+    next: nextOffer(product, items, Boolean(test)),
     ...(closed ? { closed: productOf(closed).name } : {}),
     ...(payment ? {} : { unread: true }),
     ...(test ? { test } : {}),
