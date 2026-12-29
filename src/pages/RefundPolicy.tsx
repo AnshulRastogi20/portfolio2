@@ -12,7 +12,7 @@ const RefundPolicy = () => (
       </p>
       <p>
         This covers Build an AI Product Strangers Pay For, The Reel Factory, Comment to
-        Customer, Zero to 50 Clicks a Day, How I Run My Ads With Claude and The All-in-One Business Pack. The pack is one purchase, so it is refunded as a whole.
+        Customer, Zero to 50 Clicks a Day, What Is Wrong With My Ads? and The All-in-One Business Pack. The pack is one purchase, so it is refunded as a whole.
       </p>
       <p>{ADD_ON_REFUND} The 24 hours are the same for both, and count from that one payment.</p>
       {productForSale("business-pack").checkoutUrl && (

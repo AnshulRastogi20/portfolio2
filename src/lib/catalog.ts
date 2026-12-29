@@ -59,10 +59,10 @@ export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">
   "ads-with-claude": {
     id: "ads-with-claude",
     path: "/ads-with-claude",
-    name: "How I Run My Ads With Claude",
-    line: "Every step and every setting of my Meta ads, and the parts that cost me money.",
-    inside: "48 pages from my own ad account, and six files to set up yours",
-    image: { src: "/media/cover-campaigns.webp", alt: "Cover of How I Run My Ads With Claude", width: 700, height: 950 },
+    name: "What Is Wrong With My Ads?",
+    line: "See what your Facebook and Instagram ads really leave you, and the one thing to fix first.",
+    inside: "A money sheet, a check to give to Claude, six repair sheets, a stop rule and a 98-page guide",
+    image: { src: "/media/cover-campaign-check.webp", alt: "Cover of the guide, What Is Wrong With My Ads?", width: 700, height: 950 },
   },
 };
 

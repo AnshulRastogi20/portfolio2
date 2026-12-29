@@ -47,7 +47,7 @@ What happened to every line of the old pages: `docs/overhaul/content-check.md`.
 | `/reel-factory` | The Reel Factory | $19 |
 | `/comment-to-customer` | Comment to Customer | $15 |
 | `/zero-to-50` | Zero to 50 Clicks a Day (added 25 Dec 2026) | $19 |
-| `/ads-with-claude` | How I Run My Ads With Claude (added 25 Dec 2026) | $25 |
+| `/ads-with-claude` | What Is Wrong With My Ads? (added 25 Dec 2026 as How I Run My Ads With Claude, $25; new kit, name and price 28 Dec) | $99 |
 | `/business-pack` | The All-in-One Business Pack (added 25 Dec 2026) | $79, was $59 with four products |
 | `/live-call` | First Job Call (named "Live setup call" until 25 Dec 2026; the id and address stay `live-call`) | $99 |
 | `/work` | What he runs and has built | - |
@@ -62,7 +62,7 @@ The build writes it ([../seo.md](../seo.md)): every public page above, each blog
 
 - **Refund: 24 hours from payment, and access ends.** The owner decided this on 24 Dec 2026 for all four products. It replaces the 30 days in the brief.
 - **The $99 call has its own refund rule** (owner, 24 Dec 2026): full refund if the setup is not working by the end of the call or the free follow-up, or if cancelled at least 24 hours before; none for a no-show.
-- **Rupee prices for India** (his price set B): ai-product Rs 2,299, reel-factory Rs 1,699, comment-to-customer Rs 1,399, zero-to-50 Rs 1,699, ads-with-claude Rs 2,299, live call Rs 8,999, GST inside. They go on the pages with the checkout.
+- **Rupee prices for India** (his price set B): ai-product Rs 2,299, reel-factory Rs 1,699, comment-to-customer Rs 1,399, zero-to-50 Rs 1,699, ads-with-claude Rs 8,999, live call Rs 8,999, GST inside. They go on the pages with the checkout.
 - **Refund and terms pages** come from job ff35405b. Link to them, do not rewrite them.
 - **There is no One Chat film.** It was stopped on 28 Dec 2026; no page may promise it.
 - **No checkout works yet.** Until `checkoutUrl` is filled in `src/lib/productsForSale.ts`, a page shows the price and a form to be told when it opens.

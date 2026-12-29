@@ -126,7 +126,7 @@ describe("the pages a buyer needs", () => {
     expect(text).not.toMatch(/\$99|Rs 8,999/);
     for (const name of [...singly.map((p) => p.name), "The Missing Pieces"]) expect(text).toContain(name);
     for (const page of [text, textOf(Products)]) {
-      expect(page).toContain("Bought one by one, the five products cost $103, or Rs 9,395 in India. The pack saves you $24, or Rs 2,196.");
+      expect(page).toContain("Bought one by one, the five products cost $177, or Rs 16,095 in India. The pack saves you $98, or Rs 8,896.");
       expect(page).toMatch(/free One Chat folder/);
       expect(page).not.toMatch(/One Chat film/);
     }

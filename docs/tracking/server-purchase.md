@@ -16,7 +16,7 @@ One event per paid order, to dataset **1824206505534137** (SightOfAnshul).
 | `reel-factory` | The Reel Factory | 19 | USD | https://www.sightofanshul.com/reel-factory |
 | `comment-to-customer` | Comment to Customer | 15 | USD | https://www.sightofanshul.com/comment-to-customer |
 | `zero-to-50` | Zero to 50 Clicks a Day | 19 | USD | https://www.sightofanshul.com/zero-to-50 |
-| `ads-with-claude` | How I Run My Ads With Claude | 25 | USD | https://www.sightofanshul.com/ads-with-claude |
+| `ads-with-claude` | What Is Wrong With My Ads? | 99 | USD | https://www.sightofanshul.com/ads-with-claude |
 | `business-pack` | The All-in-One Business Pack | 79 | USD | https://www.sightofanshul.com/business-pack |
 | `pack-upgrade` | The pack for a buyer of single products | what was paid, 15 to 64 | USD | https://www.sightofanshul.com/business-pack |
 | `live-call` | First Job Call | 99 | USD | https://www.sightofanshul.com/products (until the call has its own page) |

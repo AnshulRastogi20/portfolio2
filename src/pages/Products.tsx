@@ -15,7 +15,7 @@ const CHOOSE: [string, string][] = [
   ["I should be posting, but I don't film or edit", "reel-factory"],
   ["My reels get comments, not customers", "comment-to-customer"],
   ["I have a site, and Google sends nobody to it", "zero-to-50"],
-  ["I want to run my own Meta ads, with Claude doing the reading", "ads-with-claude"],
+  ["My ads run, and I can't tell if they earn", "ads-with-claude"],
   ["I want all of them, and the steps in between", "business-pack"],
   ["I want us to set it up together", "live-call"],
 ];

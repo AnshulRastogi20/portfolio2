@@ -8,17 +8,17 @@ Razorpay (the Up N Running account) on this site, for seven products. The owner 
 | `reel-factory` | 19 | 1,699 |
 | `comment-to-customer` | 15 | 1,399 |
 | `zero-to-50` | 19 | 1,699 |
-| `ads-with-claude` | 25 | 2,299 |
+| `ads-with-claude` (What Is Wrong With My Ads?) | 99 | 8,999 |
 | `business-pack` | 79 | 7,199 |
 | `live-call` | 99 | 8,999 |
 
-The dollar prices of `zero-to-50` and `ads-with-claude` came with the brief for their pages (25 December 2026). Sight set their rupee prices to match his other products at the same dollar price; the owner did not pick those one by one.
+The dollar price of `zero-to-50` came with the brief for its page (25 December 2026). **`ads-with-claude`** was a $25 guide until 28 December 2026: the owner then wanted "at least [a] 99 dollar product as the first purchase", approved the kit's sample and its name. The id and the address stay. Sight set both rupee prices to match his other products at the same dollar price; the owner did not pick those one by one.
 
-**The pack** (The All-in-One Business Pack) is the five downloads, the free One Chat folder and the guide The Missing Pieces, in one zip, at $79 and Rs 7,199. The owner set that price on 25 December 2026 as about 35% off, when One Chat was still sold. Without it the five cost $103 and Rs 9,395, so the pack saves $24 and Rs 2,196 (about 23%). He decides the pack's price again after the new $99 product. The saving on its page is worked out from the single prices (`src/lib/catalog.ts`).
+**The pack** (The All-in-One Business Pack) is the five downloads, the free One Chat folder and the guide The Missing Pieces, in one zip, at $79 and Rs 7,199. The owner set that price on 25 December 2026 as about 35% off, when One Chat was still sold. With the $99 kit the five cost $177 and Rs 16,095, so the pack costs less than the kit alone. **He must set the pack's price again before it goes on sale.** The saving on its page is worked out from the single prices (`src/lib/catalog.ts`).
 
 ## The reviewed files
 
-Reviewed page by page; this list is the final review of 27 December 2026. The files of the five open products went into the bucket on 28 December, checked against this list; the ads guide and the pack are not there. Upload each new file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. **If it differs, stop:** look for a newer review, compare the file with its product page by hand, then update this table. The tests hold only the names and the wording on the pages. They never see a product file, so they cannot notice a new version.
+Reviewed page by page; this list is the final review of 27 December 2026. The files of the five open products went into the bucket on 28 December, checked against this list; the pack is not there. Upload each new file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. **If it differs, stop:** look for a newer review, compare the file with its product page by hand, then update this table. The tests hold only the names and the wording on the pages. They never see a product file, so they cannot notice a new version.
 
 | Product | File | Holds | sha256 starts with |
 |---|---|---|---|
@@ -28,16 +28,14 @@ Reviewed page by page; this list is the final review of 27 December 2026. The fi
 | `reel-factory` | `reel-factory.zip` | The kit, with two example scripts and the Claude Code prompt | `056687fbe1793d39` |
 | `comment-to-customer` | `Comment-to-Customer-pack.zip` | The guide (52 pages), the long version (40), START-HERE, the rewrite prompt, the ten flows, the source table, two test records, the launch checklist, the weekly sheet, the Claude Code prompt | `82d2a502a23993c0` |
 | `zero-to-50` | `Zero-to-50-Clicks-a-Day-pack.zip` | The guide (42 pages), the source table, the six files, the Claude Code prompt | `e21ee0a28e537702` |
+| `ads-with-claude` | `What-Is-Wrong-With-My-Ads-kit.zip` | 44 files: START-HERE, the money sheet, the check rules and prompt, six repair sheets, the stop and change log, the rule book (10 pages), the guide (98), four practice shops, the files for connecting Claude. The version repaired on 28 December, not the one before it | `d199f83016ae5a4c` |
 | `business-pack` | `the-whole-business-pack.zip` | Must be rebuilt: it holds the old copies, and its guide still counts six products and names the One Chat film. The Missing Pieces inside it is reviewed: the guide (41 pages), the long version (42), five files, a filled-in example, the Claude Code prompt | none yet |
 
-**`ads-with-claude` waits for one test:** the build step has never run on a real Meta account, only on a stand-in. Its new zip (`How-I-Run-My-Ads-With-Claude-pack.zip`, `f2b1177a0abf99cc` before that test) has a 98-page guide and eight numbered files. Its catalogue entry and page are untouched and still describe the old one. When the test is done:
+**Before `ads-with-claude` goes on sale** (page, price, email and file are ready; it stays closed until all of this is true):
 
-- take the final zip's name into the catalogue entry, and check that `claudePrompt` names the right file (`5-audit-prompt.md`; `7-build-prompt.md` is the second prompt);
-- change "48 pages" to 98 and "six files" to eight on `/ads-with-claude`, in `src/lib/catalog.ts` and in `src/lib/pages.ts`. Name Part 2 (every step with real screens), the build prompt and the build lock;
-- rewrite the answer that says the audit prompt was never run through Meta's connector: it has run on the real account. Say about the locks and the build only what the final guide says;
-- "when I would break my own rule" is "bend" in the guide;
-- the pictures of pages 21 and 29 are fine;
-- add it to the two tests (`pay-server.test.ts`, `smoke.test.tsx`), then rebuild the pack.
+- one real business owner outside the company has tried the kit alone (`12-Owner-Trial.pdf`), or the owner says to go without that;
+- the owner says yes to the sale itself, both prices, the SEO guide as its add-on and the First Job Call after paying;
+- the page and the guide say what is not tested. If the trial or a real build changes that, change the answer "Is every part tested?" on the page, page 98 of the guide and `CONTENTS.md` together. A changed zip goes to a new folder (`v3`) with its checksum in the table above.
 
 **Two reels on `/reel-factory`, the newer first.** The owner, 27 December 2026: "Don't remove the old reel, just add this new one as the first preview and keep those both. That one also is good and it also shows the range of editing pack." This replaces his no of 25 December to the Up N Running reel. `reel-factory-booking.mp4` is the kit's own example, `reel-factory-full.mp4` the Up N Running one. The silent preview at the top of the page and on the homepage, `reel-factory-both.mp4`, plays the two in that order.
 
@@ -45,7 +43,7 @@ Reviewed page by page; this list is the final review of 27 December 2026. The fi
 
 The owner, 26 December 2026: whoever bought any of the single products (five since One Chat is free) is offered the pack right after paying, and pays only the rest. **On sale exactly while `business-pack` is**; it has no switch of its own.
 
-- **Price:** the pack's price less the list prices of the products they own, in the currency of the order whose link they hold. A $15 product gives $64, $19 gives $60, $25 gives $54, a $19 and a $25 one $35. In India Rs 5,800, 5,500, 4,900 and 3,201. Never under **$15 / Rs 1,399** (`UPGRADE_FLOOR`), because the guide comes only in the pack. Sight set that floor and the owner has not confirmed it yet: ask before the pack goes on sale. With it, somebody who owns more than $64 of products pays a little over the pack's price in all. Nothing is typed: `upgradeMinor` in `server/pay/catalogue.js` works it out, and the CRM accepts exactly the prices the same list can give. Change prices and floor in both repos together.
+- **Price:** the pack's price less the list prices of the products they own, in the currency of the order whose link they hold. A $15 product gives $64, $19 gives $60, $25 gives $54, a $19 and a $25 one $35, the $99 kit the floor. In India Rs 5,800, 5,500, 4,900 and 3,201. Never under **$15 / Rs 1,399** (`UPGRADE_FLOOR`), because the guide comes only in the pack. Sight set that floor and the owner has not confirmed it yet: ask before the pack goes on sale. With it, somebody who owns more than $64 of products pays a little over the pack's price in all. Nothing is typed: `upgradeMinor` in `server/pay/catalogue.js` works it out, and the CRM accepts exactly the prices the same list can give. Change prices and floor in both repos together.
 - **What counts:** `server/pay/upgrade.js` asks the CRM (`soa_upgrade_basis`, below) for the buyer's other purchases under the payment's email address, then asks Razorpay whether each is still paid. Each product counts once. **Other purchases count only when the page was opened from the buyer's email.** That link has a second key, `m` (hex HMAC-SHA256 of `soa-mail|<product>|<payment id>` under the Razorpay key secret), which the page after paying does not have. Nobody checks the address typed at payment, so without `m` a stranger could learn or use up another buyer's purchases. Right after paying, or without an address, only the order in the link counts, and the offer says how to get the rest off. So a buyer who owns a pack and buys a single product sees an offer there until they open the email. The page says how many products count, never which.
 - **No offer** for a buyer who holds a pack, for a pack, call or upgrade order, for a purchase an earlier upgrade counted (also a refunded upgrade), or while the CRM or Razorpay does not answer. The files show first and never wait for it.
 - **Once per purchase:** all orders of one upgrade have the receipt `soa-up-<oldest payment it counts>`. A paid one ends the offer at once, and an open one is used again, so two windows normally share one order. They get two when they count other purchases or answered differently about tracking. If both are paid, the CRM opens the incident "A pack upgrade was paid twice" and names the one to refund.
@@ -65,7 +63,7 @@ They go together because the other way round somebody could buy all five, upgrad
 
 The owner, 28 December 2026: lead with the product of the most value and "then add ONS". Each product has two settings in `server/pay/catalogue.js`:
 
-- **`addOns`**: what can be ticked beside it on `/buy/<id>`, best first, each with its one line. The page shows the first one that is on sale and that this browser has not bought (alone, as an add-on or inside the pack). The box is never ticked for the buyer. First pairing: `ads-with-claude` offers `zero-to-50`, so no buyer sees a box until the ads guide is on sale.
+- **`addOns`**: what can be ticked beside it on `/buy/<id>`, best first, each with its one line. The page shows the first one that is on sale and that this browser has not bought (alone, as an add-on or inside the pack). The box is never ticked for the buyer. First pairing: `ads-with-claude` offers `zero-to-50`, so no buyer sees a box until the ads kit is on sale.
 - **`next`**: the one offer on the order page after paying: `business-pack` (at the buyer's own price), `live-call`, or nothing. "No thanks" stands beside it in the same size and is remembered for that order in that browser. `ads-with-claude` leads to `live-call`, the other four products to the pack, the pack to the call. While the pack is not on sale, the call stands in for it (`nextOffer`).
 
 To give a new product its add-ons, add those two lines to its entry. Nothing else in this repo changes. A test checks the settings.

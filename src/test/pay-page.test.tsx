@@ -34,7 +34,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
     const json = (b: unknown, status = 200) => Promise.resolve(Response.json(b, { status }));
-    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "reel-factory": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true }, "ads-with-claude": { price: "$25", open: true, add_ons: [{ id: "zero-to-50", name: "Zero to 50 Clicks a Day", line: "Unpaid visitors.", price: "$19", total: "$44" }] } } });
+    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "reel-factory": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true }, "ads-with-claude": { price: "$99", open: true, add_ons: [{ id: "zero-to-50", name: "Zero to 50 Clicks a Day", line: "Unpaid visitors.", price: "$19", total: "$118" }] } } });
     if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "The Reel Factory" });
     if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=reel-factory&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
     if (url.startsWith("/api/pay/access")) return json(access.body, access.status);
@@ -190,11 +190,11 @@ describe("an add-on at checkout", () => {
     await open("/buy/ads-with-claude", SELL);
     const tick = await box();
     expect(tick).not.toBeChecked();
-    expect(screen.getByRole("button", { name: "Pay $25" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Pay $99" })).toBeVisible();
     await act(async () => void fireEvent.click(tick));
-    expect(screen.getByText("Total").parentElement).toHaveTextContent("Total$44");
+    expect(screen.getByText("Total").parentElement).toHaveTextContent("Total$118");
     expect(screen.getByText(/only the added product/)).toBeVisible();
-    const button = screen.getByRole("button", { name: "Pay $44" });
+    const button = screen.getByRole("button", { name: "Pay $118" });
     await act(async () => { fireEvent.click(button); fireEvent.click(button); });
     await waitFor(() => expect(windows).toHaveLength(1));
     expect(calls.filter((c) => c.url === "/api/pay/order")).toHaveLength(1);
@@ -209,7 +209,7 @@ describe("an add-on at checkout", () => {
     const tick = await box();
     await act(async () => void fireEvent.click(tick));
     await act(async () => void fireEvent.click(tick));
-    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Pay $25" })));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Pay $99" })));
     await waitFor(() => expect(windows).toHaveLength(1));
     expect(sent()).not.toHaveProperty("add_on");
   });
@@ -220,7 +220,7 @@ describe("an add-on at checkout", () => {
       localStorage.clear();
       localStorage.setItem(`soa.order.${id}`, JSON.stringify(kept));
       await open("/buy/ads-with-claude", SELL);
-      expect(await screen.findByRole("button", { name: "Pay $25" }), id).toBeVisible();
+      expect(await screen.findByRole("button", { name: "Pay $99" }), id).toBeVisible();
       expect(screen.queryByRole("checkbox"), id).toBeNull();
       cleanup();
       vi.resetModules();
