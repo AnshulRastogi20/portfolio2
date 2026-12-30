@@ -144,7 +144,7 @@ const ClaudeCampaigns = () => {
         <h2 className="t-title">Look here before you pay</h2>
         <div className="space-y-6 text-lg leading-relaxed">
           <p>
-            <b className="font-semibold">It fits if</b> you spend <ByCurrency usd="$15" inr="about Rs 1,400" /> a day or more on Facebook and Instagram ads, strangers already buy from you and pay online, and you keep a list of your own orders.
+            <b className="font-semibold">It fits if</b> you spend <ByCurrency usd="$15" inr={<span className="daily-spend">about Rs 1,400</span>} className="daily-spend-slot" /> a day or more on Facebook and Instagram ads, strangers already buy from you and pay online, and you keep a list of your own orders.
           </p>
           <p>
             <b className="font-semibold">Not yet, if</b> nobody has bought from you. Sell five by hand first: ads do not fix an offer. And not if you sell only by phone or quote, because the check needs orders paid online.

@@ -22,7 +22,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const PAGES = { kit: () => import("@/pages/ClaudeCampaigns"), adsCall: () => import("@/pages/KitCall"), jobCall: () => import("@/pages/LiveCall") };
+const PAGES = { kit: () => import("@/pages/ClaudeCampaigns"), adsCall: () => import("@/pages/KitCall"), jobCall: () => import("@/pages/LiveCall"), pack: () => import("@/pages/BusinessPack") };
 const load = async (name: keyof typeof PAGES) => {
   const { default: Page } = await PAGES[name]();
   const { Footer } = await import("@/components/Footer");
@@ -67,6 +67,12 @@ describe("a visitor who pays in rupees", () => {
     expect(text).toContain("the two of us on the Rs 8,999 call");
     expect(text).not.toContain("$99");
   });
+
+  it("reads rupees alone in the lists of the Business Pack page", async () => {
+    const text = words(await open("pack"));
+    for (const price of ["Rs 2,299", "Rs 1,699", "Rs 1,399", "Rs 8,999", "Rs 7,199"]) expect(text).toContain(price);
+    expect(text).not.toMatch(/\$\d/);
+  });
 });
 
 describe("a visitor from anywhere else", () => {
@@ -80,6 +86,8 @@ describe("a visitor from anywhere else", () => {
     expect(text).toContain("I refund the $99 in full");
     expect(text).not.toContain("1,400");
     expect(hidden(root)).toBe(0);
+    cleanup();
+    expect(words(await open("pack"))).toMatch(/\$99Rs 8,999.*The pack, with the guide\$79Rs 7,199/);
     cleanup();
     expect(words(await open("adsCall"))).toContain("the $99 comes off its price. If you paid Rs 8,999 in India, that comes off instead.");
   });
