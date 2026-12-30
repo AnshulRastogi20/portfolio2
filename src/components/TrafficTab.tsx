@@ -10,9 +10,11 @@ interface Row {
   visits: number;
 }
 
+const PRODUCT_STEPS: Record<string, string> = { product_view: "viewed", checkout_opened: "checkout opened", discount_applied: "discount applied" };
+
 const GROUPS: { title: string; empty: string; events: RegExp; what: (r: Row) => string }[] = [
   { title: "Pages viewed", empty: "No page views yet.", events: /^page_view$/, what: (r) => r.path },
-  { title: "Products and checkouts", empty: "No product views yet.", events: /^(product_view|checkout_opened)$/, what: (r) => `${r.detail} · ${r.event === "product_view" ? "viewed" : "checkout opened"}` },
+  { title: "Products and checkouts", empty: "No product views yet.", events: /^(product_view|checkout_opened|discount_applied)$/, what: (r) => `${r.detail} · ${PRODUCT_STEPS[r.event]}` },
   { title: "Links and buttons", empty: "No clicks yet.", events: /^(link|button)_click$/, what: (r) => `${r.detail} · from ${r.path}` },
   { title: "Forms and films", empty: "Nothing yet.", events: /^(form_submit|film_\w+)$/, what: (r) => `${r.detail} · ${r.event.replace("_", " ")} · ${r.path}` },
 ];

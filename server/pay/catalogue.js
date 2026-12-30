@@ -148,6 +148,16 @@ export const nextOffer = (p, items, testing) => {
   return next && !has ? next : null;
 };
 
+/**
+ * The New Year discount (owner, 30 Dec 2026): 20% off the ads kit, for visitors who pay in rupees, with one tap on its payment page. An add-on
+ * keeps its price. `ends` is the first moment without it: the end of 9 January 2027 in India. The CRM accepts the same price
+ * (KIT_NEW_YEAR_INR in growth-intake/soa.ts).
+ */
+export const NEW_YEAR = { id: "new-year", product: "ads-with-claude", currency: "INR", minor: 719900, name: "New Year discount", off: "20% off", until: "9 January", ends: Date.parse("2027-01-10T00:00:00+05:30") };
+
+/** The discount this product has right now in this currency, or null. The only place that decides it. @param {string} id @param {Currency} currency */
+export const discountOn = (id, currency) => (id === NEW_YEAR.product && currency === NEW_YEAR.currency && Date.now() < NEW_YEAR.ends ? NEW_YEAR : null);
+
 /** What an order holds, in words. @param {string[]} ids */
 export const namesOf = (ids) => ids.map((id) => productOf(id).name).join(" and ");
 

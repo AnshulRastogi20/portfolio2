@@ -8,6 +8,7 @@ One module, `src/tracking`, rendered once in `src/App.tsx`. Pages do not report 
 | A product page is opened | `product_view` | ViewContent |
 | A product's checkout is opened | `checkout_opened` | InitiateCheckout |
 | Razorpay's order is made, just before its window opens. Holds the order number, which the CRM's sale also has | `order_made` | - |
+| A discount is applied on the payment page, once per page load. `order_made` carries `discount` when it was used | `discount_applied` | - |
 | Any other link or button | `link_click`, `button_click` | - |
 | A form is saved (which one, never what was typed; a failed or invalid try is not counted) | `form_submit` | - |
 | A film is played, 25, 50, 75 percent, finished. Seconds really played, not the position. A product's sales film also names the product: [../films.md](../films.md) | `film_play`, `film_25`, `film_50`, `film_75`, `film_complete` | - |

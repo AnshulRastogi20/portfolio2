@@ -8,6 +8,9 @@ type Rec = Record<string, any>;
 let currency: "INR" | "USD";
 let verified: boolean;
 let testShop: boolean;
+/** India, before the end of the New Year discount; and whether the server still gives it when the order is made. */
+let newYear: boolean;
+let granted: boolean;
 let calls: { url: string; body: Rec | null }[];
 let windows: Rec[];
 let access: { status: number; body: Rec };
@@ -19,6 +22,8 @@ beforeEach(() => {
   currency = "INR";
   verified = true;
   testShop = false;
+  newYear = false;
+  granted = true;
   calls = [];
   windows = [];
   upgrade = { status: 200, body: { offer: null } };
@@ -34,6 +39,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
     const json = (b: unknown, status = 200) => Promise.resolve(Response.json(b, { status }));
+    if (url.startsWith("/api/pay/offers") && newYear)
+      return json({ currency, offers: { "ads-with-claude": { price: "Rs 8,999", open: true, discount: { id: "new-year", name: "New Year discount", off: "20% off", until: "9 January", price: "Rs 7,199" }, add_ons: [{ id: "zero-to-50", name: "Zero to 50 Clicks a Day", line: "Unpaid visitors.", price: "Rs 1,699", total: "Rs 10,698", discounted: "Rs 8,898" }] } } });
+    if (url === "/api/pay/order" && newYear) return json({ order_id: "order_1", amount: granted ? 719900 : 899900, currency, key_id: "rzp_x", name: "Kit", ...(granted && calls.at(-1)!.body!.discount ? { discounted: true } : {}) });
     if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "reel-factory": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true }, "ads-call": { price: "Rs 8,999", open: true }, "ads-with-claude": { price: "$99", open: true, add_ons: [{ id: "zero-to-50", name: "Zero to 50 Clicks a Day", line: "Unpaid visitors.", price: "$19", total: "$118" }] } } });
     if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "The Reel Factory" });
     if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=reel-factory&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
@@ -234,6 +242,92 @@ describe("an add-on at checkout", () => {
     expect(kept).toBe(true);
     expect(screen.getByText("Get the ads guide").getAttribute("href")).toBe("/buy/ads-with-claude");
     expect(calls.filter((c) => c.url === "/api/pay/order")).toEqual([]);
+  });
+});
+
+describe("the New Year discount", () => {
+  const SELL = ["ads-with-claude", "zero-to-50"];
+  const button = (name: string) => screen.findByRole("button", { name });
+  const tap = async (name: string) => { const b = await button(name); await act(async () => void fireEvent.click(b)); };
+  const sent = () => calls.filter((c) => c.url === "/api/pay/order").map((c) => c.body!);
+  beforeEach(() => void (newYear = true));
+
+  it("is one tap: the full price struck through, the new one, the total and the button follow, and it comes off again", async () => {
+    await open("/buy/ads-with-claude", SELL);
+    expect(await button("Pay Rs 8,999")).toBeVisible();
+    expect(screen.getByText("New Year discount, 20% off")).toBeVisible();
+    expect(screen.getByText("Until 9 January")).toBeVisible();
+    expect(document.querySelector("s")).toBeNull();
+    await tap("Apply the New Year discount");
+    expect(screen.getByText("New Year discount applied")).toBeVisible();
+    expect(document.querySelector("s")!.textContent).toBe("Full price Rs 8,999");
+    expect(await button("Pay Rs 7,199")).toBeVisible();
+    await act(async () => void fireEvent.click(screen.getByRole("checkbox")));
+    expect(screen.getByText("Total").parentElement).toHaveTextContent("TotalRs 8,898");
+    await tap("Pay Rs 8,898");
+    await waitFor(() => expect(windows).toHaveLength(1));
+    expect(sent()).toEqual([expect.objectContaining({ product: "ads-with-claude", add_on: "zero-to-50", discount: true })]);
+    expect(Object.keys(sent()[0])).not.toContain("amount");
+    await act(async () => windows[0].modal.ondismiss());
+    await tap("Remove the New Year discount");
+    expect(document.querySelector("s")).toBeNull();
+    await tap("Pay Rs 10,698");
+    await waitFor(() => expect(windows).toHaveLength(2));
+    expect(sent()[1]).not.toHaveProperty("discount");
+  });
+
+  it("never applied by itself, and not there without one", async () => {
+    await open("/buy/ads-with-claude", SELL);
+    await tap("Pay Rs 8,999");
+    await waitFor(() => expect(windows).toHaveLength(1));
+    expect(sent()[0]).not.toHaveProperty("discount");
+    cleanup();
+    vi.resetModules();
+    newYear = false;
+    await open("/buy/ads-with-claude", SELL);
+    await button("Pay $99");
+    expect(document.body.textContent).not.toMatch(/New Year|discount/);
+  });
+
+  it("that has ended meanwhile opens no window at another price: the page says so, and the next tap pays the full one", async () => {
+    await open("/buy/ads-with-claude", SELL);
+    await tap("Apply the New Year discount");
+    granted = false;
+    await tap("Pay Rs 7,199");
+    expect(await screen.findByText(/not available any more, so nothing was charged/)).toBeVisible();
+    expect(windows).toEqual([]);
+    expect(screen.queryByText(/New Year discount/)).toBeNull();
+    await tap("Pay Rs 8,999");
+    await waitFor(() => expect(windows).toHaveLength(1));
+    expect(windows[0].amount).toBe(899900);
+  });
+
+  it("is counted once when applied, and on the order that used it", async () => {
+    await open("/buy/ads-with-claude", SELL);
+    const { startTracking, stopTracking } = await import("@/tracking/track");
+    const { flushSiteEvents } = await import("@/tracking/siteEvents");
+    // Applied before the visitor allowed tracking: not counted, and it does not use up the one count.
+    await tap("Apply the New Year discount");
+    await tap("Remove the New Year discount");
+    startTracking(() => undefined);
+    await tap("Apply the New Year discount");
+    await tap("Remove the New Year discount");
+    await tap("Apply the New Year discount");
+    await tap("Pay Rs 7,199");
+    await waitFor(() => expect(windows).toHaveLength(1));
+    flushSiteEvents();
+    stopTracking();
+    const events = calls.filter((c) => c.url.includes("/rest/v1/site_events")).flatMap((c) => c.body as unknown as Rec[]);
+    expect(events.filter((e) => e.event === "discount_applied").map((e) => e.props)).toEqual([{ product: "ads-with-claude", discount: "new-year" }]);
+    expect(events.find((e) => e.event === "order_made")!.props).toMatchObject({ order: "order_1", discount: "new-year" });
+  });
+
+  it("the buy button leads to it, also for somebody with nothing left to add", async () => {
+    localStorage.setItem("soa.order.zero-to-50", JSON.stringify({ r: paid, order: "/order?x" }));
+    await open("/ads-with-claude", SELL);
+    await waitFor(() => expect(screen.getByText("Get the ads guide")).not.toHaveAttribute("data-checkout"));
+    expect(fireEvent.click(screen.getByText("Get the ads guide"))).toBe(true);
+    expect(sent()).toEqual([]);
   });
 });
 

@@ -85,6 +85,17 @@ To give a new product its add-ons, add those two lines to its entry. Nothing els
 
 There is no refund of the first product alone: give back the whole order, and the buyer can buy the other one again. An add-on that lowered the price of a pack upgrade closes that pack too when it is given back, as any counted product does.
 
+## The New Year discount
+
+The owner, 30 December 2026: "one click, apply this discount code like some button for Indian users", 20% off, for people already on the payment page. `ads-with-claude` only, rupees only: Rs 8,999 becomes **Rs 7,199**. An add-on keeps its price, so with `zero-to-50` it is Rs 8,898. One row with "Apply" on `/buy/ads-with-claude`, never applied by itself, and nowhere else: not on the product page, in ads or in emails.
+
+- **All of it is `NEW_YEAR` in `server/pay/catalogue.js`**, the end too: the last second is 9 January 2027, 23:59:59 in India. To end it sooner, move `ends`. There is no countdown and nothing restarts for a visitor.
+- **The browser sends only `discount: true`.** Country, product, date and amount are decided on the server. Asked for abroad, for another product or after the end, the order is made at the full price. The page then opens no window: it says the discount is not available any more, and the next tap pays the full price.
+- **The order's receipt starts with `soa-newyear-`.** All 15 notes can be taken, and no ad id is dropped for this. `verify` accepts Rs 7,199 only on such an order, also after the end, so an order opened in time still opens its files.
+- **The CRM** accepts Rs 7,199 as one more rupee price of the kit (`KIT_NEW_YEAR_INR` in `soa.ts`) and goes by the amount paid: receipt, invoice, refund, Purchase. Discounted sales there: `product = 'ads-with-claude' and currency = 'INR' and amount - coalesce(add_on_amount, 0) = 719900`.
+- **Refunds** follow the rules above: the whole payment, or exactly the add-on's Rs 1,699. The pack upgrade counts list prices, and the kit takes it to its floor at either price.
+- **Counted** as `discount_applied` in the site's own events (Traffic tab, "Products and checkouts"), and as `discount` on `order_made`.
+
 ## A sale
 
 1. `<BuyLink>` opens Razorpay's window on the page. `POST /api/pay/order` makes the order: the server picks the price from `server/pay/catalogue.js` and the currency from the visitor's country (India rupees, everyone else dollars). `<Price>` shows the same amount, from `GET /api/pay/offers`. Product and call pages show a visitor in India rupees only, and stay blank where a price goes until that answer is here; without an answer in six seconds they show dollars with the rupee price below, also when the app never starts (`index.css`). The lists on the home page and `/products`, and the terms, name dollars for everybody.
