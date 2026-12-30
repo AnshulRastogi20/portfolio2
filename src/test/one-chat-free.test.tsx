@@ -16,7 +16,7 @@ const invoke = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { functions: { invoke: (...args: unknown[]) => invoke(...args) } },
 }));
-vi.mock("@/tracking", () => ({ trackForm: vi.fn(), useProductView: vi.fn() }));
+vi.mock("@/tracking", () => ({ Price: () => null, trackForm: vi.fn(), useProductView: vi.fn() }));
 vi.mock("@/lib/usePage", () => ({ usePage: vi.fn() }));
 afterEach(cleanup);
 beforeEach(() => {

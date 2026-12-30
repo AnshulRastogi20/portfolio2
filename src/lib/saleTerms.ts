@@ -41,6 +41,8 @@ const call = productForSale("live-call");
  * order page and the buyer email say it in the same words, for both calls, which cost the same (tested). On the invoice it comes off the one-time part, not the monthly support.
  */
 export const CALL_CREDIT = `If you later buy SIGHT, the $${call.price} comes off its price. If you paid ${inrPrice(call)} in India, that comes off instead.`;
+/** The same for a visitor who sees rupees, on the pages of the calls. */
+export const CALL_CREDIT_INR = `If you later buy SIGHT, the ${inrPrice(call)} comes off its price.`;
 export const CALL_CREDIT_REFUNDED = "A refunded call gives no credit.";
 
 /** What the kit has not been tested on. It stands in both buy boxes of its page and on its checkout page; the buy bar shows only after the first box. Take it out only after a real test. */

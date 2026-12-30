@@ -243,6 +243,11 @@
 .tick { animation: tick 700ms var(--ease); }
 @keyframes tick { from { transform: translateY(0.35em); opacity: 0; filter: blur(8px); } to { transform: none; opacity: 1; filter: none; } }
 
+/* A price waits for the visitor's currency (tracking/BuyLink.tsx). Without JavaScript nothing comes, so the list price shows. */
+@media (scripting: none) {
+  .price-wait { visibility: visible !important; }
+}
+
 /* Panels that stack as you scroll. Only where a whole panel fits on the screen. */
 @media (min-height: 700px) {
   .stack > li { position: sticky; top: calc(5.5rem + var(--i) * 0.7rem); }

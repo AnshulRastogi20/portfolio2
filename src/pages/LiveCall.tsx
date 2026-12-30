@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { LIVE_CALL, ONE_CHAT } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
-import { CALL_CREDIT, CALL_CREDIT_REFUNDED, CALL_REFUND, CALL_WORKING } from "@/lib/saleTerms";
-import { useProductView } from "@/tracking";
+import { CALL_CREDIT, CALL_CREDIT_INR, CALL_CREDIT_REFUNDED, CALL_REFUND, CALL_WORKING } from "@/lib/saleTerms";
+import { ByCurrency, useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
 import { BuyPoint, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
@@ -102,7 +102,7 @@ const LiveCall = () => {
               </Link>
             </p>
             <p className="mt-4 leading-relaxed">
-              {CALL_CREDIT} {CALL_CREDIT_REFUNDED}
+              <ByCurrency usd={CALL_CREDIT} inr={CALL_CREDIT_INR} /> {CALL_CREDIT_REFUNDED}
             </p>
           </div>
         </div>

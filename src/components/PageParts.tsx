@@ -3,9 +3,11 @@ import { Check, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BUSINESS_PACK, LISTED, SIGHT_PRICE, SIGHT_URL } from "@/lib/catalog";
 import { FILMS, type FilmId } from "@/lib/films";
+import { useOffers } from "@/lib/checkout";
 import { inrPrice, productForSale, type ProductId } from "@/lib/productsForSale";
 import { DOWNLOAD_REFUND } from "@/lib/saleTerms";
-import { BuyButton, BuyPoint, NotOnSale, priceOf } from "./Buy";
+import { ByCurrency, Price as VisitorPrice } from "@/tracking";
+import { BuyButton, BuyPoint, NotOnSale, PriceTag } from "./Buy";
 import { BtnArrow } from "./motion";
 import { ProductFilm } from "./ProductFilm";
 
@@ -37,13 +39,17 @@ export const PageTop = ({ tone, title, behind, lead, children, aside: picture, f
   );
 };
 
-/** Dollars, and what a buyer in India pays. */
-export const Price = ({ id, className = "text-5xl md:text-6xl" }: { id: ProductId; className?: string }) => (
-  <p className="leading-none">
-    <span className={`font-display font-semibold tabular-nums ${className}`}>{priceOf(id)}</span>
-    <span className="mt-2 block text-sm text-muted-foreground">or {inrPrice(productForSale(id))} in India</span>
-  </p>
-);
+/** Rupees alone for a visitor in India. Everybody else: dollars, and what a buyer in India pays. */
+export const Price = ({ id, className = "text-5xl md:text-6xl" }: { id: ProductId; className?: string }) => {
+  const rupees = useOffers().currency === "INR";
+  return (
+    // The padding is the height of the line that rupees do without, so nothing below moves when the price arrives.
+    <p className={`leading-none ${rupees ? "py-3.5" : ""}`}>
+      <VisitorPrice product={id} className={`font-display font-semibold tabular-nums ${className}`} />
+      {!rupees && <ByCurrency className="mt-2 block text-sm text-muted-foreground" usd={<>or {inrPrice(productForSale(id))} in India</>} inr={null} />}
+    </p>
+  );
+};
 
 /** Price and button for the first screen of a product page. */
 export const FirstBuy = ({ id }: { id: ProductId }) => (
@@ -163,7 +169,7 @@ export const OtherProducts = ({ not }: { not: ProductId }) => (
           .map((p) => (
             <li key={p.id}>
               <Link to={p.path} className="panel group flex h-full flex-col bg-background p-7">
-                <p className="font-display text-3xl font-semibold tabular-nums">{priceOf(p.id)}<NotOnSale id={p.id} /></p>
+                <p className="font-display text-3xl font-semibold tabular-nums"><PriceTag id={p.id} /><NotOnSale id={p.id} /></p>
                 <h3 className="t-name mt-4">{p.name}</h3>
                 <p className="mb-7 mt-2 leading-relaxed text-muted-foreground">{p.line}</p>
                 <span className="btn btn-line btn-sm mt-auto self-start">
@@ -177,13 +183,14 @@ export const OtherProducts = ({ not }: { not: ProductId }) => (
   </section>
 );
 
-const ROWS: [string, string, string][] = [
+const CALL_PRICE = <PriceTag id="live-call" />;
+const ROWS: [string, ReactNode, string][] = [
   ["What it is", "A small starter setup in your own Claude app", "The full system I run my companies on"],
   ["When it works", "When you open it and ask", "When you ask, and on its own at the times you set"],
   ["What it touches", "Nothing outside its folder. You paste things in, and you send what goes out", "The one or two tools its jobs need. It asks for your yes from your phone"],
   ["Where it lives", "On your computer", "On your company's own server"],
-  ["Who sets it up", "You, or the two of us on the $99 call", "I install it for you"],
-  ["Price", "Free, or $99 with me on a call", `${SIGHT_PRICE.line} ${SIGHT_PRICE.terms} ${SIGHT_PRICE.founding}`],
+  ["Who sets it up", <>You, or the two of us on the {CALL_PRICE} call</>, "I install it for you"],
+  ["Price", <>Free, or {CALL_PRICE} with me on a call</>, `${SIGHT_PRICE.line} ${SIGHT_PRICE.terms} ${SIGHT_PRICE.founding}`],
 ];
 
 /** The free setup and SIGHT next to each other, because people mix them up. */

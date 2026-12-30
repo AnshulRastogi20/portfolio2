@@ -75,32 +75,46 @@ export type Offers = Record<string, { price: string; open: boolean; add_ons?: Ad
 /** `test` is true only in the test shop, where the server sells everything for pretend money (docs/checkout.md). */
 interface Shop {
   offers: Offers;
+  /** What this visitor pays in. The server decides it from the country. */
+  currency: string;
   test: boolean;
 }
 let shopOnce: Promise<Shop> | null = null;
 const loadShop = () =>
   (shopOnce ??= fetch(`/api/pay/offers${askedCurrency() ? `?currency=${askedCurrency()}` : ""}`)
     .then(async (r) => {
-      const { offers, test } = (await r.json()) as Partial<Shop>;
+      const { offers, currency, test } = (await r.json()) as Partial<Shop>;
       if (!r.ok || !offers) throw new Error("no prices");
-      return { offers, test: test === true };
+      return { offers, currency: currency ?? "USD", test: test === true };
     })
     .catch((e) => {
       shopOnce = null;
       throw e;
     }));
 
+interface OffersState {
+  offers: Offers | null;
+  /** Null until the prices are here. */
+  currency: string | null;
+  test: boolean;
+  failed: boolean;
+}
+/** Prices stay hidden while they load. After this long the list price shows, and a later answer still replaces it. */
+const PRICE_WAIT_MS = 6000;
+
 /** What this visitor pays and what can be bought right now, asked once per page load. */
-export function useOffers(): { offers: Offers | null; test: boolean; failed: boolean } {
-  const [state, setState] = useState<{ offers: Offers | null; test: boolean; failed: boolean }>({ offers: null, test: false, failed: false });
+export function useOffers(): OffersState {
+  const [state, setState] = useState<OffersState>({ offers: null, currency: null, test: false, failed: false });
   useEffect(() => {
     let gone = false;
+    const slow = setTimeout(() => setState((s) => (s.offers ? s : { ...s, failed: true })), PRICE_WAIT_MS);
     loadShop().then(
       (shop) => !gone && setState({ ...shop, failed: false }),
-      () => !gone && setState({ offers: null, test: false, failed: true }),
+      () => !gone && setState({ offers: null, currency: null, test: false, failed: true }),
     );
     return () => {
       gone = true;
+      clearTimeout(slow);
     };
   }, []);
   return state;

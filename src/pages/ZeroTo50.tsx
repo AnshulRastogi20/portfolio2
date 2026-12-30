@@ -2,7 +2,7 @@ import { CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
-import { priceOf, StickyBuy } from "@/components/Buy";
+import { PriceTag, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { BookPages, ClaudePrompt, FirstBuy, GetIt, NotFor, OtherProducts, PageTop, type BookPage } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
@@ -131,7 +131,7 @@ const ZeroTo50 = () => {
             { q: "Do I need to be able to code?", a: "No. The page check and the sheets need none. To build the free tool you paste a prompt into an AI chat, and an AI coding assistant can run the site check." },
             { q: "Do I need a paid AI plan?", a: "Not for the guide, the sheets or the six prompts. Only the Claude Code prompt needs one." },
             { q: "Is this about ads?", a: "No. It is only about unpaid Google clicks. Finding out what is wrong with your ads is a separate kit." },
-            { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access ends when you are refunded.` },
+            { q: "How do refunds work?", a: <>Ask within 24 hours of paying and I refund the <PriceTag id={p.id} /> in full. Your access ends when you are refunded.</> },
           ]}
         />
       </section>

@@ -1,8 +1,8 @@
 import { CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
-import { useProductView } from "@/tracking";
+import { ByCurrency, useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
-import { priceOf, StickyBuy } from "@/components/Buy";
+import { PriceTag, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { BookPages, ClaudePrompt, FirstBuy, GetIt, NotFor, OtherProducts, PageTop, type BookPage } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
@@ -144,7 +144,7 @@ const ClaudeCampaigns = () => {
         <h2 className="t-title">Look here before you pay</h2>
         <div className="space-y-6 text-lg leading-relaxed">
           <p>
-            <b className="font-semibold">It fits if</b> you spend $15 a day or more on Facebook and Instagram ads, strangers already buy from you and pay online, and you keep a list of your own orders.
+            <b className="font-semibold">It fits if</b> you spend <ByCurrency usd="$15" inr="about Rs 1,400" /> a day or more on Facebook and Instagram ads, strangers already buy from you and pay online, and you keep a list of your own orders.
           </p>
           <p>
             <b className="font-semibold">Not yet, if</b> nobody has bought from you. Sell five by hand first: ads do not fix an offer. And not if you sell only by phone or quote, because the check needs orders paid online.
@@ -168,7 +168,7 @@ const ClaudeCampaigns = () => {
             { q: "Can Claude get it wrong?", a: "Yes. It can get a sum wrong or blame the wrong step. The green boxes in your sheet do the same sums. If the two differ, trust the sheet, and look at the step yourself before you change it." },
             { q: "Is every part tested?", a: "No. I ran the audit prompt on my own ad account on 27 December 2026. The part where Claude builds a campaign, switched off, has only run on a stand-in for Meta. The sheet was tested in LibreOffice, not in Excel or Google Sheets, and I walked the steps on Windows, not on a Mac. Nobody outside has tried the kit yet. The last page of the guide lists the screens I have not seen." },
             { q: "Can I connect Claude to my ad account today?", a: "Maybe not yet. Meta says some ad accounts are held back for now. Then you type your numbers in by hand, and the check works the same." },
-            { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access ends when you are refunded.` },
+            { q: "How do refunds work?", a: <>Ask within 24 hours of paying and I refund the <PriceTag id={p.id} /> in full. Your access ends when you are refunded.</> },
           ]}
         />
       </section>

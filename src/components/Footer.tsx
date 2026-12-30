@@ -3,7 +3,7 @@ import { Github, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { BUSINESS_PACK, LISTED, LIVE_CALL, SIGHT_URL } from "@/lib/catalog";
 import { SITE } from "@/lib/data";
 import { productForSale } from "@/lib/productsForSale";
-import { priceOf } from "./Buy";
+import { PriceTag } from "./Buy";
 import { SignupForm } from "./SignupForm";
 import { Wordmark } from "./Brand";
 
@@ -82,7 +82,7 @@ export const Footer = () => (
               <li key={p.id}>
                 <Link to={p.path} className="flex items-baseline justify-between gap-4 py-1.5 text-muted-foreground hover:text-foreground">
                   <span>{p.name}</span>
-                  <span className="shrink-0 text-right tabular-nums text-foreground">{p.id !== "one-chat" && !productForSale(p.id).checkoutUrl ? "Not on sale yet" : priceOf(p.id)}</span>
+                  <span className="shrink-0 text-right tabular-nums text-foreground">{p.id !== "one-chat" && !productForSale(p.id).checkoutUrl ? "Not on sale yet" : <PriceTag id={p.id} />}</span>
                 </Link>
               </li>
             ))}

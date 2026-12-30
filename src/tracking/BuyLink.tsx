@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, MouseEvent } from "react";
+import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
 import { toast } from "sonner";
 import { buyPath, useAddOn, useBuyAddress, useCheckout, useOffers } from "@/lib/checkout";
 import { productForSale, type ProductId } from "@/lib/productsForSale";
@@ -40,8 +40,25 @@ export const Price = ({ product, className }: { product: ProductId; className?: 
   const { offers, failed } = useOffers();
   const known = offers?.[product]?.price;
   return (
-    <span className={className} style={known || failed ? undefined : { visibility: "hidden" }}>
+    <Held until={Boolean(known) || failed} className={className}>
       {known ?? `$${productForSale(product).price}`}
-    </span>
+    </Held>
   );
 };
+
+/** Words with an amount in them that is not a product's price: `inr` for a visitor who pays in rupees, `usd` for everybody else. */
+export const ByCurrency = ({ usd, inr, className }: { usd: ReactNode; inr: ReactNode; className?: string }) => {
+  const { currency, failed } = useOffers();
+  return (
+    <Held until={currency !== null || failed} className={className}>
+      {currency === "INR" ? inr : usd}
+    </Held>
+  );
+};
+
+/** Keeps its place on the page and shows nothing until then. Without JavaScript it always shows (index.css). */
+const Held = ({ until, className = "", children }: { until: boolean; className?: string; children: ReactNode }) => (
+  <span className={until ? className || undefined : `price-wait ${className}`} style={until ? undefined : { visibility: "hidden" }}>
+    {children}
+  </span>
+);

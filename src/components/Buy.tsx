@@ -7,6 +7,8 @@ import { BtnArrow } from "./motion";
 
 /** The price as text. One Chat is listed among the products and costs nothing. */
 export const priceOf = (id: ProductId | "one-chat") => (id === "one-chat" ? "Free" : `$${productForSale(id).price}`);
+/** The same in the visitor's own currency. */
+export const PriceTag = ({ id }: { id: ProductId | "one-chat" }) => (id === "one-chat" ? <>{priceOf(id)}</> : <VisitorPrice product={id} />);
 /** Under the price of a listed product that cannot be bought yet, so a price never reads as an offer. Nothing for one on sale. */
 export const NotOnSale = ({ id }: { id: ProductId | "one-chat" }) =>
   id === "one-chat" || productForSale(id).checkoutUrl ? null : <span className="mt-2 block font-sans text-base font-semibold">Not on sale yet</span>;
@@ -72,7 +74,7 @@ export const StickyBuy = ({ product, name, after }: { product: ProductId; name: 
       <div className="flex items-center justify-between gap-4 py-2 pl-6 pr-2">
         <p className="min-w-0 leading-tight">
           <span className="hidden font-medium sm:block">{name}</span>
-          <span className="font-display text-xl font-semibold">{open ? <VisitorPrice product={product} /> : priceOf(product)}</span>
+          <span className="font-display text-xl font-semibold"><PriceTag id={product} /></span>
         </p>
         <BuyButton product={product} className="btn-sm" />
       </div>

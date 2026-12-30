@@ -2,7 +2,7 @@ import { CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
-import { priceOf, StickyBuy } from "@/components/Buy";
+import { PriceTag, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { ClaudePrompt, FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
@@ -115,7 +115,7 @@ const AiProduct = () => {
             { q: "Do I need to be able to code?", a: "You need to be able to make something with AI, by any route. The book is about selling it, not building it." },
             { q: "Is this about astrology?", a: "No. Trikaal is the example all the way through. The book makes no claim about whether astrology is true, and it does not explain how Trikaal writes its readings." },
             { q: "Do I need a paid AI plan?", a: "No. The prompts work in any capable chat assistant, and you can also fill in every file by hand." },
-            { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access ends when you are refunded.` },
+            { q: "How do refunds work?", a: <>Ask within 24 hours of paying and I refund the <PriceTag id={p.id} /> in full. Your access ends when you are refunded.</> },
           ]}
         />
       </section>

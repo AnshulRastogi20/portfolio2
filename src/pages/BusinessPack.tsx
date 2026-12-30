@@ -3,7 +3,7 @@ import { BUSINESS_PACK, CATALOG, ONE_CHAT, SINGLY, PACK_SAVING } from "@/lib/cat
 import { inrPrice, productForSale } from "@/lib/productsForSale";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
-import { NotOnSale, priceOf, StickyBuy } from "@/components/Buy";
+import { NotOnSale, priceOf, PriceTag, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { ClaudePrompt, FirstBuy, GetIt, PageTop } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
@@ -194,7 +194,7 @@ const BusinessPack = () => {
             { q: "I have no idea yet. Is this for me?", a: "Yes. Step one is finding a problem people already pay to solve, and the first prompt starts from your own work and the people you know." },
             { q: "I already sell. What do I do with it?", a: "Open the gap map and go straight to the steps you skipped." },
             { q: "Can I buy only the guide?", a: "No. It comes only in the pack, because it keeps pointing to files in the products." },
-            { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access to the whole pack ends when you are refunded.` },
+            { q: "How do refunds work?", a: <>Ask within 24 hours of paying and I refund the <PriceTag id={p.id} /> in full. Your access to the whole pack ends when you are refunded.</> },
           ]}
         />
       </section>
