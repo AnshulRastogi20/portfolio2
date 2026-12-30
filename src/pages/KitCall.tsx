@@ -6,11 +6,12 @@ import {
   ADS_CALL_READY,
   ADS_CALL_REFUND,
   CALL_CREDIT,
+  CALL_CREDIT_INR,
   CALL_CREDIT_REFUNDED,
 } from "@/lib/saleTerms";
-import { useProductView } from "@/tracking";
+import { ByCurrency, useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
-import { BuyPoint, priceOf, StickyBuy } from "@/components/Buy";
+import { BuyPoint, PriceTag, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { FirstBuy, PageTop, Price } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
@@ -159,7 +160,7 @@ const KitCall = () => {
               </Link>
             </p>
             <p className="mt-4 leading-relaxed">
-              {CALL_CREDIT} {CALL_CREDIT_REFUNDED}
+              <ByCurrency usd={CALL_CREDIT} inr={CALL_CREDIT_INR} /> {CALL_CREDIT_REFUNDED}
             </p>
           </div>
         </div>
@@ -179,7 +180,7 @@ const KitCall = () => {
             },
             {
               q: "I don't have the kit. Can I still book?",
-              a: `Get the kit first. We work from its sheets and rules, and the call doesn't include them. It costs ${priceOf(KIT.id)} on its own page.`,
+              a: <>Get the kit first. We work from its sheets and rules, and the call doesn't include them. It costs <PriceTag id={KIT.id} /> on its own page.</>,
             },
             {
               q: "What if nothing is wrong, or it is too early to tell?",

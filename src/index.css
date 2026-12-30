@@ -243,6 +243,21 @@
 .tick { animation: tick 700ms var(--ease); }
 @keyframes tick { from { transform: translateY(0.35em); opacity: 0; filter: blur(8px); } to { transform: none; opacity: 1; filter: none; } }
 
+/* A price waits for the visitor's currency (tracking/BuyLink.tsx). Without JavaScript nothing comes, so the list price shows. The same after
+   six seconds, also when the app itself is late or never starts: an animation wins over the hidden style in the built page. */
+.price-wait { animation: price-late 1ms 6s forwards; }
+@keyframes price-late { to { visibility: visible; } }
+@media (scripting: none) {
+  .price-wait { visibility: visible !important; }
+}
+/* On a clock set to India (index.html) a waiting price takes the width of rupees, so the button is on its own row from the start. */
+[data-india] .price-wait.big-price { display: inline-block; min-width: 4.56em; }
+[data-india] .btn .price-wait { display: inline-block; min-width: 4.05em; }
+/* The list on /business-pack: one width before and after. */
+[data-india] .list-price { display: inline-block; min-width: 4.7em; }
+/* "about Rs 1,400" in place of "$15": the same box before and after, so its paragraph keeps its lines. */
+.daily-spend, [data-india] .price-wait.daily-spend-slot { display: inline-block; min-width: 7.1em; white-space: nowrap; }
+
 /* Panels that stack as you scroll. Only where a whole panel fits on the screen. */
 @media (min-height: 700px) {
   .stack > li { position: sticky; top: calc(5.5rem + var(--i) * 0.7rem); }

@@ -87,7 +87,7 @@ There is no refund of the first product alone: give back the whole order, and th
 
 ## A sale
 
-1. `<BuyLink>` opens Razorpay's window on the page. `POST /api/pay/order` makes the order: the server picks the price from `server/pay/catalogue.js` and the currency from the visitor's country (India rupees, everyone else dollars). `<Price>` shows the same amount, from `GET /api/pay/offers`.
+1. `<BuyLink>` opens Razorpay's window on the page. `POST /api/pay/order` makes the order: the server picks the price from `server/pay/catalogue.js` and the currency from the visitor's country (India rupees, everyone else dollars). `<Price>` shows the same amount, from `GET /api/pay/offers`. Product and call pages show a visitor in India rupees only, and stay blank where a price goes until that answer is here; without an answer in six seconds they show dollars with the rupee price below, also when the app never starts (`index.css`). The lists on the home page and `/products`, and the terms, name dollars for everybody.
 2. `POST /api/pay/verify` checks the signature, reads the order and the payment back from Razorpay, checks product, amount and currency, captures, and tells the CRM.
 3. The buyer lands on `/order?o=<product>&p=<payment id>&k=<key>`, their own link. It works again any time and closes after a full refund. A file is `GET /api/pay/download?...&f=<file id>`, which sends them to a private address that works for five minutes.
 

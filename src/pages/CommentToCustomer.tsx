@@ -2,7 +2,7 @@ import { CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import { useProductView } from "@/tracking";
 import { Answer } from "@/components/Answer";
-import { priceOf, StickyBuy } from "@/components/Buy";
+import { PriceTag, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { ClaudePrompt, FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
 
@@ -147,7 +147,7 @@ const CommentToCustomer = () => {
             { q: "Have these flows been used on real customers?", a: "Not yet. On 24 December 2026 each one was checked offline against Socioverse's own builder and read against Meta's messaging rules. None has been sent to a real person." },
             { q: "Will it get me more views or sales?", a: "It won't get you more views, and I don't promise a number of sales. I don't have an honest figure to give you, so there isn't one." },
             { q: "Can I get this for free somewhere?", a: "Parts of it, yes. Socioverse has free guides on this subject, and the book names them and says what each one covers." },
-            { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access ends when you are refunded.` },
+            { q: "How do refunds work?", a: <>Ask within 24 hours of paying and I refund the <PriceTag id={p.id} /> in full. Your access ends when you are refunded.</> },
           ]}
         />
       </section>

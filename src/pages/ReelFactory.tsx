@@ -4,7 +4,7 @@ import { usePage } from "@/lib/usePage";
 import { trackFilm, useProductView } from "@/tracking";
 import { useEffect, useRef } from "react";
 import { Answer } from "@/components/Answer";
-import { priceOf, StickyBuy } from "@/components/Buy";
+import { PriceTag, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { ClaudePrompt, FirstBuy, GetIt, OtherProducts, PageTop } from "@/components/PageParts";
 import { ReelLoop } from "@/components/ReelLoop";
@@ -148,7 +148,7 @@ const ReelFactory = () => {
             { q: "Do I need to be technical?", a: "You need to open a terminal in a folder and type one line. After that you talk to Claude Code in plain words, or follow the guide." },
             { q: "Can I use my own logo and screenshots?", a: "Yes. Your name, colours, logo and font go in one file, and a reel can show your own screens." },
             { q: "Will the reels get views?", a: "I don't promise views, followers or sales. You get a finished video." },
-            { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access ends when you are refunded.` },
+            { q: "How do refunds work?", a: <>Ask within 24 hours of paying and I refund the <PriceTag id={p.id} /> in full. Your access ends when you are refunded.</> },
           ]}
         />
       </section>

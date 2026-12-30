@@ -2,11 +2,19 @@ import { Link } from "react-router-dom";
 import { BUSINESS_PACK, CATALOG, ONE_CHAT, SINGLY, PACK_SAVING } from "@/lib/catalog";
 import { inrPrice, productForSale } from "@/lib/productsForSale";
 import { usePage } from "@/lib/usePage";
-import { useProductView } from "@/tracking";
-import { NotOnSale, priceOf, StickyBuy } from "@/components/Buy";
+import { ByCurrency, useProductView } from "@/tracking";
+import { NotOnSale, priceOf, PriceTag, StickyBuy } from "@/components/Buy";
 import { Faq } from "@/components/Faq";
 import { ClaudePrompt, FirstBuy, GetIt, PageTop } from "@/components/PageParts";
 import { Rise } from "@/components/motion";
+
+/** One price in the lists below: rupees alone in India, dollars with the rupees under them elsewhere. The empty line keeps the row's height. */
+const ListPrice = ({ usd, inr, className = "" }: { usd: string; inr: string; className?: string }) => (
+  <>
+    <ByCurrency usd={usd} inr={inr} className={`list-price ${className}`} />
+    <ByCurrency usd={inr} inr={"\u00a0"} className="block text-sm font-normal text-muted-foreground" />
+  </>
+);
 
 /** The steps and who covers them are the guide's own gap map, page 7. */
 type Cover = "product" | "partly" | "guide";
@@ -131,8 +139,7 @@ const BusinessPack = () => {
                     <p className="mt-1.5 max-w-[46ch] leading-relaxed text-muted-foreground">{item.inside}.</p>
                   </div>
                   <p className="shrink-0 text-right">
-                    <span className="font-display text-2xl font-semibold tabular-nums">{priceOf(item.id)}</span>
-                    <span className="block text-sm text-muted-foreground">{inrPrice(productForSale(item.id))}</span>
+                    <ListPrice usd={priceOf(item.id)} inr={inrPrice(productForSale(item.id))} className="font-display text-2xl font-semibold tabular-nums" />
                     <NotOnSale id={item.id} />
                   </p>
                 </li>
@@ -157,7 +164,7 @@ const BusinessPack = () => {
                 <div key={label} className={`flex items-baseline justify-between gap-6 py-2 ${i || !PACK_SAVING ? "font-semibold" : ""}`}>
                   <dt>{label}</dt>
                   <dd className="shrink-0 text-right tabular-nums">
-                    {usd} <span className="block text-sm font-normal text-muted-foreground">{inr}</span>
+                    <ListPrice usd={usd} inr={inr} />
                   </dd>
                 </div>
               ))}
@@ -194,7 +201,7 @@ const BusinessPack = () => {
             { q: "I have no idea yet. Is this for me?", a: "Yes. Step one is finding a problem people already pay to solve, and the first prompt starts from your own work and the people you know." },
             { q: "I already sell. What do I do with it?", a: "Open the gap map and go straight to the steps you skipped." },
             { q: "Can I buy only the guide?", a: "No. It comes only in the pack, because it keeps pointing to files in the products." },
-            { q: "How do refunds work?", a: `Ask within 24 hours of paying and I refund the ${priceOf(p.id)} in full. Your access to the whole pack ends when you are refunded.` },
+            { q: "How do refunds work?", a: <>Ask within 24 hours of paying and I refund the <PriceTag id={p.id} /> in full. Your access to the whole pack ends when you are refunded.</> },
           ]}
         />
       </section>
