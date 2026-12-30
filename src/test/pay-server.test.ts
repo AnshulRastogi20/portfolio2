@@ -577,6 +577,94 @@ describe("an add-on", () => {
   });
 });
 
+describe("the New Year discount", () => {
+  const ADS = "ads-with-claude";
+  const LAST = "2027-01-09T23:59:59+05:30";
+  const at = (iso: string) => vi.setSystemTime(new Date(iso));
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-31T00:00:00+05:30") }));
+  afterEach(() => void vi.useRealTimers());
+  const everything = Object.fromEntries(["event_id", "landing_path", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "ad_id", "adset_id", "campaign_id", "fbclid", "fbp", "fbc"].map((k) => [k, "x".repeat(200)]));
+
+  it.each([
+    ["alone", {}, 719900, ["guide"]],
+    ["with the add-on at its own price", { add_on: "zero-to-50" }, 889800, ["guide", "zero-to-50.guide"]],
+  ] as [string, Rec, number, string[]][])("%s is paid, told to the CRM at what was paid, opens its files and closes on a refund, with every ad id kept", async (_, sent, amount, ids) => {
+    const { order, proof } = await pay(ADS, "IN", { status: "captured" }, { ...everything, ...sent, discount: true });
+    expect([order.amount, order.currency, order.discounted]).toEqual([amount, "INR", true]);
+    const made = orders[order.order_id];
+    expect(made.receipt).toMatch(/^soa-newyear-.*ads-with-claude$/);
+    expect(made.receipt.length).toBeLessThanOrEqual(40);
+    expect(Object.keys(made.notes)).toHaveLength(sent.add_on ? 15 : 14);
+    expect(made.notes).toMatchObject(everything);
+    // Paid after the end: the order was made before it.
+    at("2027-01-10T00:20:00+05:30");
+    const res = await check(proof);
+    expect(res.status).toBe(200);
+    expect(crm).toHaveLength(1);
+    expect(crm[0]).toMatchObject({ product_id: ADS, amount_minor: amount, currency: "INR", ad_id: everything.ad_id });
+    const q = String(((await res.json()) as Rec).order).split("?")[1];
+    const page = async () => (await (await access(get(`/api/pay/access?${q}`))).json()) as Rec;
+    expect((await page()).files.map((f: Rec) => f.id)).toEqual(ids);
+    for (const f of ids) expect((await download(get(`/api/pay/download?${q}&f=${f}`))).status).toBe(302);
+    if (sent.add_on) {
+      payments.pay_ABC12345 = { ...payments.pay_ABC12345, amount_refunded: 169900, refund_status: "partial" };
+      expect((await page()).files.map((f: Rec) => f.id)).toEqual(["guide"]);
+    }
+    payments.pay_ABC12345 = { ...payments.pay_ABC12345, amount_refunded: amount, refund_status: "full", status: "refunded" };
+    expect((await page()).state).toBe("refunded");
+  });
+
+  it("is shown in India only, on the kit only, with the total beside the add-on", async () => {
+    const shown = async (country: string) => (await (await offers(get("/api/pay/offers?currency=INR", { "x-vercel-ip-country": country }))).json()).offers as Rec;
+    const india = await shown("IN");
+    expect(india[ADS]).toMatchObject({ price: "Rs 8,999", discount: { id: "new-year", name: "New Year discount", off: "20% off", until: "9 January", price: "Rs 7,199" } });
+    expect(india[ADS].add_ons[0]).toMatchObject({ price: "Rs 1,699", total: "Rs 10,698", discounted: "Rs 8,898" });
+    expect(Object.keys(india).filter((id) => india[id].discount)).toEqual([ADS]);
+    expect(JSON.stringify([await shown("US"), await shown("")])).not.toMatch(/discount/);
+    set(CATALOGUE[ADS], "sellable", false);
+    expect((await shown("IN"))[ADS]).not.toHaveProperty("discount");
+  });
+
+  it("asked for abroad, on another product or as anything but a yes, the full price is charged and nothing is refused", async () => {
+    for (const [product, country, sent, amount] of [
+      [ADS, "US", { currency: "INR", country: "IN" }, 9900],
+      [ADS, "", {}, 9900],
+      [ADS, "US", { add_on: "zero-to-50" }, 11800],
+      ["ads-call", "IN", {}, 899900],
+      ["business-pack", "IN", {}, 719900],
+      [ADS, "IN", { discount: "new-year" }, 899900],
+      [ADS, "IN", { discount: undefined, minor: 719900, amount: 719900 }, 899900],
+    ] as [string, string, Rec, number][]) {
+      const { order, proof } = await pay(product, country, {}, { discount: true, ...sent });
+      expect([order.amount, order.discounted], `${product} ${country}`).toEqual([amount, undefined]);
+      expect(orders[order.order_id].receipt).not.toMatch(/newyear/);
+      expect((await check(proof)).status).toBe(200);
+    }
+  });
+
+  it("the server ends it with 9 January 2027 in India: not shown, and the full price for whoever still asks", async () => {
+    const state = async () => {
+      const { offers: now } = (await (await offers(get("/api/pay/offers", { "x-vercel-ip-country": "IN" }))).json()) as Rec;
+      return [Boolean(now[ADS].discount), (await pay(ADS, "IN", {}, { discount: true })).order.amount];
+    };
+    at(LAST);
+    expect(await state()).toEqual([true, 719900]);
+    at("2027-01-10T00:00:00+05:30");
+    expect(await state()).toEqual([false, 899900]);
+  });
+
+  it("its price passes only on an order this server made with it", async () => {
+    const { order, proof } = await pay(ADS, "IN", {}, { discount: true });
+    const good = { ...orders[order.order_id] };
+    for (const change of [{ receipt: "soa-abc-ads-with-claude" }, { currency: "USD" }, { amount: 719800 }]) {
+      orders[order.order_id] = { ...good, ...change };
+      payments.pay_ABC12345 = { ...payments.pay_ABC12345, amount: 719900, currency: "INR", ...change };
+      expect((await check(proof)).status).toBe(400);
+    }
+    expect(crm).toEqual([]);
+  });
+});
+
 /** The live build at any other address: pretend money only (docs/checkout.md). */
 describe("the test shop", () => {
   const TEST = "https://soa.upnrunning0.workers.dev";

@@ -70,8 +70,18 @@ export interface AddOn {
   line: string;
   price: string;
   total: string;
+  /** Both together while the product's discount is applied. */
+  discounted?: string;
 }
-export type Offers = Record<string, { price: string; open: boolean; add_ons?: AddOn[] }>;
+/** A lower price this visitor can have with one tap on the payment page. The server says who gets it and when it ends. */
+export interface Discount {
+  id: string;
+  name: string;
+  off: string;
+  until: string;
+  price: string;
+}
+export type Offers = Record<string, { price: string; open: boolean; discount?: Discount; add_ons?: AddOn[] }>;
 /** `test` is true only in the test shop, where the server sells everything for pretend money (docs/checkout.md). */
 interface Shop {
   offers: Offers;
@@ -131,6 +141,12 @@ export function useBuyAddress(id: ProductId): string | null {
 export function useAddOn(id: ProductId): AddOn | null {
   const { offers } = useOffers();
   return offers?.[id]?.add_ons?.find((a) => !boughtHere(a.id)) ?? null;
+}
+
+/** The discount this visitor can apply on a product's payment page, or null. */
+export function useDiscount(id: ProductId): Discount | null {
+  const { offers } = useOffers();
+  return offers?.[id]?.discount ?? null;
 }
 
 /** The pack for this buyer: its price, the pack's own, what their products cost on their own and how many count. `least`: the price cannot go lower. */
@@ -242,7 +258,7 @@ export const openOrder = (path: string) => window.location.assign(path);
 export type PayState = "idle" | "starting" | "open" | "checking" | "failed" | "unconfirmed";
 
 /** `from` is the order link a pack upgrade starts from. */
-export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?: () => void } = {}, from: string | null = null) {
+export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?: () => void; discountGone?: () => void } = {}, from: string | null = null) {
   const [state, setState] = useState<PayState>("idle");
   const paying = useRef(false);
   const kept = parse(useSyncExternalStore(watch, () => rawKept(id), () => null));
@@ -270,8 +286,11 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
     [id],
   );
 
-  /** `addOn` is the product ticked beside it. Only its id is sent: the server decides the amount. */
-  const pay = useCallback(async (addOn?: ProductId) => {
+  /**
+   * `addOn` is the product ticked beside it and `discount` the id of the applied one. The server decides the amount. When it did not give the
+   * discount (it has just ended, say), no window opens at a price the page did not show: the page says so, and the next tap pays that price.
+   */
+  const pay = useCallback(async (addOn?: ProductId, discount?: string) => {
     // Two clicks can arrive before the button is drawn as disabled: only the first opens a window.
     if (paying.current) return;
     paying.current = true;
@@ -292,6 +311,7 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
             ...orderTags(trackingOn()),
             product: id,
             add_on: addOn,
+            discount: discount ? true : undefined,
             from: from ?? undefined,
             currency: askedCurrency() ?? undefined,
             event_id: newId(),
@@ -300,11 +320,17 @@ export function useCheckout(id: OrderId, on: { failed?: () => void; unconfirmed?
         }),
         loadWindow(),
       ]);
-      const order = (await res.json()) as { order_id?: string; amount?: number; currency?: string; key_id?: string; name?: string };
+      const order = (await res.json()) as { order_id?: string; amount?: number; currency?: string; key_id?: string; name?: string; discounted?: boolean };
       if (!res.ok || !order.order_id || !order.key_id || !order.currency) throw new Error("no order");
+      if (discount && !order.discounted) {
+        paying.current = false;
+        setState("idle");
+        on.discountGone?.();
+        return;
+      }
       step = "window";
       // The one line that ties a visit to its sale: the CRM's sale row holds the same order number.
-      track("order_made", { product: id, order: order.order_id, currency: order.currency, ...(addOn ? { add_on: addOn } : {}) });
+      track("order_made", { product: id, order: order.order_id, currency: order.currency, ...(addOn ? { add_on: addOn } : {}), ...(discount ? { discount } : {}) });
       let refused = false;
       const checkout = new (razorpayWindow()!)({
         key: order.key_id,

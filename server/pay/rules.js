@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { CATALOGUE, offerNote, PACK, PACK_UPGRADE, productOf, SINGLES, upgradeMinor } from "./catalogue.js";
+import { CATALOGUE, NEW_YEAR, offerNote, PACK, PACK_UPGRADE, productOf, SINGLES, upgradeMinor } from "./catalogue.js";
 
 /** The payment rules, without any network. Ported from the agency site (repo website, src/lib/lunch.ts and setup.ts). */
 
@@ -35,6 +35,16 @@ export function orderNotes(id, input) {
   }
   return out;
 }
+
+/**
+ * The order's receipt. It also says that the New Year discount was used, because all 15 notes can be taken and no ad id may be dropped for it.
+ * Only this server writes one. Razorpay allows 40 characters.
+ * @param {string} id @param {boolean} discounted
+ */
+const NEW_YEAR_RECEIPT = "soa-newyear-";
+export const receiptFor = (id, discounted) => `${discounted ? NEW_YEAR_RECEIPT : "soa-"}${Date.now().toString(36)}-${id}`.slice(0, 40);
+/** @param {string} id */
+const discounted = (id, order) => id === NEW_YEAR.product && order.currency === NEW_YEAR.currency && String(order.receipt ?? "").startsWith(NEW_YEAR_RECEIPT);
 
 /** The notes as a plain record (Razorpay sends [] when an order has none). */
 export const notesOf = (order) => (order?.notes && !Array.isArray(order.notes) ? order.notes : {});
@@ -82,20 +92,21 @@ export function addOnOf(order) {
 
 /**
  * What an order for this product must cost: the catalogue's price and the add-on's, or for an upgrade the pack less what its note counts.
- * The add-on need not be listed beside the product any more: somebody may be paying while the settings change.
+ * The add-on need not be listed beside the product any more: somebody may be paying while the settings change. For the same reason an order
+ * made with the New Year discount keeps its price after the discount has ended.
  */
 function priceOn(id, order) {
   if (id !== PACK_UPGRADE) {
     const addOn = addOnOf(order);
     if (addOn === undefined || (addOn && CATALOGUE[addOn.id].minor[order.currency] !== addOn.minor)) return undefined;
-    const price = productOf(id)?.minor[order.currency];
+    const price = discounted(id, order) ? NEW_YEAR.minor : productOf(id)?.minor[order.currency];
     return price === undefined ? undefined : price + (addOn?.minor ?? 0);
   }
   const owned = countedOf(order);
   return owned && (order.currency === "USD" || order.currency === "INR") ? upgradeMinor(owned.map((o) => o.product), order.currency) : undefined;
 }
 
-/** True when the payment is for this order, at this product's full price in the order's currency, and money has moved. */
+/** True when the payment is for this order, at this product's price in the order's currency, and money has moved. */
 export function paymentMatches(id, order, payment) {
   const price = priceOn(id, order);
   return (

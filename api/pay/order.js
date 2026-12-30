@@ -1,6 +1,6 @@
-import { CATALOGUE, currencyFor, namesOf, onSale, openAddOns, PACK_UPGRADE, productOf } from "../../server/pay/catalogue.js";
+import { CATALOGUE, currencyFor, discountOn, namesOf, onSale, openAddOns, PACK_UPGRADE, productOf } from "../../server/pay/catalogue.js";
 import { json, readBody, sameOrigin, text, why } from "../../server/pay/http.js";
-import { addOnNote, notesOf, orderNotes } from "../../server/pay/rules.js";
+import { addOnNote, notesOf, orderNotes, receiptFor } from "../../server/pay/rules.js";
 import { razorpay, razorpayKeys, ready } from "../../server/pay/services.js";
 import { packOffer } from "../../server/pay/upgrade.js";
 
@@ -15,10 +15,13 @@ async function terms(request, body, product, addOn, keys) {
   if (body.product === PACK_UPGRADE) return packOffer(new URLSearchParams(text(body.from, 400) ?? ""), keys);
   const currency = currencyFor(request.headers.get("x-vercel-ip-country"), body.currency, keys.test);
   const extra = addOn ? CATALOGUE[addOn].minor[currency] : 0;
+  // Asked for and not to be had (abroad, another product, after its end): the full price, never a refusal.
+  const discount = body.discount === true ? discountOn(body.product, currency) : null;
   return {
-    amount: product.minor[currency] + extra,
+    amount: (discount ? discount.minor : product.minor[currency]) + extra,
     currency,
-    receipt: `soa-${Date.now().toString(36)}-${body.product}`.slice(0, 40),
+    discounted: Boolean(discount),
+    receipt: receiptFor(body.product, Boolean(discount)),
     own: addOn ? { add_on: addOnNote(addOn, extra) } : {},
   };
 }
@@ -31,7 +34,8 @@ function addOnRefusal(addOn, product, testing) {
 }
 
 /**
- * Makes the Razorpay order. The browser says which product, which add-on if one was ticked, and where the visit came from; the price and the currency are decided here.
+ * Makes the Razorpay order. The browser says which product, which add-on if one was ticked, whether the discount was applied, and where the visit came from; the price, the
+ * currency and whether there is a discount are decided here. `discounted` in the answer says that it counted, so the page never opens the window at another price than it showed.
  * The key id in the answer is public, the secret never leaves the server.
  *
  * A pack upgrade also needs `from`, the buyer's own order link, because its price depends on what they bought (server/pay/upgrade.js).
@@ -53,7 +57,7 @@ export async function POST(request) {
   try {
     const sale = await terms(request, body, product, addOn, keys);
     if (!sale) return json({ error: "there is no pack price for this order" }, 409);
-    const { amount, currency, receipt, note, own, made = [] } = sale;
+    const { amount, currency, receipt, note, own, discounted, made = [] } = sale;
     const notes = { ...orderNotes(body.product, body), ...own, ...(note ? { upgrade_of: note } : {}) };
     const order =
       made.find((o) => usable(o, amount, notes)) ??
@@ -65,7 +69,7 @@ export async function POST(request) {
         payment: { capture: "automatic", capture_options: { automatic_expiry_period: 12, manual_expiry_period: 7200, refund_speed: "normal" } },
         notes,
       }));
-    return json({ order_id: order.id, amount: order.amount, currency: order.currency, key_id: keys.id, name: namesOf(addOn ? [body.product, addOn] : [body.product]) });
+    return json({ order_id: order.id, amount: order.amount, currency: order.currency, ...(discounted ? { discounted } : {}), key_id: keys.id, name: namesOf(addOn ? [body.product, addOn] : [body.product]) });
   } catch (error) {
     console.error("soa order failed", why(error));
     return json({ error: "could not start the payment" }, 502);

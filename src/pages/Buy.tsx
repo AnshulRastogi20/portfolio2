@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SellerEmail } from "@/components/PolicyPage";
-import { openOrder, upgradeFrom, useAddOn, useBuyAddress, useCheckout, useOffers, usePackOffer, type AddOn } from "@/lib/checkout";
+import { openOrder, upgradeFrom, useAddOn, useBuyAddress, useCheckout, useDiscount, useOffers, usePackOffer, type AddOn, type Discount } from "@/lib/checkout";
 import { PACK_UPGRADE, PRODUCTS_FOR_SALE, type OrderId, type ProductForSale } from "@/lib/productsForSale";
 import { ADD_ON_REFUND, REEL_KIT_TESTED, refundLine, UPGRADE_REFUND } from "@/lib/saleTerms";
 import { Price } from "@/tracking";
-import { trackCheckoutOpened, type TrackedProduct } from "@/tracking/track";
+import { trackCheckoutOpened, trackDiscount, type TrackedProduct } from "@/tracking/track";
 import NotFound from "./NotFound";
 
 /**
@@ -23,12 +23,14 @@ const Listed = ({ product }: { product: ProductForSale }) => {
   const { offers, failed } = useOffers();
   const address = useBuyAddress(product.id);
   const addOn = useAddOn(product.id);
+  const discount = useDiscount(product.id);
   return (
     <Checkout
       id={product.id}
       product={product}
       price={<Price product={product.id} />}
       addOn={addOn}
+      discount={discount}
       open={Boolean(address && offers?.[product.id]?.open)}
       closed={failed ? "The price could not be loaded. Reload the page in a minute." : offers && "This is not on sale yet."}
     >
@@ -77,12 +79,14 @@ interface CheckoutProps {
   from?: string | null;
   /** What can be ticked before paying. */
   addOn?: AddOn | null;
+  /** What this visitor can take off with one tap. */
+  discount?: Discount | null;
   /** More terms, under the refund rule. */
   children?: ReactNode;
 }
 
 /** One more product in the same payment. The box is never ticked for the buyer, and the total under it is always what will be charged. */
-const AddOnBox = ({ addOn, price, ticked, busy, onTick }: { addOn: AddOn; price: ReactNode; ticked: boolean; busy: boolean; onTick: (on: boolean) => void }) => (
+const AddOnBox = ({ addOn, total, ticked, busy, onTick }: { addOn: AddOn; total: ReactNode; ticked: boolean; busy: boolean; onTick: (on: boolean) => void }) => (
   <div className="mb-8" data-place="add-on">
     <label className="flex cursor-pointer items-start gap-4 rounded-2xl bg-paper p-5 sm:p-6">
       <input type="checkbox" checked={ticked} disabled={busy} onChange={(e) => onTick(e.target.checked)} className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer accent-foreground" />
@@ -96,16 +100,42 @@ const AddOnBox = ({ addOn, price, ticked, busy, onTick }: { addOn: AddOn; price:
     </label>
     <p className="mt-5 flex justify-between gap-4 px-5 text-lg font-semibold sm:px-6" aria-live="polite">
       <span>Total</span>
-      <span className="tabular-nums">{ticked ? addOn.total : price}</span>
+      <span className="tabular-nums">{total}</span>
     </p>
   </div>
 );
 
-const Checkout = ({ id, product, price, open, closed, from, addOn = null, children }: CheckoutProps) => {
-  const { state, busy, kept, pay, recheck, forget } = useCheckout(id, {}, from);
+/** A discount on one row. Nothing to type, never applied for the buyer, and it can be taken off again. */
+const DiscountRow = ({ discount, applied, busy, onApply }: { discount: Discount; applied: boolean; busy: boolean; onApply: (on: boolean) => void }) => (
+  <div className="mb-4 flex items-center justify-between gap-4 rounded-2xl bg-paper p-5 sm:p-6" data-place="discount">
+    <p className="min-w-0" role="status">
+      <span className="block font-semibold">{applied ? `${discount.name} applied` : `${discount.name}, ${discount.off}`}</span>
+      <span className="block text-muted-foreground">Until {discount.until}</span>
+    </p>
+    <button type="button" className={`btn btn-sm shrink-0 ${applied ? "btn-line" : "btn-main"}`} disabled={busy} data-no-track aria-label={`${applied ? "Remove" : "Apply"} the ${discount.name}`} onClick={() => onApply(!applied)}>
+      {applied ? "Remove" : "Apply"}
+    </button>
+  </div>
+);
+
+const Checkout = ({ id, product, price: full, open, closed, from, addOn = null, discount: offered = null, children }: CheckoutProps) => {
+  const [applied, setApplied] = useState(false);
+  const [gone, setGone] = useState(false);
+  const { state, busy, kept, pay, recheck, forget } = useCheckout(id, { discountGone: () => setGone(true) }, from);
   const [ticked, setTicked] = useState(false);
+  const counted = useRef(false);
+  const discount = gone ? null : offered;
+  const taken = applied ? discount : null;
+  const price = taken ? taken.price : full;
   const added = ticked ? addOn : null;
-  const line = LINES[state];
+  const total = added && ((taken && added.discounted) || added.total);
+  const line = LINES[state] ?? (gone && state === "idle" ? "The discount is not available any more, so nothing was charged. The price is the full one again." : undefined);
+  const apply = (on: boolean) => {
+    setApplied(on);
+    if (!on || !offered || counted.current) return;
+    counted.current = true;
+    trackDiscount(id, offered.id);
+  };
 
   useEffect(() => {
     document.title = `${product.name} | Sight of Anshul`;
@@ -114,7 +144,16 @@ const Checkout = ({ id, product, price, open, closed, from, addOn = null, childr
   return (
     <section className="mx-auto max-w-[44rem] px-5 pb-24 pt-10 sm:px-8 md:pb-36 md:pt-16" id="buy">
       <h1 className="t-title mb-5">{product.name}</h1>
-      <p className="mb-9 min-h-[1.5em] font-display text-5xl font-semibold tabular-nums">{price}</p>
+      <p className="mb-9 min-h-[1.5em] font-display text-5xl font-semibold tabular-nums">
+        {taken && !kept ? (
+          <span className="flex flex-wrap items-baseline gap-x-4">
+            <s className="whitespace-nowrap text-2xl text-muted-foreground sm:text-3xl"><span className="sr-only">Full price </span>{full}</s>
+            <span className="whitespace-nowrap">{price}</span>
+          </span>
+        ) : (
+          full
+        )}
+      </p>
 
       {kept?.order ? (
         <>
@@ -139,7 +178,8 @@ const Checkout = ({ id, product, price, open, closed, from, addOn = null, childr
         </>
       ) : open ? (
         <>
-          {addOn && <AddOnBox addOn={addOn} price={price} ticked={ticked} busy={busy} onTick={setTicked} />}
+          {discount && <DiscountRow discount={discount} applied={applied} busy={busy} onApply={apply} />}
+          {addOn && <AddOnBox addOn={addOn} total={total || price} ticked={ticked} busy={busy} onTick={setTicked} />}
           <button
             type="button"
             className="btn btn-main"
@@ -147,11 +187,11 @@ const Checkout = ({ id, product, price, open, closed, from, addOn = null, childr
             data-no-track
             onClick={() => {
               trackCheckoutOpened(product, "checkout page");
-              void pay(added?.id);
+              void pay(added?.id, taken?.id);
             }}
           >
             <span>
-              Pay {added ? added.total : price}
+              Pay {total || price}
             </span>
           </button>
         </>

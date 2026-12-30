@@ -150,6 +150,9 @@ export function trackCheckoutOpened(p: TrackedProduct, place: string) {
   track("checkout_opened", { product: p.id, value: p.price, place }, { event: "InitiateCheckout", params: { ...productParams(p), num_items: 1 } });
 }
 
+/** The visitor applied a discount on the payment page. Site analytics only, once per page: `order_made` says whether it was still on when paying. */
+export const trackDiscount = (product: string, discount: string) => track("discount_applied", { product, discount });
+
 /**
  * Play, 25, 50, 75 percent and the end of a <video>, once each. Returns the clean-up. Site analytics only.
  * The "buyer film" is the one on the order page, where only trackOrderPage may count.
