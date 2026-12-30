@@ -133,8 +133,8 @@ const Checkout = ({ id, product, price: full, open, closed, from, addOn = null, 
   const apply = (on: boolean) => {
     setApplied(on);
     if (!on || !offered || counted.current) return;
-    counted.current = true;
-    trackDiscount(id, offered.id);
+    // Not counted while tracking is off: a later tap, once it is on, still is.
+    counted.current = trackDiscount(id, offered.id);
   };
 
   useEffect(() => {

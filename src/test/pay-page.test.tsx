@@ -306,6 +306,9 @@ describe("the New Year discount", () => {
     await open("/buy/ads-with-claude", SELL);
     const { startTracking, stopTracking } = await import("@/tracking/track");
     const { flushSiteEvents } = await import("@/tracking/siteEvents");
+    // Applied before the visitor allowed tracking: not counted, and it does not use up the one count.
+    await tap("Apply the New Year discount");
+    await tap("Remove the New Year discount");
     startTracking(() => undefined);
     await tap("Apply the New Year discount");
     await tap("Remove the New Year discount");
