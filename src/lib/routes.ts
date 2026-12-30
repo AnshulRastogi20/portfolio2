@@ -11,6 +11,7 @@ const loaders = {
   "/ads-with-claude": () => import("@/pages/ClaudeCampaigns"),
   "/business-pack": () => import("@/pages/BusinessPack"),
   "/live-call": () => import("@/pages/LiveCall"),
+  "/ads-call": () => import("@/pages/KitCall"),
   "/work": () => import("@/pages/Work"),
   "/skills": () => import("@/pages/Skills"),
   "/services": () => import("@/pages/Services"),

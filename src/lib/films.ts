@@ -1,5 +1,5 @@
 import type { CATALOG } from "./catalog";
-import { PACK_UPGRADE, type OrderId } from "./productsForSale";
+import { isCall, PACK_UPGRADE, type CallId, type OrderId } from "./productsForSale";
 
 export interface Film {
   /** The MP4 on Bunny: `${BUNNY}/<video id>/play_720p.mp4`. Never a file in this repo. */
@@ -33,10 +33,10 @@ export const FILMS: Record<FilmId, Film | null> = {
 
 /** No chapters: on the order page the link to the free call stands directly under the film. `captions: null` only when the subtitles are in the picture. */
 export type BuyerFilm = Omit<Film, "chapters" | "captions"> & { captions: string | null };
-export type BuyerFilmId = "business-pack" | "live-call";
+export type BuyerFilmId = "business-pack" | CallId;
 
 /**
- * The film about SIGHT on a buyer's order page. Only buyers of the pack or the First Job Call see it (owner, 26 December 2026): SIGHT is
+ * The film about SIGHT on a buyer's order page. Only buyers of the pack or a call see it (owner, 26 December 2026): SIGHT is
  * for people who know the work by then, so a single product's page never has it. A product without its own file plays `shared`, and while
  * that is null too, the page shows no trace of a film. Never a price in it.
  */
@@ -45,10 +45,11 @@ export const BUYER_FILMS: Record<BuyerFilmId | "shared", BuyerFilm | null> = {
   shared: { video: `${BUNNY}/7940baa8-3d49-42a5-94a9-3922469e770b/play_720p.mp4`, poster: "/media/film-sight.webp", seconds: 540, captions: null },
   "business-pack": null,
   "live-call": null,
+  "ads-call": null,
 };
 
 /** Whose order page leads to SIGHT. An upgrade is the pack. */
-const sightStepOf = (id: OrderId): BuyerFilmId | null => (id === "business-pack" || id === PACK_UPGRADE ? "business-pack" : id === "live-call" ? id : null);
+const sightStepOf = (id: OrderId): BuyerFilmId | null => (id === "business-pack" || id === PACK_UPGRADE ? "business-pack" : isCall(id) ? id : null);
 export const leadsToSight = (id: OrderId): boolean => sightStepOf(id) !== null;
 export const buyerFilm = (id: OrderId): BuyerFilm | null => {
   const film = sightStepOf(id);

@@ -1,5 +1,5 @@
-import { productForSale, rupees, type OrderId, type ProductId } from "./productsForSale";
-import { CALL_REFUND } from "./saleTerms";
+import { productForSale, rupees, type CallId, type OrderId, type ProductId } from "./productsForSale";
+import { ADS_CALL_REFUND, CALL_REFUND } from "./saleTerms";
 
 /** The words for everything on sale. Prices and checkouts live in productsForSale.ts, once. */
 export interface CatalogEntry {
@@ -23,7 +23,7 @@ export const ONE_CHAT = {
   image: { src: "/media/anshul-still.webp", alt: "Anshul at his desk, making a point with one hand", width: 1600, height: 900 },
 };
 
-export const CATALOG: { [Id in Exclude<ProductId, "live-call" | "business-pack">]: CatalogEntry & { id: Id } } = {
+export const CATALOG: { [Id in Exclude<ProductId, CallId | "business-pack">]: CatalogEntry & { id: Id } } = {
   "ai-product": {
     id: "ai-product",
     path: "/ai-product",
@@ -96,6 +96,15 @@ export const LIVE_CALL = {
   done: "We are done when it writes a reply you would send, and remembers your correction in a new chat.",
   /** Not the 24-hour rule of the downloads. */
   refund: CALL_REFUND,
+};
+
+/** For buyers of What Is Wrong With My Ads? (owner, 30 December 2026). Offered on their order page and in their emails, not in the lists of products. */
+export const ADS_CALL = {
+  id: "ads-call" as const,
+  path: "/ads-call",
+  name: "First Ads Call",
+  line: "One hour, one to one. You share your screen, and we do your first ads check together, with the kit What Is Wrong With My Ads?",
+  refund: ADS_CALL_REFUND,
 };
 
 export const SIGHT_URL = "https://www.upnrunning.in/sight";

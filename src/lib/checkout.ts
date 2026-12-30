@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { PACK_UPGRADE, productForSale, PRODUCTS_FOR_SALE, type OrderId, type ProductId } from "@/lib/productsForSale";
+import { isCall, PACK_UPGRADE, productForSale, PRODUCTS_FOR_SALE, type OrderId, type ProductId } from "@/lib/productsForSale";
 import { orderTags } from "@/tracking/attribution";
 import { newId, track, trackingOn } from "@/tracking/track";
 
@@ -214,7 +214,7 @@ function parse(raw: string | null): Kept | null {
 /** Whether this browser holds a payment for the product: on its own, as an add-on, or inside the pack. */
 export function boughtHere(id: ProductId): boolean {
   const holds = (order: OrderId) => parse(rawKept(order));
-  const inPack = id !== "live-call" && (holds("business-pack") || holds(PACK_UPGRADE));
+  const inPack = !isCall(id) && (holds("business-pack") || holds(PACK_UPGRADE));
   return Boolean(inPack || holds(id) || PRODUCTS_FOR_SALE.some((p) => holds(p.id)?.addOn === id));
 }
 const watch = (fn: () => void) => {

@@ -1,5 +1,5 @@
 import { PageLink, PolicyPage, PolicySection, SellerDetails, SellerEmail } from "@/components/PolicyPage";
-import { CALL_CREDIT, CALL_CREDIT_REFUNDED, CALL_REFUND, DOWNLOAD_REFUND } from "@/lib/saleTerms";
+import { ADS_CALL_REFUND, CALL_CREDIT, CALL_CREDIT_REFUNDED, CALL_REFUND, DOWNLOAD_REFUND } from "@/lib/saleTerms";
 import { SELLER } from "@/lib/seller";
 
 const Terms = () => (
@@ -14,11 +14,12 @@ const Terms = () => (
 
     <PolicySection title="What is sold here">
       <p>
-        Digital products that you download, and one live call. They are listed with their prices on the{" "}
-        <PageLink to="/products">products page</PageLink>. Nothing physical is sold or posted.
+        Digital products that you download, and two live calls. They are listed with their prices on the{" "}
+        <PageLink to="/products">products page</PageLink>, except the First Ads Call, which has <PageLink to="/ads-call">its own page</PageLink>.
+        Nothing physical is sold or posted.
       </p>
       <p>
-        These terms and the <PageLink to="/refund-policy">refund policy</PageLink> cover everything on the products page,
+        These terms and the <PageLink to="/refund-policy">refund policy</PageLink> cover everything on the products page, and the First Ads Call,
         wherever the payment or booking step opens. Other things you find through links here, such as a Socioverse plan, a
         session on sightofai.space or SIGHT on upnrunning.in, are covered by the terms on those sites.
       </p>
@@ -64,6 +65,16 @@ const Terms = () => (
         One Chat folder. You need a Mac or Windows computer you can add apps to, and a paid Claude plan already active.
       </p>
       <p>{CALL_REFUND} The <PageLink to="/refund-policy">refund page</PageLink> says what "working" means.</p>
+      <p>{CALL_CREDIT} {CALL_CREDIT_REFUNDED}</p>
+    </PolicySection>
+
+    <PolicySection title="The First Ads Call">
+      <p>
+        One buyer, one hour, by video. You share your screen and do all the clicking, and I guide you through your first check with the kit
+        What Is Wrong With My Ads? The kit is not included, and you need it for the call. You also need your own order list, Ads Manager
+        and a Claude account. I never ask for a password or for access to your ad account.
+      </p>
+      <p>{ADS_CALL_REFUND}</p>
       <p>{CALL_CREDIT} {CALL_CREDIT_REFUNDED}</p>
     </PolicySection>
 

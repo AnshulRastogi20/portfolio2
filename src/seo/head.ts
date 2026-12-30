@@ -1,4 +1,4 @@
-import { BUSINESS_PACK, CATALOG, LIVE_CALL, ONE_CHAT } from "@/lib/catalog";
+import { ADS_CALL, BUSINESS_PACK, CATALOG, LIVE_CALL, ONE_CHAT } from "@/lib/catalog";
 import { COURSE, SITE } from "@/lib/data";
 import { APP_ONLY, canonicalPath, ORIGIN, PAGES, SHARE_IMAGE, type PageMeta } from "@/lib/pages";
 import { BLOG_POSTS } from "@/lib/posts";
@@ -14,6 +14,7 @@ const SITE_ID = `${ORIGIN}/#website`;
 const { twitter, github, linkedin, instagram, youtube } = SITE.socials;
 
 const DOWNLOADS = [...Object.values(CATALOG), BUSINESS_PACK];
+const CALLS = [LIVE_CALL, ADS_CALL];
 
 const everywhere = [
   {
@@ -44,7 +45,7 @@ const offers = (id: ProductId, url: string) => {
 const name = (title: string) => title.split(" | ")[0].replace(/, \$\d+$/, "");
 
 const trail = (path: string, title: string) => {
-  const parent = path.startsWith("/blog/") ? "/blog" : path.startsWith("/reviews/") ? "/reviews" : [...DOWNLOADS, ONE_CHAT, LIVE_CALL].some((p) => p.path === path) ? "/products" : null;
+  const parent = path.startsWith("/blog/") ? "/blog" : path.startsWith("/reviews/") ? "/reviews" : [...DOWNLOADS, ONE_CHAT, ...CALLS].some((p) => p.path === path) ? "/products" : null;
   const steps = [["/", "Home"], ...(parent ? [[parent, name(PAGES[parent].title)]] : []), [path, name(title)]];
   return { "@type": "BreadcrumbList", itemListElement: steps.map(([p, label], i) => ({ "@type": "ListItem", position: i + 1, name: label, item: ORIGIN + p })) };
 };
@@ -60,7 +61,8 @@ const graph = (path: string, meta: PageMeta, questions: Question[]) => {
   const product = DOWNLOADS.find((p) => p.path === path);
   const post = BLOG_POSTS.find((p) => path === `/blog/${p.slug}`);
   if (product) own.push({ "@type": "Product", "@id": `${url}#product`, name: product.name, description: product.line, image: ORIGIN + product.image.src, url, brand: { "@type": "Brand", name: SITE.brand }, offers: offers(product.id, url) });
-  if (path === LIVE_CALL.path) own.push({ "@type": "Service", "@id": `${url}#service`, name: LIVE_CALL.name, description: LIVE_CALL.line, url, provider: { "@id": PERSON }, offers: offers(LIVE_CALL.id, url) });
+  const call = CALLS.find((c) => c.path === path);
+  if (call) own.push({ "@type": "Service", "@id": `${url}#service`, name: call.name, description: call.line, url, provider: { "@id": PERSON }, offers: offers(call.id, url) });
   if (path === "/courses")
     own.push({
       "@type": "Course",

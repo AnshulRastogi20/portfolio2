@@ -13,7 +13,7 @@
  * `addOns` are the products a buyer can tick beside this one before paying, best first, each at its own price and with the one line shown
  * beside the box (owner, 28 Dec 2026). The page shows the first one that is on sale and that this browser has not bought. One per order. Never
  * list the pack, or a product of the pack beside the pack: the buyer would pay twice for the same files.
- * `next` is the one offer on the order page after paying: "business-pack" (at the buyer's own price), "live-call", or nothing. While the pack is
+ * `next` is the one offer on the order page after paying: "business-pack" (at the buyer's own price), one of the CALLS, or nothing. While the pack is
  * not on sale, the call stands in for it (nextOffer).
  *
  * `claudePrompt` says where the buyer finds the prompt to paste into Claude Code: PASTE-INTO-CLAUDE-CODE.md, or the file named there. The product page lists that prompt only for products
@@ -71,7 +71,7 @@ export const CATALOGUE = {
     files: [{ id: "guide", name: "What-Is-Wrong-With-My-Ads-kit.zip", label: "The kit", path: "ads-with-claude/v3/What-Is-Wrong-With-My-Ads-kit.zip" }],
     claudePrompt: "the zip, as 5-audit-prompt.md",
     addOns: [{ id: "zero-to-50", line: "Ads bring visitors you pay for. This is how I got unpaid ones from Google, in 42 pages and six files for your own site." }],
-    next: "live-call",
+    next: "ads-call", // owner, 30 Dec 2026: their first call is about what they just bought
   },
   "business-pack": {
     name: "The All-in-One Business Pack",
@@ -91,11 +91,23 @@ export const CATALOGUE = {
     // The unlisted booking in the owner's Socioverse store: free there, because it is paid here. Null would take the call off sale.
     booking: "https://www.socioverse.io/planet/anshulrastogi/book/live-setup-call",
   },
+  // The first ads check, done together, for buyers of ads-with-claude (owner, 30 Dec 2026). No file comes with it: they work from the kit.
+  "ads-call": {
+    name: "First Ads Call",
+    minor: { USD: 9900, INR: 899900 },
+    sellable: true,
+    files: [],
+    // Unlisted and free there as well. Socioverse takes a booked hour off both calls. Two buyers who press Book in the same second,
+    // one on each call, could still both get it until its reserve_booking_slot checks across booking types (Sight job 274fab9b).
+    booking: "https://www.socioverse.io/planet/anshulrastogi/book/first-ads-call",
+  },
 };
 
 export const PACK = "business-pack";
+/** The one-hour calls: booked after paying, never in the pack. */
+export const CALLS = Object.keys(CATALOGUE).filter((id) => CATALOGUE[id].booking !== undefined);
 /** The five products sold on their own: what a pack upgrade can count. One Chat is free since 28 Dec 2026, so it is not in the catalogue. */
-export const SINGLES = Object.keys(CATALOGUE).filter((id) => id !== PACK && id !== "live-call");
+export const SINGLES = Object.keys(CATALOGUE).filter((id) => id !== PACK && !CALLS.includes(id));
 
 /**
  * The pack for a buyer who owns some of the five (owner, 26 Dec 2026): its price less theirs. It is not in the catalogue because it has no
@@ -118,21 +130,22 @@ export const productOf = (id) => {
 };
 
 /**
- * On sale means the buyer gets everything: a call without a booking link is not for sale, whatever the flag says.
+ * On sale means the buyer gets everything: a download without files or a call without a booking link is not for sale, whatever the flag says.
  * @param {Product} p
  */
-export const onSale = (p) => p.sellable && p.files.length > 0 && p.booking !== null;
+export const onSale = (p) => p.sellable && p.booking !== null && (p.files.length > 0 || Boolean(p.booking));
 
 /** What can be ticked beside this product right now. In the test shop also what is not on sale. @param {Product} p @param {boolean} testing */
 export const openAddOns = (p, testing) => (p.addOns ?? []).filter((a) => testing || onSale(CATALOGUE[a.id]));
 
 /**
- * The one offer after paying, or null. A closed pack is never offered, so its buyers see the call until it opens. Never something this order holds.
+ * The one offer after paying, or null. A closed pack is never offered, so its buyers see the call until it opens. Never something this order holds, nor a second call.
  * @param {Product} p @param {string[]} items @param {boolean} testing
  */
 export const nextOffer = (p, items, testing) => {
   const next = p.next === PACK && !testing && !onSale(CATALOGUE[PACK]) ? "live-call" : p.next;
-  return next && !items.includes(next) ? next : null;
+  const has = CALLS.includes(next) ? items.some((id) => CALLS.includes(id)) : items.includes(next);
+  return next && !has ? next : null;
 };
 
 /** What an order holds, in words. @param {string[]} ids */

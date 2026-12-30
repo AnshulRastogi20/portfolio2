@@ -146,7 +146,7 @@ const Privacy = () => (
         <li>What you bought, the amount, the currency, the time and the payment id, and any refund.</li>
         <li>Your country, which decides the currency and the tax, and the IP address and browser you paid from.</li>
         <li>The campaign tags you arrived with, so I know which ad or video led to the sale.</li>
-        <li>For the First Job Call, the time you picked. The booking runs on Socioverse, which I built and run.</li>
+        <li>For a call, the time you picked. The booking runs on Socioverse, which I built and run.</li>
       </ul>
       <p className="mb-4">
         I use this to send your files or booking link, answer you, make refunds, issue invoices and keep my accounts. Orders
@@ -160,7 +160,8 @@ const Privacy = () => (
       <ul className="list-disc pl-5 space-y-2 mb-4">
         <li>{productForSale("business-pack").checkoutUrl ? "One of the five products: up to four over about ten days. One on getting started, one about The All-in-One Business Pack, one about the First Job Call and one about SIGHT." : "A single product: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT."}</li>
         {productForSale("business-pack").checkoutUrl && <li>The pack: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.</li>}
-        <li>The First Job Call: one about SIGHT, the day after your call.</li>
+        <li>What Is Wrong With My Ads?: the same, but about the First Ads Call instead of the First Job Call.</li>
+        <li>The First Job Call or the First Ads Call: one about SIGHT, the day after your call.</li>
       </ul>
       <p className="mb-4">
         {productForSale("business-pack").checkoutUrl && "If you buy the pack after a single product, the pack's emails take over. Then it can be five in total, and later than ten days after your first purchase. "}
@@ -169,7 +170,7 @@ const Privacy = () => (
       <p className="mb-4">
         Each email has a link that stops them. They also stop if you are refunded for anything you bought here, book the free SIGHT call or
         reply. To know when to stop, I check my own mailbox and bookings. I also look up what else was bought with your email address, or is
-        filed under you in my customer system, to leave out what you already have. The links to the First Job Call and SIGHT in the emails,
+        filed under you in my customer system, to leave out what you already have. The links to the calls and SIGHT in the emails,
         and to SIGHT on the order page of the pack or the call, carry a code for your order, not your name or email.
       </p>
       <p className="mb-4">

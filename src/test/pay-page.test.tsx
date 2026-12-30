@@ -34,7 +34,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
     const json = (b: unknown, status = 200) => Promise.resolve(Response.json(b, { status }));
-    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "reel-factory": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true }, "ads-with-claude": { price: "$99", open: true, add_ons: [{ id: "zero-to-50", name: "Zero to 50 Clicks a Day", line: "Unpaid visitors.", price: "$19", total: "$118" }] } } });
+    if (url.startsWith("/api/pay/offers")) return json({ currency, ...(testShop ? { test: true } : {}), offers: { "reel-factory": { price: currency === "INR" ? "Rs 1,699" : "$19", open: true }, "live-call": { price: "Rs 8,999", open: true }, "ads-call": { price: "Rs 8,999", open: true }, "ads-with-claude": { price: "$99", open: true, add_ons: [{ id: "zero-to-50", name: "Zero to 50 Clicks a Day", line: "Unpaid visitors.", price: "$19", total: "$118" }] } } });
     if (url === "/api/pay/order") return json({ order_id: "order_1", amount: 169900, currency, key_id: "rzp_x", name: "The Reel Factory" });
     if (url === "/api/pay/verify") return verified ? json({ ok: true, order: "/order?o=reel-factory&p=pay_1&k=abc" }) : json({ error: "later" }, 502);
     if (url.startsWith("/api/pay/access")) return json(access.body, access.status);
@@ -273,7 +273,7 @@ describe("the buyer's page", () => {
   const files = [{ id: "setup", label: "The setup folder", name: "reel-factory.zip" }];
 
 const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-  const NEXT: Rec = { "ads-with-claude": "live-call", "business-pack": "live-call", "pack-upgrade": "live-call", "live-call": null };
+  const NEXT: Rec = { "ads-call": null, "ads-with-claude": "ads-call", "business-pack": "live-call", "pack-upgrade": "live-call", "live-call": null };
   const order = (product: string, more: Rec = {}) => ({ status: 200, body: { state: "open", product, name: product, items: [product], files, booking: null, ref: "abc123def456", next: product in NEXT ? NEXT[product] : "business-pack", ...more } });
   const SIXTY = { price: "$60", pack: "$79", singles: "$19", least: false, count: 1, usd: 60, mailbox: false };
 
@@ -298,11 +298,15 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     expect(windows).toEqual([]);
   });
 
-  it("offers the ads guide's buyer the call, with a no beside the yes that lasts", async () => {
+  it("offers the ads kit's buyer the ads call, with a no beside the yes that lasts", async () => {
     access = order("ads-with-claude");
     upgrade.body = { offer: SIXTY };
-    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["ads-with-claude", "live-call", "business-pack"]);
+    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["ads-with-claude", "live-call", "ads-call", "business-pack"]);
     const yes = await screen.findByRole("link", { name: /Book the call for Rs 8,999/ });
+    expect(yes.getAttribute("href")).toBe("/buy/ads-call");
+    const words = yes.closest(".panel")!.textContent!;
+    for (const part of [/first ads check together/, /one hour, one to one/, /one thing to change next, or a date to look again/, /comes off its price/]) expect(words).toMatch(part);
+    expect(document.body.textContent).not.toContain("First Job Call");
     const no = screen.getByRole("button", { name: "No thanks" });
     expect(no.parentElement).toBe(yes.parentElement);
     expect([yes, no].map((b) => b.classList.contains("btn") && !b.classList.contains("btn-sm"))).toEqual([true, true]);
@@ -312,17 +316,33 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     expect(screen.queryByText(/Book the call/)).toBeNull();
     cleanup();
     vi.resetModules();
-    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["live-call"]);
+    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["ads-call"]);
     expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
     expect(screen.queryByText(/Book the call/)).toBeNull();
   });
 
+  it("offers a buyer of another product the First Job Call while the pack is closed", async () => {
+    access = order("reel-factory", { next: "live-call" });
+    await open("/order?o=reel-factory&p=pay_1&k=abc", ["live-call", "ads-call"]);
+    const yes = await screen.findByRole("link", { name: /Book the call for Rs 8,999/ });
+    expect(yes.getAttribute("href")).toBe("/buy/live-call");
+    expect(yes.closest(".panel")!.textContent).toContain("The First Job Call: one hour, one to one. You share your screen and we get one job working in your own Claude");
+    expect(document.body.textContent).not.toMatch(/ads c(all|heck)/i);
+  });
+
   it("does not offer a call that this browser has bought already", async () => {
-    localStorage.setItem("soa.order.live-call", JSON.stringify({ r: paid, order: "/order?x" }));
-    access = order("ads-with-claude");
-    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["live-call"]);
-    expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
-    expect(screen.queryByText(/Book the call/)).toBeNull();
+    // Either call counts, whichever one this page would offer.
+    for (const had of ["ads-call", "live-call"])
+      for (const [bought, next] of [["ads-with-claude", "ads-call"], ["reel-factory", "live-call"]]) {
+        localStorage.setItem(`soa.order.${had}`, JSON.stringify({ r: paid, order: "/order?x" }));
+        access = order(bought, { next });
+        await open(`/order?o=${bought}&p=pay_1&k=abc`, ["ads-call", "live-call"]);
+        expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
+        expect(screen.queryByText(/Book the call/), `${had}, ${next}`).toBeNull();
+        cleanup();
+        vi.resetModules();
+        localStorage.clear();
+      }
   });
 
   it("shows the files of both products, says how each goes back, and which one was refunded", async () => {
@@ -347,7 +367,8 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     const pack = `I may also send you up to three emails over about ten days: ${start}${rest} Every one has a link that stops them.`;
     const call = "I may also send you one email about SIGHT, the day after your call. It has a link that stops these emails.";
     const singles = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude"];
-    for (const [id, line] of [...singles.map((s) => [s, single]), ["business-pack", pack], ["pack-upgrade", pack], ["live-call", call]]) {
+    const kit = (s: string) => (s === "ads-with-claude" ? single.replace("First Job Call", "First Ads Call") : single);
+    for (const [id, line] of [...singles.map((s) => [s, kit(s)]), ["business-pack", pack], ["pack-upgrade", pack], ["live-call", call], ["ads-call", call]]) {
       access = order(id);
       await open(`/order?o=${id}&p=pay_1&k=abc`, ["business-pack"]);
       expect((await screen.findByText(/^I may also send you/)).textContent, id).toBe(line);
@@ -423,6 +444,18 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     expect((await screen.findByRole("link", { name: "Pick a time" })).getAttribute("href")).toContain("payment_id=pay_1");
     expect(screen.queryByText(/Book the call/)).toBeNull();
     expect(screen.getByText("If you later buy SIGHT, what you paid for this call comes off its price. A refunded call gives no credit.")).toBeVisible();
+  });
+
+  it("gives an ads call buyer the booking, what to have ready and its own terms, and no empty list of files", async () => {
+    access = order("ads-call", { name: "First Ads Call", files: [], booking: "https://www.socioverse.io/b?payment_id=pay_1" });
+    await open("/order?o=ads-call&p=pay_1&k=abc", ["live-call", "ads-call"]);
+    expect((await screen.findByRole("link", { name: "Pick a time" })).getAttribute("href")).toContain("payment_id=pay_1");
+    expect(screen.getByText("Paid. Now pick your hour.")).toBeVisible();
+    const words = document.body.textContent!;
+    for (const part of ["It is not part of this call. If you don't have it yet, you need it before we talk.", "Your own order list", "Ads Manager open", "A Claude account. A normal chat is enough", "never ask for a password", "what you paid for this call comes off its price", "Full refund if you don't have one thing to change next"]) expect(words).toContain(part);
+    expect(words).not.toMatch(/Included with your call|setup|First Job Call|Download/);
+    expect(document.querySelector('ul:empty, [data-place="call step"]')).toBeNull();
+    expect(screen.getByRole("link", { name: "Book the free 15-minute call" }).getAttribute("href")).toContain("utm_campaign=adscall_buyer");
   });
 
   it("says a test order is one, and offers no booking", async () => {
