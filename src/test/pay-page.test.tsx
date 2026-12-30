@@ -423,7 +423,8 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
       expect(screen.getByText("$1,999 for the install, plus $400 a month for support.")).toBeVisible();
       // The price never stands without its terms.
       const terms = screen.getByText(/This is the founding price/).textContent;
-      for (const part of [/at least three months/, /server, database and AI bills go to you/, /case study/]) expect(terms).toMatch(part);
+      for (const part of [/only after everything we agreed is set up and you're happy/, /stop it any month/, /For 90 days from the day you pay, for any reason/, /server, database and AI bills go to you/, /case study/]) expect(terms).toMatch(part);
+      expect(terms).not.toMatch(/at least (three|3) months/i);
       expect(calls.filter((c) => c.url.startsWith("/api/pay/upgrade")), id).toEqual([]);
       expect(Boolean(screen.queryByText(/closes only the pack/)), id).toBe(id === "pack-upgrade");
       cleanup();

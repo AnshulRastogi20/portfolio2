@@ -144,10 +144,12 @@ describe("the site", () => {
 
   // The owner, 25 December 2026: "1 triple 9 plus 400 monthly until we get the first 3 to 5 clients everywhere."
   it("shows SIGHT at $1,999 plus $400 a month with its terms, and $4,999 only as the price after the founding clients", async () => {
-    for (const path of ["/", "/products"]) {
+    for (const path of ["/", "/products", "/live-call"]) {
       const { container } = await open(path);
       const text = container.textContent!;
-      expect(text, path).toContain("$1,999 for the install, plus $400 a month for support. Support means help when you need it, updates, and an alert to us if your system goes down. It runs for at least three months, and your own server, database and AI bills go to you directly.");
+      expect(text, path).toContain("$1,999 for the install, plus $400 a month for support. You pay for the install only after everything we agreed is set up and you're happy. Support means help, updates, and an alert to us if your system goes down, and you can stop it any month. For 90 days from the day you pay, for any reason, you can get back the install fee and every support month you paid. Your own server, database and AI bills go to you directly. The full promise is at upnrunning.in/sight.");
+      // The old minimum contradicts the promise on upnrunning.in/sight.
+      expect(text, path).not.toMatch(/at least (three|3) months|(three|3)[- ]month (minimum|support)|minimum of (three|3) months/i);
       expect(text.split("$4,999").length, path).toBe(text.split("After them the install is $4,999, one time.").length);
       expect(text, path).not.toMatch(/places? (is|are) left|first (three|four|five|\d) (companies|clients)/i);
       expect(container.querySelector("s, del, .line-through"), path).toBeNull();
