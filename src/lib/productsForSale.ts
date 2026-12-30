@@ -26,7 +26,7 @@ export const PRODUCTS_FOR_SALE: ProductForSale[] = [
   { id: "reel-factory", name: "The Reel Factory", price: 19, priceInr: 1699, checkoutUrl: "/buy/reel-factory" },
   { id: "comment-to-customer", name: "Comment to Customer", price: 15, priceInr: 1399, checkoutUrl: "/buy/comment-to-customer" },
   { id: "zero-to-50", name: "Zero to 50 Clicks a Day", price: 19, priceInr: 1699, checkoutUrl: "/buy/zero-to-50" },
-  { id: "ads-with-claude", name: "What Is Wrong With My Ads?", price: 99, priceInr: 8999, checkoutUrl: null },
+  { id: "ads-with-claude", name: "What Is Wrong With My Ads?", price: 99, priceInr: 8999, checkoutUrl: "/buy/ads-with-claude" },
   { id: "business-pack", name: "The All-in-One Business Pack", price: 79, priceInr: 7199, checkoutUrl: null },
   { id: "live-call", name: "First Job Call", price: 99, priceInr: 8999, checkoutUrl: "/buy/live-call" },
 ];

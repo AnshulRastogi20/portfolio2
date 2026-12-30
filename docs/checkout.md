@@ -1,6 +1,6 @@
 # Checkout and delivery
 
-Razorpay (the Up N Running account) on this site, for seven products. The owner decided the first ones on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. **One Chat is free since 28 December 2026** ([one-chat-free.md](one-chat-free.md)) and its film was stopped, so it is not in the catalogue, in a total or in an upgrade. Buyers see `live-call` as **First Job Call** (25 December); the id stays. **On sale since the owner's word of 28 December 2026:** `ai-product`, `reel-factory`, `comment-to-customer`, `zero-to-50` and `live-call`. **Closed:** `ads-with-claude` and `business-pack`, and with the pack its upgrade. Pages say "Not on sale yet" under the price of a closed one.
+Razorpay (the Up N Running account) on this site, for seven products. The owner decided the first ones on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. **One Chat is free since 28 December 2026** ([one-chat-free.md](one-chat-free.md)) and its film was stopped, so it is not in the catalogue, in a total or in an upgrade. Buyers see `live-call` as **First Job Call** (25 December); the id stays. **On sale since the owner's word of 28 December 2026:** `ai-product`, `reel-factory`, `comment-to-customer`, `zero-to-50` and `live-call`. `ads-with-claude` opened after them, with its own change, once test orders at $99 and Rs 8,999 had passed on 29 December. **Closed:** `business-pack`, and with it its upgrade. Pages say "Not on sale yet" under the price of a closed one.
 
 | Id | Dollars | Rupees, GST inside |
 |---|---|---|
@@ -18,7 +18,7 @@ The dollar price of `zero-to-50` came with the brief for its page (25 December 2
 
 ## The reviewed files
 
-Reviewed page by page; this list is the final review of 27 December 2026. The files of the five open products went into the bucket on 28 December, checked against this list; the pack is not there. Upload each new file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. **If it differs, stop:** look for a newer review, compare the file with its product page by hand, then update this table. The tests hold only the names and the wording on the pages. They never see a product file, so they cannot notice a new version.
+Reviewed page by page; this list is the final review of 27 December 2026. The files of the first five products went into the bucket on 28 December and the ads kit's on 29 December, checked against this list; the pack is not there. Upload each new file as it is, under its own name, at the path in `server/pay/catalogue.js`, and compare the checksum first. **If it differs, stop:** look for a newer review, compare the file with its product page by hand, then update this table. The tests hold only the names and the wording on the pages. They never see a product file, so they cannot notice a new version.
 
 | Product | File | Holds | sha256 starts with |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Reviewed page by page; this list is the final review of 27 December 2026. The fi
 | `ads-with-claude` | `What-Is-Wrong-With-My-Ads-kit.zip` | 42 files: START-HERE, the money sheet, the check rules and prompt, six repair sheets, the stop and change log, the rule book (10 pages), the guide (98), four practice shops, the files for connecting Claude. The version of 29 December, with the corrected check rules, not an earlier one | `48978aefb9185435` |
 | `business-pack` | `the-whole-business-pack.zip` | Must be rebuilt: it holds the old copies, and its guide still counts six products and names the One Chat film. The Missing Pieces inside it is reviewed: the guide (41 pages), the long version (42), five files, a filled-in example, the Claude Code prompt | none yet |
 
-**`ads-with-claude` goes on sale with a change of its own**, after test orders at the new price. The owner, 29 December 2026, asked if a business owner must try the kit first: "No, open it without a trial". So never write that somebody outside has used it. What is not tested stands on the page ("Is every part tested?"), on page 98 of the guide and in `CONTENTS.md`: change the three together. A changed zip goes to a new folder (`v4`; `v2` is a draft nobody was sold) with its checksum in the table above.
+**`ads-with-claude` went on sale with a change of its own**, after test orders at the new price: alone in dollars and rupees, and with `zero-to-50` in dollars. The owner, 29 December 2026, asked if a business owner must try the kit first: "No, open it without a trial". So never write that somebody outside has used it. What is not tested stands on the page ("Is every part tested?"), on page 98 of the guide and in `CONTENTS.md`: change the three together. A changed zip goes to a new folder (`v4`; `v2` is a draft nobody was sold) with its checksum in the table above.
 
 **Two reels on `/reel-factory`, the newer first.** The owner, 27 December 2026: "Don't remove the old reel, just add this new one as the first preview and keep those both. That one also is good and it also shows the range of editing pack." This replaces his no of 25 December to the Up N Running reel. `reel-factory-booking.mp4` is the kit's own example, `reel-factory-full.mp4` the Up N Running one. The silent preview at the top of the page and on the homepage, `reel-factory-both.mp4`, plays the two in that order.
 
@@ -59,7 +59,7 @@ They go together because the other way round somebody could buy all five, upgrad
 
 The owner, 28 December 2026: lead with the product of the most value and "then add ONS". Each product has two settings in `server/pay/catalogue.js`:
 
-- **`addOns`**: what can be ticked beside it on `/buy/<id>`, best first, each with its one line. The page shows the first one that is on sale and that this browser has not bought (alone, as an add-on or inside the pack). The box is never ticked for the buyer. First pairing: `ads-with-claude` offers `zero-to-50`, so no buyer sees a box until the ads kit is on sale.
+- **`addOns`**: what can be ticked beside it on `/buy/<id>`, best first, each with its one line. The page shows the first one that is on sale and that this browser has not bought (alone, as an add-on or inside the pack). The box is never ticked for the buyer. First pairing: `ads-with-claude` offers `zero-to-50`. It is the only one so far.
 - **`next`**: the one offer on the order page after paying: `business-pack` (at the buyer's own price), `live-call`, or nothing. "No thanks" stands beside it in the same size and is remembered for that order in that browser. `ads-with-claude` leads to `live-call`, the other four products to the pack, the pack to the call. While the pack is not on sale, the call stands in for it (`nextOffer`).
 
 To give a new product its add-ons, add those two lines to its entry. Nothing else in this repo changes. A test checks the settings.
