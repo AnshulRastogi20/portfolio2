@@ -247,6 +247,9 @@
 @media (scripting: none) {
   .price-wait { visibility: visible !important; }
 }
+/* On a clock set to India (index.html) a waiting price takes the width of rupees, so the button is on its own row from the start. */
+[data-india] .price-wait.big-price { display: inline-block; min-width: 4.56em; }
+[data-india] .btn .price-wait { display: inline-block; min-width: 4.05em; }
 
 /* Panels that stack as you scroll. Only where a whole panel fits on the screen. */
 @media (min-height: 700px) {

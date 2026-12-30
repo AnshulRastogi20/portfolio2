@@ -45,7 +45,10 @@ export const Price = ({ id, className = "text-5xl md:text-6xl" }: { id: ProductI
   return (
     // The padding is the height of the line that rupees do without, so nothing below moves when the price arrives.
     <p className={`leading-none ${rupees ? "py-3.5" : ""}`}>
-      <VisitorPrice product={id} className={`font-display font-semibold tabular-nums ${className}`} />
+      <span className={`font-display font-semibold tabular-nums ${className}`}>
+        {/* Rupees are twice as wide: smaller where they would break into two lines. The line keeps its height. */}
+        <VisitorPrice product={id} className={rupees ? "whitespace-nowrap text-[length:min(1em,3rem)] sm:text-[length:1em] md:text-[length:min(1em,7.6vw)]" : "big-price"} />
+      </span>
       {!rupees && <ByCurrency className="mt-2 block text-sm text-muted-foreground" usd={<>or {inrPrice(productForSale(id))} in India</>} inr={null} />}
     </p>
   );
