@@ -9,7 +9,7 @@ import { Footer } from "@/components/Footer";
 import { Layout } from "@/components/Layout";
 import { BLOG_POSTS } from "@/lib/data";
 import { sitemapXml } from "@/lib/pages";
-import { inrPrice, PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
+import { inrPrice, isCall, PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
 import { ROUTE_PATHS } from "@/lib/routes";
 import { SELLER } from "@/lib/seller";
 import Contact from "@/pages/Contact";
@@ -17,6 +17,7 @@ import Delivery from "@/pages/Delivery";
 import Privacy from "@/pages/Privacy";
 import BusinessPack from "@/pages/BusinessPack";
 import ClaudeCampaigns from "@/pages/ClaudeCampaigns";
+import KitCall from "@/pages/KitCall";
 import LiveCall from "@/pages/LiveCall";
 import OneChat from "@/pages/OneChat";
 import Products from "@/pages/Products";
@@ -53,10 +54,13 @@ describe("the pages a buyer needs", () => {
 
   it("show all seven offers with both prices, One Chat as free, and say payment is closed only while it is", () => {
     const text = textOf(Products);
-    expect(PRODUCTS_FOR_SALE.map((p) => [p.price, inrPrice(p)])).toEqual([
+    // The First Ads Call is offered to the ads kit's buyers only, so it is in no list.
+    const LISTED = PRODUCTS_FOR_SALE.filter((p) => p.id !== "ads-call");
+    expect(text).not.toContain("First Ads Call");
+    expect(LISTED.map((p) => [p.price, inrPrice(p)])).toEqual([
       [25, "Rs 2,299"], [19, "Rs 1,699"], [15, "Rs 1,399"], [19, "Rs 1,699"], [99, "Rs 8,999"], [79, "Rs 7,199"], [99, "Rs 8,999"],
     ]);
-    for (const p of PRODUCTS_FOR_SALE) {
+    for (const p of LISTED) {
       expect(text).toContain(p.name);
       expect(text).toContain(`$${p.price} or ${inrPrice(p)} in India`);
     }
@@ -69,11 +73,11 @@ describe("the pages a buyer needs", () => {
     expect(screen.queryByText(/^buy /i)).toBeNull();
     expect(text.includes("Payment is not open yet")).toBe(open === 0);
     // A price without a way to pay says so, there and on the cards under every product page.
-    for (const p of PRODUCTS_FOR_SALE)
+    for (const p of LISTED)
       expect(container.querySelector(`article#${p.id}`)!.textContent!.includes("Not on sale yet"), p.id).toBe(p.checkoutUrl === null);
     cleanup();
     const footer = show(Footer).container;
-    for (const p of PRODUCTS_FOR_SALE)
+    for (const p of LISTED)
       expect(footer.querySelector(`a[href="/${p.id}"]`)!.textContent!.endsWith(p.checkoutUrl ? `$${p.price}` : "Not on sale yet"), p.id).toBe(true);
     cleanup();
     for (const row of show(BusinessPack).container.querySelectorAll("li")) {
@@ -102,7 +106,7 @@ describe("the pages a buyer needs", () => {
       expect(text).toMatch(/no refund if you don't turn up/i);
     }
     expect(textOf(RefundPolicy)).toContain("the correction held");
-    expect(textOf(Terms)).toContain("cover everything on the products page, wherever the payment or booking step opens");
+    expect(textOf(Terms)).toContain("cover everything on the products page, and the First Ads Call, wherever the payment or booking step opens");
   });
 
   it("name the First Job Call, and take what was paid for it off SIGHT", () => {
@@ -118,9 +122,27 @@ describe("the pages a buyer needs", () => {
     expect(PRODUCTS_FOR_SALE.find((p) => p.name === "First Job Call")?.id).toBe("live-call");
   });
 
+  it("describe the First Ads Call as the kit's first hour, with the same terms, and promise nothing", () => {
+    const text = textOf(KitCall);
+    for (const part of [
+      "$99or Rs 8,999 in India", "One hour, just you and me", "do all the clicking", "You need the kit for this call, and it is not included: What Is Wrong With My Ads?",
+      "the money sheet", "The last 7 full days, and the month before", "trust the sheet", "the one sheet the check names", "what you can lose from today and still be fine",
+      "one thing to change next", "a date to look again", "the follow-up call to finish it is free", "never ask for a password or for access to your ad account", "I can't promise that",
+      "Full refund if you don't have one thing to change next, or a date to look again,", "the $99 comes off its price", "A refunded call gives no credit.",
+    ]) expect(text).toContain(part);
+    expect(text).not.toMatch(/setup|First Job Call|hurry|limited|only today|guaranteed/i);
+    for (const Page of [Terms, RefundPolicy]) {
+      const policy = textOf(Page);
+      expect(policy).toContain("The First Ads Call");
+      expect(policy).toMatch(/you don't have one thing to change next, or a date to look again/);
+      expect(policy).toMatch(/kit (What Is Wrong With My Ads\? )?(The kit )?is not (included|part of this call)/);
+    }
+    expect(textOf(LiveCall)).not.toContain("First Ads Call");
+  });
+
   it("sell the pack at its own price, say what is not in it, and promise nothing", () => {
     const pack = PRODUCTS_FOR_SALE.find((p) => p.id === "business-pack")!;
-    const singly = PRODUCTS_FOR_SALE.filter((p) => p.id !== "business-pack" && p.id !== "live-call");
+    const singly = PRODUCTS_FOR_SALE.filter((p) => p.id !== "business-pack" && !isCall(p.id));
     const text = textOf(BusinessPack);
     expect(text).toContain("$79or Rs 7,199 in India");
     expect(text).toContain("The First Job CallThe hour with me is separate.");
@@ -168,7 +190,8 @@ describe("the pages a buyer needs", () => {
     for (const part of [
       "Emails after you buy. I may send you a few.",
       "A single product: up to three over about ten days. One on getting started, one about the First Job Call and one about SIGHT.",
-      "The First Job Call: one about SIGHT, the day after your call.",
+      "What Is Wrong With My Ads?: the same, but about the First Ads Call instead of the First Job Call.",
+      "The First Job Call or the First Ads Call: one about SIGHT, the day after your call.",
       "An offer that is not on sale is left out.",
       "refunded for anything you bought here, book the free SIGHT call or reply",
       "I also look up what else was bought with your email address",

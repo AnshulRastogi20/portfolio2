@@ -68,6 +68,12 @@ export const ANSWERS: Record<string, Answer> = {
       "One job that works. You open a small starter setup on your computer, it learns what you sell, and it writes a reply to a real message you owe somebody. You correct it once, and we check in a new chat that the correction held.",
     next: { label: "How the hour goes", to: "#hour" },
   },
+  "/ads-call": {
+    question: "Can somebody go through my Facebook ads with me?",
+    answer:
+      "Yes, in one hour by video. You share your screen and do the clicking. We fill in what one sale leaves you, run the kit's check on your last 7 days, and open the one repair sheet it names. You leave with one thing to change next, or a date to look again.",
+    next: { label: "How the hour goes", to: "#hour" },
+  },
   "/courses": {
     question: "Is there a free AI course for beginners, without code?",
     answer:

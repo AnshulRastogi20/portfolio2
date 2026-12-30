@@ -9,16 +9,18 @@ export const REFUND_WINDOW = "24 hours";
 
 export const DOWNLOAD_REFUND = `Full refund if you ask within ${REFUND_WINDOW} of paying. Your access ends when you are refunded.`;
 
-/** Either one gives a full refund. */
-export const CALL_REFUND_IF = [
-  "your setup isn't working by the end of the call or the free follow-up call",
-  "you cancel at least 24 hours before the call",
-];
+const CALL_CANCEL = "you cancel at least 24 hours before the call";
+/** Either one gives a full refund. The CRM's emails say the same (callRefundIf in growth-intake/soa.ts). */
+export const CALL_REFUND_IF = ["your setup isn't working by the end of the call or the free follow-up call", CALL_CANCEL];
+/** The same terms for the First Ads Call, by where that one ends (owner, 30 December 2026). */
+export const ADS_CALL_REFUND_IF = ["you don't have one thing to change next, or a date to look again, by the end of the call or the free follow-up call", CALL_CANCEL];
 export const CALL_NO_REFUND = "No refund if you don't turn up.";
-export const CALL_REFUND = `Full refund if ${CALL_REFUND_IF.join(", or if ")}. ${CALL_NO_REFUND}`;
+const callRefund = (cases: string[]) => `Full refund if ${cases.join(", or if ")}. ${CALL_NO_REFUND}`;
+export const CALL_REFUND = callRefund(CALL_REFUND_IF);
+export const ADS_CALL_REFUND = callRefund(ADS_CALL_REFUND_IF);
 
 /** The refund rule of one product. */
-export const refundLine = (id: OrderId): string => (id === "live-call" ? CALL_REFUND : DOWNLOAD_REFUND);
+export const refundLine = (id: OrderId): string => (id === "live-call" ? CALL_REFUND : id === "ads-call" ? ADS_CALL_REFUND : DOWNLOAD_REFUND);
 
 /**
  * The pack bought as an upgrade (Sight, 26 December 2026). Its 24 hours count from its own payment, and its refund leaves the earlier purchases
@@ -36,7 +38,7 @@ export const ADD_ON_REFUND = "If you added a second product at checkout, you can
 const call = productForSale("live-call");
 /**
  * The owner, 25 December 2026: what a buyer paid for the call comes off SIGHT's price. He set no expiry and no limit, so never write one. The
- * order page and the buyer email say it in the same words. On the invoice it comes off the one-time part, not the monthly support.
+ * order page and the buyer email say it in the same words, for both calls, which cost the same (tested). On the invoice it comes off the one-time part, not the monthly support.
  */
 export const CALL_CREDIT = `If you later buy SIGHT, the $${call.price} comes off its price. If you paid ${inrPrice(call)} in India, that comes off instead.`;
 export const CALL_CREDIT_REFUNDED = "A refunded call gives no credit.";
@@ -50,5 +52,8 @@ export const CALL_WORKING = [
   "You corrected it once, opened a new chat, and the correction held.",
 ];
 
+/** The finish line of the First Ads Call: either one. The kit's check ends the same way. */
+export const ADS_CALL_DONE = ["You have one thing to change next, and your stop amount is written down.", "Or you have a date to look again, and you change nothing until then."];
+
 /** The date on the terms, refund and delivery pages. */
-export const TERMS_UPDATED = "28 December 2026";
+export const TERMS_UPDATED = "30 December 2026";

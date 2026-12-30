@@ -20,10 +20,11 @@ const Delivery = () => (
       <p>The files are PDFs and zip folders. A zip folder is easiest to open on a computer.</p>
     </PolicySection>
 
-    <PolicySection title="How the First Job Call is booked">
+    <PolicySection title="How a call is booked">
       <p>
         After you pay you get a link to pick a one-hour slot from the times that are open. I take a few calls a week, one
-        buyer at a time. The call is by video, and the files that come with it are delivered like any other download.
+        buyer at a time. The call is by video. The files that come with the First Job Call are delivered like any other download. The First Ads Call
+        comes with no files: we use the kit you already have.
       </p>
       <p>
         To cancel, write to <SellerEmail />. The <PageLink to="/refund-policy">refund page</PageLink> says when you get your money back.

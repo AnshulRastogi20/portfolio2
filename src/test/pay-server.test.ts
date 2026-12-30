@@ -8,7 +8,7 @@ import { POST as testRefund } from "../../api/pay/test-refund.js";
 import { GET as upgrade } from "../../api/pay/upgrade.js";
 import { POST as verify } from "../../api/pay/verify.js";
 import { POST as unsubscribe } from "../../api/unsubscribe.js";
-import { CATALOGUE, currencyFor, onSale, SINGLES, upgradeMinor } from "../../server/pay/catalogue.js";
+import { CALLS, CATALOGUE, currencyFor, onSale, SINGLES, upgradeMinor } from "../../server/pay/catalogue.js";
 import { countedNote, orderKey, orderNotes } from "../../server/pay/rules.js";
 import { PRODUCTS_FOR_SALE } from "@/lib/productsForSale";
 import { refundLine } from "@/lib/saleTerms";
@@ -139,7 +139,9 @@ const PRICES: [string, number, number][] = [
   ["ads-with-claude", 9900, 899900],
   ["business-pack", 7900, 719900],
   ["live-call", 9900, 899900],
+  ["ads-call", 9900, 899900],
 ];
+const BOOKINGS: Rec = { "live-call": "live-setup-call", "ads-call": "first-ads-call" };
 
 describe("a sale, from order to file", () => {
   it.each(PRICES.flatMap(([id, usd, inr]) => [[id, "US", "USD", usd], [id, "IN", "INR", inr]] as [string, string, string, number][]))(
@@ -165,7 +167,7 @@ describe("a sale, from order to file", () => {
       expect(page.files.length).toBe(CATALOGUE[id].files.length);
       // What the CRM's database gives for this payment id: left(encode(sha256('pay_ABC12345'), 'hex'), 12), read from Postgres.
       expect(page.ref).toBe("c0691ff5bf13");
-      expect(page.booking).toBe(id === "live-call" ? "https://www.socioverse.io/planet/anshulrastogi/book/live-setup-call?payment_id=pay_ABC12345&email=buyer%40example.com" : null);
+      expect(page.booking).toBe(BOOKINGS[id] ? `https://www.socioverse.io/planet/anshulrastogi/book/${BOOKINGS[id]}?payment_id=pay_ABC12345&email=buyer%40example.com` : null);
       for (const f of page.files) {
         const res = await download(get(`/api/pay/download?${query}&f=${f.id}`));
         expect(res.status).toBe(302);
@@ -281,7 +283,7 @@ describe("the pack upgrade", () => {
     const from = own(["reel-factory"]);
     payments[PAY["reel-factory"]].status = "refunded";
     await no(from);
-    for (const id of ["business-pack", "live-call", "pack-upgrade"]) {
+    for (const id of ["business-pack", "live-call", "ads-call", "pack-upgrade"]) {
       payments.pay_Other0001 = { id: "pay_Other0001", order_id: "order_x", currency: "USD", status: "captured" };
       orders.order_x = { id: "order_x", notes: { upgrade_of: countedNote([{ product: "reel-factory", payment_id: PAY["ai-product"] }]) } };
       payments[PAY["ai-product"]] = { id: PAY["ai-product"], status: "captured" };
@@ -443,7 +445,7 @@ describe("an add-on", () => {
     expect(crm).toHaveLength(1);
     expect(crm[0]).toMatchObject({ product_id: ADS, offer: "soa-ads-with-claude", add_on: note, amount_minor: amount, currency, purchase_event_id: "purchase-pay_ABC12345" });
     const shown = await page(q);
-    expect(shown).toMatchObject({ product: ADS, items: [ADS, SEO], next: "live-call" });
+    expect(shown).toMatchObject({ product: ADS, items: [ADS, SEO], next: "ads-call" });
     expect(shown.files.map((f: Rec) => [f.id, f.of])).toEqual([["guide", "What Is Wrong With My Ads?"], ["zero-to-50.guide", "Zero to 50 Clicks a Day"]]);
     for (const f of shown.files) expect(await file(q, f.id)).toBe(302);
     expect(signed).toEqual([CATALOGUE[ADS], CATALOGUE[SEO]].map((p) => `/storage/v1/object/sign/paid-products/${p.files[0].path}`));
@@ -527,6 +529,16 @@ describe("an add-on", () => {
     expect(await page(q)).toMatchObject({ items: [ADS, "live-call"], next: null, booking: expect.stringContaining("payment_id=pay_ABC12345") });
   });
 
+  it("the ads kit alone leads to the ads call, whether the pack is open or not, and the ads call to nothing more", async () => {
+    for (const sellable of [true, false]) {
+      set(CATALOGUE["business-pack"], "sellable", sellable);
+      const { proof } = await pay(ADS, "US", { status: "captured" });
+      expect((await page((await (await check(proof)).json()).order.split("?")[1])).next).toBe("ads-call");
+    }
+    const { proof } = await pay("ads-call", "US", { status: "captured" });
+    expect(await page((await (await check(proof)).json()).order.split("?")[1])).toMatchObject({ next: null, files: [], items: ["ads-call"] });
+  });
+
   it("the next offer is the pack, and the call while the pack is closed", async () => {
     const { proof } = await pay("reel-factory", "US", { status: "captured" });
     const q = (await (await check(proof)).json()).order.split("?")[1];
@@ -556,7 +568,7 @@ describe("an add-on", () => {
         expect(a.line.length, id).toBeGreaterThan(20);
         if (id === "business-pack") expect(SINGLES, id).not.toContain(a.id);
       }
-      if (p.next) expect(["business-pack", "live-call"], id).toContain(p.next);
+      if (p.next) expect(["business-pack", "live-call", "ads-call"], id).toContain(p.next);
       expect(p.next, id).not.toBe(id);
     }
     const everything = Object.fromEntries(["event_id", "landing_path", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "ad_id", "adset_id", "campaign_id", "fbclid", "fbp", "fbc"].map((k) => [k, "x".repeat(200)]));
@@ -591,10 +603,12 @@ describe("the test shop", () => {
       // The owner's hour is real, so pretend money never reaches the booking page.
       const page = await (await access(there(`/api/pay/access?${query}`))).json();
       expect([page.state, page.test, page.booking]).toEqual(["open", true, null]);
-      const file = `/api/pay/download?${query}&f=${CATALOGUE[product].files[0].id}`;
-      expect((await download(there(file))).status).toBe(302);
-      expect(signed).toEqual(["/storage/v1/object/sign/paid-products/test/test-file.txt"]);
-      expect(uploads).toEqual([expect.stringContaining("test shop's file")]);
+      // The ads call comes with no file.
+      const file = `/api/pay/download?${query}&f=${CATALOGUE[product].files[0]?.id}`;
+      const has = CATALOGUE[product].files.length > 0;
+      expect((await download(there(file))).status).toBe(has ? 302 : 404);
+      expect(signed).toEqual(has ? ["/storage/v1/object/sign/paid-products/test/test-file.txt"] : []);
+      expect(uploads).toEqual(has ? [expect.stringContaining("test shop's file")] : []);
       expect((await (await testRefund(there(`/api/pay/test-refund?${query}`, {}))).json()).status).toBe("processed");
       expect((await download(there(file))).status).toBe(403);
       // The live site does not know this order, and a real order's link opens nothing here.
@@ -772,7 +786,7 @@ describe("a buyer's link", () => {
 describe("what is on sale", () => {
   it("opens the ads kit with the five finished products and leaves the pack closed", async () => {
     asShipped();
-    const open = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude", "live-call"];
+    const open = ["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude", "live-call", "ads-call"];
     expect(Object.entries(CATALOGUE).filter(([, p]) => onSale(p)).map(([id]) => id).sort()).toEqual(open.sort());
     const response = await offers(new Request(`${SITE}/api/pay/offers`));
     const body = await response.json();
@@ -789,10 +803,11 @@ describe("what is on sale", () => {
   });
 
   it("offers nothing while a key is missing, and never a call without its booking", async () => {
-    set(CATALOGUE["live-call"], "booking", null);
+    expect(CALLS).toEqual(["live-call", "ads-call"]);
+    for (const id of CALLS) set(CATALOGUE[id], "booking", null);
     const open = async () => Object.entries((await (await offers(get("/api/pay/offers"))).json()).offers as Rec).filter(([, o]) => o.open).map(([id]) => id);
     expect(await open()).toEqual(["ai-product", "reel-factory", "comment-to-customer", "zero-to-50", "ads-with-claude", "business-pack"]);
-    expect((await makeOrder(post("/api/pay/order", { product: "live-call" }))).status).toBe(409);
+    for (const id of CALLS) expect((await makeOrder(post("/api/pay/order", { product: id }))).status).toBe(409);
     for (const name of ["RAZORPAY_KEY_SECRET", "SUPABASE_SERVICE_ROLE_KEY", "SITE_INTAKE_KEY"]) {
       vi.stubEnv(name, "");
       expect(await open()).toEqual([]);
@@ -833,8 +848,11 @@ describe("what is on sale", () => {
   });
 
   it("promises a refund within 24 hours with access ending, and the call its own rule", () => {
-    for (const p of PRODUCTS_FOR_SALE.filter((x) => x.id !== "live-call")) expect(refundLine(p.id)).toBe("Full refund if you ask within 24 hours of paying. Your access ends when you are refunded.");
-    expect(refundLine("live-call")).toMatch(/cancel at least 24 hours before/);
+    for (const p of PRODUCTS_FOR_SALE.filter((x) => !CALLS.includes(x.id))) expect(refundLine(p.id)).toBe("Full refund if you ask within 24 hours of paying. Your access ends when you are refunded.");
+    for (const id of ["live-call", "ads-call"] as const) expect(refundLine(id)).toMatch(/cancel at least 24 hours before the call. No refund if you don't turn up.$/);
+    expect(refundLine("ads-call")).toMatch(/^Full refund if you don't have one thing to change next, or a date to look again, by the end of the call or the free follow-up call,/);
+    // One sentence says what comes off SIGHT for both calls.
+    expect(CATALOGUE["ads-call"].minor).toEqual(CATALOGUE["live-call"].minor);
   });
 
   /** The files as reviewed on 27 December 2026 (docs/checkout.md, "The reviewed files"). The ads kit is the one of 29 December; the pack is still to be rebuilt. */

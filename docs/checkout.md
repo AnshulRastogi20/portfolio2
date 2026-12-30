@@ -1,6 +1,6 @@
 # Checkout and delivery
 
-Razorpay (the Up N Running account) on this site, for seven products. The owner decided the first ones on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. **One Chat is free since 28 December 2026** ([one-chat-free.md](one-chat-free.md)) and its film was stopped, so it is not in the catalogue, in a total or in an upgrade. Buyers see `live-call` as **First Job Call** (25 December); the id stays. **On sale since the owner's word of 28 December 2026:** `ai-product`, `reel-factory`, `comment-to-customer`, `zero-to-50` and `live-call`. `ads-with-claude` opened after them, with its own change, once test orders at $99 and Rs 8,999 had passed on 29 December. **Closed:** `business-pack`, and with it its upgrade. Pages say "Not on sale yet" under the price of a closed one.
+Razorpay (the Up N Running account) on this site, for eight products. The owner decided the first ones on 24 December 2026, and the pack, the search guide and the ads guide on 25 December. **One Chat is free since 28 December 2026** ([one-chat-free.md](one-chat-free.md)) and its film was stopped, so it is not in the catalogue, in a total or in an upgrade. Buyers see `live-call` as **First Job Call** (25 December); the id stays. **On sale since the owner's word of 28 December 2026:** `ai-product`, `reel-factory`, `comment-to-customer`, `zero-to-50` and `live-call`. `ads-with-claude` opened after them, with its own change, once test orders at $99 and Rs 8,999 had passed on 29 December. **Closed:** `business-pack`, and with it its upgrade. Pages say "Not on sale yet" under the price of a closed one.
 
 | Id | Dollars | Rupees, GST inside |
 |---|---|---|
@@ -11,10 +11,13 @@ Razorpay (the Up N Running account) on this site, for seven products. The owner 
 | `ads-with-claude` (What Is Wrong With My Ads?) | 99 | 8,999 |
 | `business-pack` | 79 | 7,199 |
 | `live-call` | 99 | 8,999 |
+| `ads-call` (First Ads Call) | 99 | 8,999 |
 
 The dollar price of `zero-to-50` came with the brief for its page (25 December 2026). **`ads-with-claude`** was a $25 guide until 28 December 2026: the owner then wanted "at least [a] 99 dollar product as the first purchase", approved the kit's sample and its name. The id and the address stay. Sight set both rupee prices to match his other products at the same dollar price; the owner did not pick those one by one.
 
 **The pack** (The All-in-One Business Pack) is the five downloads, the free One Chat folder and the guide The Missing Pieces, in one zip, at $79 and Rs 7,199. The owner set that price on 25 December 2026 as about 35% off, when One Chat was still sold. With the $99 kit the five cost $177 and Rs 16,095, so the pack costs less than the kit alone. **He must set the pack's price again before it goes on sale.** The saving on its page is worked out from the single prices (`src/lib/catalog.ts`) and shows only while the pack is on sale.
+
+**The First Ads Call** (`ads-call`, page `/ads-call`): the owner, 30 December 2026, asked if buyers of the ads kit should be offered an ads call instead of the First Job Call: "Yes, make it an ads call". One hour, one to one: the kit's own first hour, done together, ending with one thing to change next or a date to look again. Price, length, follow-up, refund and SIGHT credit are those of the First Job Call. It comes with no files, the kit is needed, and it is only offered to the kit's buyers (order page and day-6 email), so it stands in no list of products. Its booking, `first-ads-call` in his Socioverse store, is free there and unlisted, with the hours of `live-setup-call`: **change the hours of both together.** Socioverse blocks a time that any of his bookings holds. Everything that asks "is this a call" uses `isCall` (`src/lib/productsForSale.ts`), `CALLS` (`server/pay/catalogue.js`) and the CRM's `isCall`, never one id. The page's file is `KitCall.tsx`, because ad blockers hide files named after ads.
 
 ## The reviewed files
 
@@ -60,7 +63,7 @@ They go together because the other way round somebody could buy all five, upgrad
 The owner, 28 December 2026: lead with the product of the most value and "then add ONS". Each product has two settings in `server/pay/catalogue.js`:
 
 - **`addOns`**: what can be ticked beside it on `/buy/<id>`, best first, each with its one line. The page shows the first one that is on sale and that this browser has not bought (alone, as an add-on or inside the pack). The box is never ticked for the buyer. First pairing: `ads-with-claude` offers `zero-to-50`. It is the only one so far.
-- **`next`**: the one offer on the order page after paying: `business-pack` (at the buyer's own price), `live-call`, or nothing. "No thanks" stands beside it in the same size and is remembered for that order in that browser. `ads-with-claude` leads to `live-call`, the other four products to the pack, the pack to the call. While the pack is not on sale, the call stands in for it (`nextOffer`).
+- **`next`**: the one offer on the order page after paying: `business-pack` (at the buyer's own price), one of the two calls, or nothing. "No thanks" stands beside it in the same size and is remembered for that order in that browser. `ads-with-claude` leads to `ads-call`, the other four products to the pack, the pack to the call. While the pack is not on sale, the call stands in for it (`nextOffer`).
 
 To give a new product its add-ons, add those two lines to its entry. Nothing else in this repo changes. A test checks the settings.
 
@@ -115,7 +118,7 @@ The site posts this, with the header `x-site-key`. Two tries; a 4xx is not repea
 - **The link in the email:** `https://www.sightofanshul.com/order?o=<product>&p=<payment id>&k=<key>`, where the key is the hex HMAC-SHA256 of `soa-order|<product>|<payment id>` under the Razorpay key secret.
 - **A pack upgrade** has `product_id: "pack-upgrade"` and the note `upgrade_of`; the CRM keeps the payment ids in it. It is one Purchase with what was really paid, and moves the buyer to the pack's follow-up emails ([below](#the-emails-after-a-sale)).
 - **`soa_upgrade_basis`** is a question, not a sale: `product_id`, `payment_id` and `order_key` (the `k` of that buyer's order link), `mail_key` (its `m`, when there is one), plus `test`. The answer is `{ basis: [{ product, payment_id }], packs: [payment ids], mailbox }`; 403 for a wrong key, 404 while the order is not filed.
-- **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call comes off SIGHT's price if they later buy it. On the invoice, take it off the one-time part, not the monthly support. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
+- **SIGHT credit (owner, 25 December 2026):** what a buyer paid for the First Job Call or the First Ads Call comes off SIGHT's price if they later buy it. On the invoice, take it off the one-time part, not the monthly support. He set no expiry or limit. A refunded call gives no credit. The paid call must be easy to find when a SIGHT invoice is made.
 - **`test: true`** comes only from the test shop (below). The CRM then checks the payment with its own copy of the test keys, marks everything it saves as a test, writes the link with the test shop's address, emails only the owner's own addresses, sends the Purchase only with a code from Meta's Test Events tab, and issues no numbered invoice.
 
 ## The order page: one next offer
@@ -124,10 +127,10 @@ The owner, 26 December 2026: the free call is pitched once people know us and ha
 
 | They bought | Next offer | After it |
 |---|---|---|
-| `ads-with-claude` | The First Job Call | |
+| `ads-with-claude` | The First Ads Call | |
 | Another of the five products | The pack, at their price. While the pack is closed: the First Job Call | |
 | The pack, or the upgrade | The First Job Call | SIGHT: the film or the text, and the free 15-minute call |
-| The First Job Call, also as an add-on | Their booking | SIGHT, the same |
+| A call, also as an add-on | Their booking | SIGHT, the same |
 
 The offer shows only while it can be bought, and not to a browser that has bought it. The SIGHT film: [films.md](films.md#the-film-about-sight-on-the-order-page). The SIGHT link carries `utm_medium=buyer_page`, `utm_campaign=businesspack_buyer` (the product's id without hyphens, then `_buyer`) and an anonymous code of the sale in `utm_term` (`buyerRef`).
 
@@ -137,9 +140,9 @@ They come from the CRM (repo upnrunning-crm: `growth-intake/upsell.ts`, words in
 
 | They bought | Emails, counted from the payment |
 |---|---|
-| One of the five products | Up to four: getting started (day 1), the pack at their price (day 3), the First Job Call (day 6), SIGHT (day 10) |
+| One of the five products | Up to four: getting started (day 1), the pack at their price (day 3), the First Job Call (day 6; for `ads-with-claude` the First Ads Call), SIGHT (day 10) |
 | The pack, or the upgrade | Up to three: getting started with the pack (day 1), the First Job Call (day 6), SIGHT (day 10) |
-| The First Job Call | One: SIGHT, a day after the call has ended. Nothing until a call is booked |
+| The First Job Call or the First Ads Call | One: SIGHT, a day after the call has ended. Nothing until a call is booked |
 
 - **Buying more later:** the pack, its upgrade or the call moves the buyer to that path while the SIGHT email is still to come. With the pack that can make five in total, later than ten days after the first purchase. A second single product starts nothing new. No email goes to the same buyer twice.
 - **Left out:** what the buyer already has (looked up by email address, by contact in the CRM and by the payments an upgrade counted), and an offer that is not on sale at that moment.
@@ -180,7 +183,7 @@ All of these, then one change that sets both switches:
 
 - Every product can be bought, on sale or not. Add `?currency=INR` or `?currency=USD` to choose; on the live site that is ignored and the country decides.
 - **Order of switching on:** the CRM half first, then the test keys on the Worker. Without test keys the test shop sells nothing. A CRM that does not know `test` checks the payment with its live key, answers 401 and saves nothing.
-- A strip on every page says it is a test shop, the First Job Call gives no booking link, and the address stays out of search.
+- A strip on every page says it is a test shop, a call gives no booking link, and the address stays out of search.
 - The download is always `test/test-file.txt` from the same private bucket, written there by the test shop itself, never a paid file: anyone can type Razorpay's test card.
 - `POST /api/pay/test-refund?o=...&p=...&k=...`, with the order's own link, refunds the pretend payment, or what is left of it. After that the link must be closed. With `&part=add-on` only the add-on goes back, and only its files close.
 - The visit is counted in `site_events` with `test: 1` on every row, and Meta's pixel does not load. `order_made` holds the order number, so a visit and its sale can be matched, there and on the live site. The Traffic tab leaves these rows out, and any visit opened with `utm_source=sight-test`. Delete them afterwards all the same.

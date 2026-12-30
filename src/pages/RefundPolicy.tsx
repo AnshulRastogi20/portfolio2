@@ -1,6 +1,6 @@
 import { PageLink, PolicyPage, PolicySection, SellerDetails, SellerEmail } from "@/components/PolicyPage";
 import { productForSale } from "@/lib/productsForSale";
-import { ADD_ON_REFUND, CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND, UPGRADE_REFUND } from "@/lib/saleTerms";
+import { ADD_ON_REFUND, ADS_CALL_DONE, ADS_CALL_REFUND_IF, CALL_NO_REFUND, CALL_REFUND_IF, CALL_WORKING, DOWNLOAD_REFUND, UPGRADE_REFUND } from "@/lib/saleTerms";
 
 const RefundPolicy = () => (
   <PolicyPage name="Refunds and cancellation" title={<>Refunds and cancellation.</>}>
@@ -34,6 +34,23 @@ const RefundPolicy = () => (
       <p>
         The call includes the One Chat folder, which is free for everyone. If the call is refunded, your order page closes, and the call
         no longer counts towards the price of SIGHT.
+      </p>
+    </PolicySection>
+
+    <PolicySection title="The First Ads Call">
+      <p>You get a full refund in either of these cases:</p>
+      <ul className="list-disc pl-5 space-y-2">
+        {ADS_CALL_REFUND_IF.map((line) => <li key={line}>{line}</li>)}
+      </ul>
+      <p>{CALL_NO_REFUND}</p>
+      <p>We are done when one of these is true:</p>
+      <ul className="list-disc pl-5 space-y-2">
+        {ADS_CALL_DONE.map((line) => <li key={line}>{line}</li>)}
+      </ul>
+      <p>If we don't get there on the call, the follow-up call to finish it is free.</p>
+      <p>
+        The kit What Is Wrong With My Ads? is not part of this call. It is its own purchase, with its own 24 hours. If the call is refunded,
+        the kit stays yours, and the call no longer counts towards the price of SIGHT.
       </p>
     </PolicySection>
 

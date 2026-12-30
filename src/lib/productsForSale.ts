@@ -1,6 +1,10 @@
 import type { TrackedProduct } from "@/tracking/track";
 
-export type ProductId = "ai-product" | "reel-factory" | "comment-to-customer" | "zero-to-50" | "ads-with-claude" | "business-pack" | "live-call";
+export type ProductId = "ai-product" | "reel-factory" | "comment-to-customer" | "zero-to-50" | "ads-with-claude" | "business-pack" | "live-call" | "ads-call";
+
+/** The one-hour calls. A buyer picks a time after paying, and each has its own refund rule (saleTerms.ts). */
+export type CallId = "live-call" | "ads-call";
+export const isCall = (id: string): id is CallId => id === "live-call" || id === "ads-call";
 
 /** The pack for a buyer of single products, at its price less theirs. Only the server knows that price (server/pay/upgrade.js), so it is not in the list below. */
 export const PACK_UPGRADE = "pack-upgrade";
@@ -29,6 +33,7 @@ export const PRODUCTS_FOR_SALE: ProductForSale[] = [
   { id: "ads-with-claude", name: "What Is Wrong With My Ads?", price: 99, priceInr: 8999, checkoutUrl: "/buy/ads-with-claude" },
   { id: "business-pack", name: "The All-in-One Business Pack", price: 79, priceInr: 7199, checkoutUrl: null },
   { id: "live-call", name: "First Job Call", price: 99, priceInr: 8999, checkoutUrl: "/buy/live-call" },
+  { id: "ads-call", name: "First Ads Call", price: 99, priceInr: 8999, checkoutUrl: "/buy/ads-call" },
 ];
 
 export const productForSale = (id: ProductId): ProductForSale => PRODUCTS_FOR_SALE.find((p) => p.id === id)!;
