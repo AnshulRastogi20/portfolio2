@@ -3,6 +3,7 @@ import { ADS_CALL, CATALOG } from "@/lib/catalog";
 import { usePage } from "@/lib/usePage";
 import {
   ADS_CALL_DONE,
+  ADS_CALL_READY,
   ADS_CALL_REFUND,
   CALL_CREDIT,
   CALL_CREDIT_REFUNDED,
@@ -41,12 +42,6 @@ const HOUR: [string, string][] = [
     "Your stop amount",
     "You write down what you can lose from today and still be fine, before you change an ad.",
   ],
-];
-
-const READY = [
-  "Your own order list, for the last 7 days and the month before",
-  "Ads Manager open, on a computer you can share the screen of",
-  "A Claude account. A normal chat is enough",
 ];
 
 const KitCall = () => {
@@ -147,7 +142,7 @@ const KitCall = () => {
             </p>
             <h3 className="mt-8 text-lg">Have these ready too</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
-              {READY.map((r) => (
+              {ADS_CALL_READY.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>

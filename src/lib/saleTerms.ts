@@ -55,5 +55,12 @@ export const CALL_WORKING = [
 /** The finish line of the First Ads Call: either one. The kit's check ends the same way. */
 export const ADS_CALL_DONE = ["You have one thing to change next, and your stop amount is written down.", "Or you have a date to look again, and you change nothing until then."];
 
+/** What the First Ads Call needs beside the kit: the same list on its page and on the order page. */
+export const ADS_CALL_READY = [
+  "Your own order list, for the last 7 days and the month before",
+  "Ads Manager open, on a computer you can share the screen of",
+  "A Claude account. A normal chat is enough",
+];
+
 /** The date on the terms, refund and delivery pages. */
 export const TERMS_UPDATED = "30 December 2026";

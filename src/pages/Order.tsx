@@ -6,8 +6,8 @@ import { Player } from "@/components/ProductFilm";
 import { BUSINESS_PACK, CATALOG, SIGHT_PRICE, sightCallUrl } from "@/lib/catalog";
 import { boughtHere, buyPath, keepUpgradeFrom, useBuyAddress, usePackOffer } from "@/lib/checkout";
 import { buyerFilm, leadsToSight } from "@/lib/films";
-import { isCall, PACK_UPGRADE, productForSale, type CallId, type OrderId, type ProductId } from "@/lib/productsForSale";
-import { ADD_ON_REFUND, refundLine, REFUND_WINDOW, UPGRADE_REFUND } from "@/lib/saleTerms";
+import { CALL_IDS, isCall, PACK_UPGRADE, productForSale, type CallId, type OrderId, type ProductId } from "@/lib/productsForSale";
+import { ADD_ON_REFUND, ADS_CALL_READY, refundLine, REFUND_WINDOW, UPGRADE_REFUND } from "@/lib/saleTerms";
 import { usePage } from "@/lib/usePage";
 import { Price, trackOrderPage } from "@/tracking";
 
@@ -205,7 +205,8 @@ function useNo(key: string): [boolean, () => void] {
 /** The one next offer (owner, 28 December 2026). Not for what this browser has bought already, and gone after a no. */
 const NextStep = ({ order, query, next }: { order: Open; query: string; next: ProductId }) => {
   const [no, sayNo] = useNo(`${next}.${new URLSearchParams(query).get("p")}`);
-  if (no || boughtHere(next)) return null;
+  // One call is enough: whoever bought either is not offered the other. The CRM leaves out the email the same way.
+  if (no || (isCall(next) ? CALL_IDS.some(boughtHere) : boughtHere(next))) return null;
   if (isCall(next)) return <CallStep id={next} onNo={sayNo} />;
   return next === BUSINESS_PACK.id ? <PackStep order={order} query={query} onNo={sayNo} /> : null;
 };
@@ -276,9 +277,9 @@ const AdsCallReady = ({ hasKit }: { hasKit: boolean }) => (
       <li>
         The kit, <a href={KIT.path} className="link">{KIT.name}</a>{!hasKit && " It is not part of this call. If you don't have it yet, you need it before we talk."}
       </li>
-      <li>Your own order list, for the last 7 days and the month before.</li>
-      <li>Ads Manager open. You do all the clicking, and I never ask for a password or for access to your ad account.</li>
+      {ADS_CALL_READY.map((line) => <li key={line}>{line}</li>)}
     </ul>
+    <p className="mt-3">You do all the clicking. I never ask for a password or for access to your ad account.</p>
   </div>
 );
 

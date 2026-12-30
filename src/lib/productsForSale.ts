@@ -4,7 +4,8 @@ export type ProductId = "ai-product" | "reel-factory" | "comment-to-customer" | 
 
 /** The one-hour calls. A buyer picks a time after paying, and each has its own refund rule (saleTerms.ts). */
 export type CallId = "live-call" | "ads-call";
-export const isCall = (id: string): id is CallId => id === "live-call" || id === "ads-call";
+export const CALL_IDS: readonly CallId[] = ["live-call", "ads-call"];
+export const isCall = (id: string): id is CallId => (CALL_IDS as readonly string[]).includes(id);
 
 /** The pack for a buyer of single products, at its price less theirs. Only the server knows that price (server/pay/upgrade.js), so it is not in the list below. */
 export const PACK_UPGRADE = "pack-upgrade";

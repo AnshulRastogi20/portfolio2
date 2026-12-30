@@ -97,7 +97,8 @@ export const CATALOGUE = {
     minor: { USD: 9900, INR: 899900 },
     sellable: true,
     files: [],
-    // Unlisted and free there as well. Socioverse keeps the times of all his bookings apart, so this call and the other never share a slot.
+    // Unlisted and free there as well. Socioverse takes a booked hour off both calls. Two buyers who press Book in the same second,
+    // one on each call, could still both get it until its reserve_booking_slot checks across booking types (Sight job 274fab9b).
     booking: "https://www.socioverse.io/planet/anshulrastogi/book/first-ads-call",
   },
 };

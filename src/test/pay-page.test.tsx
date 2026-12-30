@@ -331,11 +331,18 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
   });
 
   it("does not offer a call that this browser has bought already", async () => {
-    localStorage.setItem("soa.order.ads-call", JSON.stringify({ r: paid, order: "/order?x" }));
-    access = order("ads-with-claude");
-    await open("/order?o=ads-with-claude&p=pay_1&k=abc", ["ads-call"]);
-    expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
-    expect(screen.queryByText(/Book the call/)).toBeNull();
+    // Either call counts, whichever one this page would offer.
+    for (const had of ["ads-call", "live-call"])
+      for (const [bought, next] of [["ads-with-claude", "ads-call"], ["reel-factory", "live-call"]]) {
+        localStorage.setItem(`soa.order.${had}`, JSON.stringify({ r: paid, order: "/order?x" }));
+        access = order(bought, { next });
+        await open(`/order?o=${bought}&p=pay_1&k=abc`, ["ads-call", "live-call"]);
+        expect(await screen.findByRole("link", { name: /The setup folder/ })).toBeVisible();
+        expect(screen.queryByText(/Book the call/), `${had}, ${next}`).toBeNull();
+        cleanup();
+        vi.resetModules();
+        localStorage.clear();
+      }
   });
 
   it("shows the files of both products, says how each goes back, and which one was refunded", async () => {
@@ -445,7 +452,7 @@ const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) &
     expect((await screen.findByRole("link", { name: "Pick a time" })).getAttribute("href")).toContain("payment_id=pay_1");
     expect(screen.getByText("Paid. Now pick your hour.")).toBeVisible();
     const words = document.body.textContent!;
-    for (const part of ["It is not part of this call. If you don't have it yet, you need it before we talk.", "Your own order list", "Ads Manager open", "never ask for a password", "what you paid for this call comes off its price", "Full refund if you don't have one thing to change next"]) expect(words).toContain(part);
+    for (const part of ["It is not part of this call. If you don't have it yet, you need it before we talk.", "Your own order list", "Ads Manager open", "A Claude account. A normal chat is enough", "never ask for a password", "what you paid for this call comes off its price", "Full refund if you don't have one thing to change next"]) expect(words).toContain(part);
     expect(words).not.toMatch(/Included with your call|setup|First Job Call|Download/);
     expect(document.querySelector('ul:empty, [data-place="call step"]')).toBeNull();
     expect(screen.getByRole("link", { name: "Book the free 15-minute call" }).getAttribute("href")).toContain("utm_campaign=adscall_buyer");
