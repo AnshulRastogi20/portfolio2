@@ -1,12 +1,14 @@
 import type { Review } from "./reviews";
 
 /*
-  The running strip on the home page: companies Anshul has worked with, and what to highlight in each review. Same names and groups as
-  upnrunning.in/sight (its src/data/worked-with.ts).
+  The running strip on the home page: companies Anshul has worked with, and what to highlight in each review. upnrunning.in/sight has
+  the same names and groups (its src/data/worked-with.ts): change both.
 
   Owner, 31 Dec 2026: "add a running strip of all the logos and reviews and everything that we have worked with". Rules that stay:
   - no line says what work was done for a company (owner, 1 Jan 2027: "it is not significant and it is not solving the purpose of putting them
     there"). Names, logos and group headings only.
+  - short and wrapped (owner, 1 Jan 2027: "it should be a little bit shorter ... the text should be wrapped"). Alveek is not in one panel with
+    DJKC Studios. Richa is the photo and the Instagram name under "Coaches and consultants", never "Richa, Business English Coach".
   - these are companies he worked with. Never say or hint that one bought a product on this site, or SIGHT.
   - no results and no numbers for anyone, and nothing that says Richa's following grew because of us.
   - EY was an unpaid demo that was not accepted: never "client", "delivered" or "used by", only worked with. Its official logo, with the name
@@ -23,12 +25,12 @@ import type { Review } from "./reviews";
 
 export type Company = {
   name: string;
-  /** `plate`: needs a white label behind it. `round`: shown as a circle. `solid`: has its own background, so it gets
-   * soft corners. `spell`: the picture does not say the name, so it stands beside it. */
-  logo?: { src: string; w: number; h: number; plate?: boolean; round?: boolean; solid?: boolean; spell?: boolean };
+  /** Words beside the picture, when it does not say who it is. */
+  label?: string;
+  /** `round`: shown as a circle. `solid`: has its own background, so it gets soft corners. */
+  logo?: { src: string; w: number; h: number; round?: boolean; solid?: boolean };
   /** Co-owned. */
   partner?: boolean;
-  handle?: string;
 };
 
 export type Group = { title: string; tone: string; companies: Company[] };
@@ -36,45 +38,26 @@ export type Group = { title: string; tone: string; companies: Company[] };
 const dir = "/media/worked-with";
 
 export const GROUPS: Group[] = [
+  { title: "Hotels", tone: "on-morning", companies: [{ name: "Ramada by Wyndham, Ghaziabad", logo: { src: `${dir}/ramada.webp`, w: 355, h: 124 } }] },
+  { title: "Museum design", tone: "on-noon", companies: [{ name: "Vishalaakshi Consultants", logo: { src: `${dir}/vishalaakshi.webp`, w: 1126, h: 192 } }] },
   {
-    title: "Hotels",
-    tone: "on-morning",
-    companies: [{ name: "Ramada by Wyndham, Ghaziabad", logo: { src: `${dir}/ramada.webp`, w: 355, h: 124 } }],
-  },
-  {
-    title: "Museum design",
-    tone: "on-noon",
-    companies: [{ name: "Vishalaakshi Consultants", logo: { src: `${dir}/vishalaakshi.webp`, w: 1126, h: 192 } }],
-  },
-  {
-    title: "Studios and agencies",
+    title: "Film and animation",
     tone: "on-amber",
-    companies: [
-      { name: "Akima Films" },
-      { name: "DJKC Studios", logo: { src: `${dir}/djkc.webp`, w: 192, h: 192, round: true, spell: true }, partner: true },
-      { name: "Clients Forge" },
-      { name: "Alveek AI & Flow", logo: { src: `${dir}/alveek.webp`, w: 500, h: 105, plate: true } },
-    ],
+    companies: [{ name: "Akima Films" }, { name: "DJKC Studios", label: "DJKC Studios", logo: { src: `${dir}/djkc.webp`, w: 192, h: 192, round: true }, partner: true }],
   },
-  {
-    title: "Coaching and consultants",
-    tone: "on-teal",
-    companies: [{ name: "Richa, Business English Coach", handle: "@richienglishh", logo: { src: `${dir}/richa.webp`, w: 192, h: 192, round: true, spell: true } }],
-  },
+  { title: "AI companies", tone: "on-noon", companies: [{ name: "Alveek AI & Flow", logo: { src: `${dir}/alveek.webp`, w: 500, h: 105 } }] },
+  { title: "Coaches and consultants", tone: "on-teal", companies: [{ name: "Richa", label: "@richienglishh", logo: { src: `${dir}/richa.webp`, w: 192, h: 192, round: true } }] },
   {
     title: "Clinics and doctors",
     tone: "bg-[#F1DCE7]",
     companies: [
       { name: "Sai Clinic", logo: { src: `${dir}/sai-clinic.webp`, w: 192, h: 192, solid: true } },
       { name: "HamSabKaDoctor", logo: { src: `${dir}/hamsabkadoctor.webp`, w: 562, h: 192, solid: true } },
-      { name: "OPS Academy", logo: { src: `${dir}/ops-academy.webp`, w: 180, h: 180, solid: true, spell: true } },
+      { name: "OPS Academy", label: "OPS Academy", logo: { src: `${dir}/ops-academy.webp`, w: 180, h: 180, solid: true } },
     ],
   },
-  {
-    title: "Consulting firms",
-    tone: "on-night !bg-black",
-    companies: [{ name: "EY (Big 4)", logo: { src: `${dir}/ey.webp`, w: 244, h: 252 } }],
-  },
+  { title: "Agencies", tone: "on-amber", companies: [{ name: "Clients Forge" }] },
+  { title: "Consulting firms", tone: "on-night !bg-black", companies: [{ name: "EY (Big 4)", logo: { src: `${dir}/ey.webp`, w: 244, h: 252 } }] },
 ];
 
 /**

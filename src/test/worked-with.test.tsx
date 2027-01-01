@@ -17,7 +17,7 @@ afterEach(cleanup);
 describe("the running strip on the home page", () => {
   it("names all eleven, as a picture's name or in words", () => {
     const html = strip().innerHTML;
-    for (const n of ["Ramada by Wyndham, Ghaziabad", "Vishalaakshi Consultants", "Akima Films", "DJKC Studios", "Clients Forge", "Alveek", "Richa, Business English Coach", "@richienglishh", "Sai Clinic", "HamSabKaDoctor", "OPS Academy", "EY (Big 4)"]) expect(html).toContain(n);
+    for (const n of ["Ramada by Wyndham, Ghaziabad", "Vishalaakshi Consultants", "Akima Films", "DJKC Studios", "Clients Forge", "Alveek", 'alt="Richa"', "@richienglishh", "Coaches and consultants", "Sai Clinic", "HamSabKaDoctor", "OPS Academy", "EY (Big 4)"]) expect(html).toContain(n);
     expect(companies).toHaveLength(11);
   });
 
@@ -48,6 +48,14 @@ describe("the running strip on the home page", () => {
     const names = strip().querySelector("section")!.textContent!;
     expect(names).not.toMatch(/website|software|demo|ads\b|video|booking|system|marketplace|exhibits|stories|book cover/i);
     expect(names).toContain("Who I've worked with.");
+  });
+
+  // The owner, the same day: Alveek is not mixed with DJKC Studios, and Richa is a photo and an Instagram name.
+  it("keeps Alveek out of the studios' panel, and never writes Richa's full title", () => {
+    const group = (n: string) => GROUPS.find((g) => g.companies.some((c) => c.name.startsWith(n)))!;
+    expect(group("Alveek")).not.toBe(group("DJKC"));
+    expect(group("Clients Forge")).not.toBe(group("DJKC"));
+    expect(strip().innerHTML).not.toMatch(/Business English/);
   });
 
   it("shows EY by its own logo, and DJKC as a venture partner everywhere", () => {

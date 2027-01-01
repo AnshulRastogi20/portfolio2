@@ -246,12 +246,12 @@
 .run-set { flex: none; }
 .run-list, .run-names { display: flex; }
 .run-list > li { flex: none; margin-right: var(--run-gap); }
-.run-names { gap: 3rem; }
-.run-quote { width: min(84vw, 23rem); }
+.run-names { gap: 2rem; }
+.run-quote { width: min(80vw, 20rem); }
 @media (min-width: 768px) {
   .run { --run-gap: 1.25rem; }
-  .run-names { gap: 4.5rem; }
-  .run-quote { width: 34rem; }
+  .run-names { gap: 2.5rem; }
+  .run-quote { width: 27rem; }
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .run { max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; cursor: auto; }
@@ -259,9 +259,8 @@
   .run-list, .run-names { flex-wrap: wrap; }
   .run-list { gap: var(--run-gap); }
   .run-list > li { flex: 1 1 auto; max-width: 100%; margin-right: 0; }
-  .run-names { row-gap: 2.5rem; }
-  .run-names > li { max-width: 100%; flex-wrap: wrap; }
-  .run-names span { white-space: normal; }
+  .run-names { row-gap: 1.75rem; }
+  .run-names > li { max-width: 100%; }
   /* A wide logo gets smaller here, never cut. */
   .run-names img { max-width: 100%; object-fit: contain; }
   .run-quote { width: min(100%, 30rem); }

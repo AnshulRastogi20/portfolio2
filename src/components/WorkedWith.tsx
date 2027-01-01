@@ -6,19 +6,26 @@ import { GROUPS, withNotes, type Company } from "@/lib/worked-with";
 import { Words } from "./motion";
 import { RunningRow } from "./RunningRow";
 
-const Tag = ({ children }: { children: string }) => <span className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ring-[1.5px] ring-inset ring-current">{children}</span>;
-const Partner = () => <Tag>Venture partner</Tag>;
+const Partner = () => <span className="block w-max rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold leading-normal [word-spacing:normal] ring-[1.5px] ring-inset ring-current">Venture partner</span>;
+
+/** A name on two lines. With a tag under it, the name keeps to one, so every company is as tall as a logo. */
+const Name = ({ text, partner }: { text: string; partner?: boolean }) => (
+  <span className="font-display text-[1.35rem] font-semibold leading-[1.1] tracking-[-0.01em] md:text-[1.7rem]">
+    <span className={`block ${partner ? "w-max" : "w-min"}`}>{text}</span>
+    {partner && <span className="mt-1.5 block font-sans tracking-normal"><Partner /></span>}
+  </span>
+);
 
 /** The logo as its owner drew it. A company without one is set in the site's own type. */
 const Mark = ({ c }: { c: Company }) => {
-  const name = <span className="whitespace-nowrap font-display text-[1.9rem] font-semibold leading-none tracking-[-0.015em] md:text-[2.6rem]">{c.name}</span>;
-  if (!c.logo) return name;
-  const { src, w, h, plate, round, solid, spell } = c.logo;
-  const img = <img src={src} alt={spell ? "" : c.name} width={w} height={h} loading="lazy" decoding="async" draggable={false} className={`w-auto max-w-none ${plate ? "h-9 md:h-12" : "h-16 md:h-[5.25rem]"} ${round ? "rounded-full bg-[#F5B642]" : solid ? "rounded-2xl" : ""}`} />;
+  if (!c.logo) return <Name text={c.name} partner={c.partner} />;
+  const { src, w, h, round, solid } = c.logo;
+  // A long thin logo at full height would be far wider than the others.
+  const size = w / h > 4 && w / h < 5 ? "h-9 md:h-11" : "h-14 md:h-16";
   return (
     <>
-      {plate ? <span className="flex h-16 items-center rounded-2xl bg-white px-5 md:h-[5.25rem] md:px-7">{img}</span> : img}
-      {spell && name}
+      <img src={src} alt={c.label === c.name ? "" : c.name} width={w} height={h} loading="lazy" decoding="async" draggable={false} className={`w-auto max-w-none ${size} ${round ? "rounded-full bg-[#F5B642]" : solid ? "rounded-xl" : ""}`} />
+      {c.label && <Name text={c.label} partner={c.partner} />}
     </>
   );
 };
@@ -26,14 +33,12 @@ const Mark = ({ c }: { c: Company }) => {
 const Companies = () => (
   <ul className="run-list">
     {GROUPS.map((g) => (
-      <li key={g.title} className={`panel flex flex-col justify-between gap-14 p-7 md:gap-20 md:p-10 ${g.tone}`}>
-        <h3 className="whitespace-nowrap text-xl md:text-2xl">{g.title}</h3>
+      <li key={g.title} className={`flex flex-col justify-between gap-8 rounded-[1.5rem] p-6 md:gap-10 md:rounded-[1.75rem] md:p-8 ${g.tone}`}>
+        <h3 className="text-lg leading-tight md:text-xl">{g.title}</h3>
         <ul className="run-names">
           {g.companies.map((c) => (
-            <li key={c.name} className="flex min-h-16 items-center gap-4 md:min-h-[5.25rem] md:gap-5">
+            <li key={c.name} className="flex h-14 items-center gap-3 md:h-16 md:gap-4">
               <Mark c={c} />
-              {c.partner && <Partner />}
-              {c.handle && <Tag>{c.handle}</Tag>}
             </li>
           ))}
         </ul>
@@ -46,19 +51,19 @@ const Quotes = ({ reviews }: { reviews: Review[] }) => (
   <ul className="run-list">
     {reviews.map(withNotes).map((r) => (
       <li key={r.id} className="run-quote">
-        <Link to={`/reviews/${r.id}`} draggable={false} className="on-noon flex h-full flex-col justify-between gap-8 rounded-[1.75rem] p-7 md:p-9">
-          <blockquote className={`font-display font-medium ${r.quote.length < 60 ? "text-[2rem] leading-[1.2] md:text-[2.5rem]" : "text-[1.35rem] leading-[1.35] md:text-[1.6rem]"}`}>
+        <Link to={`/reviews/${r.id}`} draggable={false} className="on-noon flex h-full flex-col justify-between gap-6 rounded-[1.5rem] p-6 md:rounded-[1.75rem] md:p-7">
+          <blockquote className={`font-display font-medium ${r.quote.length < 60 ? "text-[1.7rem] leading-[1.25] md:text-[2rem]" : "text-[1.2rem] leading-[1.35] md:text-[1.35rem]"}`}>
             “{r.parts[0]}
             {r.parts[1] && <mark className="marker">{r.parts[1]}</mark>}
             {r.parts[2]}”
           </blockquote>
           <div className="flex items-center gap-4">
-            {r.face && <img src={r.face} alt="" width={56} height={56} loading="lazy" decoding="async" draggable={false} className="h-14 w-14 shrink-0 rounded-full object-cover" />}
+            {r.face && <img src={r.face} alt="" width={48} height={48} loading="lazy" decoding="async" draggable={false} className="h-12 w-12 shrink-0 rounded-full object-cover" />}
             <div className="min-w-0 leading-snug">
               <p className="font-semibold">{r.author}</p>
               <p className="text-muted-foreground">{r.role}</p>
               {r.about && <p className="text-muted-foreground">{r.about}</p>}
-              {r.partner && <p className="mt-2.5"><Partner /></p>}
+              {r.partner && <p className="mt-2"><Partner /></p>}
             </div>
           </div>
         </Link>
@@ -92,8 +97,8 @@ export const WorkedWith = ({ reviews }: { reviews: Review[] }) => {
             {stopped ? "Play" : "Pause"}
           </button>
         </div>
-        <div className="mt-10 md:mt-14">
-          <RunningRow speed={64} back stopped={stopped}>
+        <div className="mt-8 md:mt-10">
+          <RunningRow speed={56} copies={3} back stopped={stopped}>
             <Companies />
           </RunningRow>
         </div>
@@ -102,24 +107,24 @@ export const WorkedWith = ({ reviews }: { reviews: Review[] }) => {
       <section className="px-2 sm:px-3">
         <h2 className="sr-only">What people say</h2>
         <div className="panel on-plum my-2 sm:my-3">
-          <div className="wrap pt-24 md:pt-36">
+          <div className="wrap pt-16 md:pt-20">
             <figure>
-              <blockquote className="lit font-display text-[clamp(1.75rem,1.1rem+3vw,3.7rem)] font-semibold leading-[1.1]">
+              <blockquote className="lit font-display text-[clamp(1.5rem,1rem+2vw,2.75rem)] font-semibold leading-[1.15]">
                 <Words text={`“${lead.quote}”`} strong={keyed ? [lead.parts[0].trim().split(/\s+/).length, lead.parts[1].split(" ").length] : undefined} />
               </blockquote>
-              <figcaption className="mt-8 text-lg">
+              <figcaption className="mt-6">
                 <span className="font-semibold">{lead.author}</span>
                 <span className="block text-muted-foreground">{lead.role}</span>
                 {lead.about && <span className="block text-muted-foreground">{lead.about}</span>}
               </figcaption>
             </figure>
           </div>
-          <div className="mt-16 md:mt-24">
+          <div className="mt-10 md:mt-14">
             <RunningRow speed={40} copies={3} stopped={stopped}>
               <Quotes reviews={[...others.filter((r) => !aboutApp(r)), ...others.filter(aboutApp)]} />
             </RunningRow>
           </div>
-          <div className="wrap pb-24 pt-12 md:pb-32">
+          <div className="wrap pb-14 pt-8 md:pb-16">
             <Link to="/reviews" className="link inline-block py-1 font-semibold">
               Read every review
             </Link>
