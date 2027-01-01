@@ -8,9 +8,9 @@ import { RunningRow } from "./RunningRow";
 
 const Partner = () => <span className="block w-max rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold leading-normal [word-spacing:normal] ring-[1.5px] ring-inset ring-current">Venture partner</span>;
 
-/** A name on two lines. With a tag under it, the name keeps to one, so every company is as tall as a logo. */
-const Name = ({ text, partner }: { text: string; partner?: boolean }) => (
-  <span className="font-display text-[1.35rem] font-semibold leading-[1.1] tracking-[-0.01em] md:text-[1.7rem]">
+/** A name on two lines, larger when it stands alone. With a tag under it, the name keeps to one, so every company is as tall as a logo. */
+const Name = ({ text, partner, alone }: { text: string; partner?: boolean; alone?: boolean }) => (
+  <span className={`font-display font-semibold tracking-[-0.01em] ${alone ? "text-center text-[1.75rem] leading-[1.05] md:text-[2.25rem]" : "text-[1.3rem] leading-[1.1] md:text-[1.65rem]"}`}>
     <span className={`block ${partner ? "w-max" : "w-min"}`}>{text}</span>
     {partner && <span className="mt-1.5 block font-sans tracking-normal"><Partner /></span>}
   </span>
@@ -18,13 +18,13 @@ const Name = ({ text, partner }: { text: string; partner?: boolean }) => (
 
 /** The logo as its owner drew it. A company without one is set in the site's own type. */
 const Mark = ({ c }: { c: Company }) => {
-  if (!c.logo) return <Name text={c.name} partner={c.partner} />;
+  if (!c.logo) return <Name text={c.name} partner={c.partner} alone />;
   const { src, w, h, round, solid } = c.logo;
-  // A long thin logo at full height would be far wider than the others.
-  const size = w / h > 4 && w / h < 5 ? "h-9 md:h-11" : "h-14 md:h-16";
+  // A logo that says the name stands alone, and a very long one gets the whole width. A picture leaves room for the words beside it.
+  const size = c.label || solid ? "h-14 w-auto md:h-16" : `h-auto max-h-16 w-auto md:max-h-20 ${w / h > 5 ? "max-w-full" : "max-w-[11.5rem] md:max-w-[14.25rem]"}`;
   return (
     <>
-      <img src={src} alt={c.label === c.name ? "" : c.name} width={w} height={h} loading="lazy" decoding="async" draggable={false} className={`w-auto max-w-none ${size} ${round ? "rounded-full bg-[#F5B642]" : solid ? "rounded-xl" : ""}`} />
+      <img src={src} alt={c.label === c.name ? "" : c.name} width={w} height={h} loading="lazy" decoding="async" draggable={false} className={`${size} ${round ? "rounded-full bg-[#F5B642]" : solid ? "rounded-xl" : ""}`} />
       {c.label && <Name text={c.label} partner={c.partner} />}
     </>
   );
@@ -33,11 +33,11 @@ const Mark = ({ c }: { c: Company }) => {
 const Companies = () => (
   <ul className="run-list">
     {GROUPS.map((g) => (
-      <li key={g.title} className={`flex flex-col justify-between gap-8 rounded-[1.5rem] p-6 md:gap-10 md:rounded-[1.75rem] md:p-8 ${g.tone}`}>
+      <li key={g.title} className={`flex flex-col items-center justify-between gap-6 rounded-[1.5rem] p-5 pt-6 md:gap-8 md:rounded-[1.75rem] md:p-7 md:pt-8 ${g.companies.length === 1 ? "run-one" : ""} ${g.tone}`}>
         <h3 className="text-lg leading-tight md:text-xl">{g.title}</h3>
         <ul className="run-names">
           {g.companies.map((c) => (
-            <li key={c.name} className="flex h-14 items-center gap-3 md:h-16 md:gap-4">
+            <li key={c.name} className="flex h-16 min-w-0 items-center gap-3 md:h-20 md:gap-4">
               <Mark c={c} />
             </li>
           ))}

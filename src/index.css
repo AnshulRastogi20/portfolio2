@@ -246,23 +246,27 @@
 .run-set { flex: none; }
 .run-list, .run-names { display: flex; }
 .run-list > li { flex: none; margin-right: var(--run-gap); }
-.run-names { gap: 2rem; }
+.run-names { gap: 1.75rem; max-width: 100%; }
+/* Every panel with one company has the same width, whatever its name or logo. */
+.run-one { width: 17rem; }
 .run-quote { width: min(80vw, 20rem); }
 @media (min-width: 768px) {
   .run { --run-gap: 1.25rem; }
   .run-names { gap: 2.5rem; }
+  .run-one { width: 21rem; }
   .run-quote { width: 27rem; }
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .run { max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; cursor: auto; }
   .run-track, .run-set { display: block; width: auto; user-select: auto; }
   .run-list, .run-names { flex-wrap: wrap; }
-  .run-list { gap: var(--run-gap); }
+  .run-list { gap: var(--run-gap); justify-content: center; }
   .run-list > li { flex: 1 1 auto; max-width: 100%; margin-right: 0; }
-  .run-names { row-gap: 1.75rem; }
+  .run-names { row-gap: 1.25rem; justify-content: center; }
   .run-names > li { max-width: 100%; }
   /* A wide logo gets smaller here, never cut. */
   .run-names img { max-width: 100%; object-fit: contain; }
+  .run-list > .run-one { flex: 0 1 21.9rem; }
   .run-quote { width: min(100%, 30rem); }
   .run-control { display: none; }
 }

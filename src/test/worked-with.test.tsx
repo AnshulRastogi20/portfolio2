@@ -58,6 +58,13 @@ describe("the running strip on the home page", () => {
     expect(strip().innerHTML).not.toMatch(/Business English/);
   });
 
+  // The owner, 1 January 2027: Akima Films "into a separate category called content agencies", Vishalaakshi under "top museum makers", similar widths.
+  it("has his headings, and one shared width for every panel with one company", () => {
+    expect(GROUPS.map((g) => [g.title, ...g.companies.map((c) => c.name.split(/[ ,]/)[0])].join(": "))).toEqual(["Hotels: Ramada", "Top museum makers: Vishalaakshi", "Content agencies: Akima", "Film and animation: DJKC", "AI companies: Alveek", "Coaches and consultants: Richa", "Clinics and doctors: Sai: HamSabKaDoctor: OPS", "Agencies: Clients", "Consulting firms: EY"]);
+    GROUPS.forEach((g, i) => expect(g.tone, g.title).not.toBe(GROUPS[(i + 1) % GROUPS.length].tone));
+    expect(strip().querySelectorAll(".run-one")).toHaveLength(8);
+  });
+
   it("shows EY by its own logo, and DJKC as a venture partner everywhere", () => {
     const ey = strip().querySelectorAll('img[alt="EY (Big 4)"]');
     expect(ey).toHaveLength(1);

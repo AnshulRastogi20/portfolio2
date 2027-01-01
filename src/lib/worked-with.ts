@@ -7,8 +7,9 @@ import type { Review } from "./reviews";
   Owner, 31 Dec 2026: "add a running strip of all the logos and reviews and everything that we have worked with". Rules that stay:
   - no line says what work was done for a company (owner, 1 Jan 2027: "it is not significant and it is not solving the purpose of putting them
     there"). Names, logos and group headings only.
-  - short and wrapped (owner, 1 Jan 2027: "it should be a little bit shorter ... the text should be wrapped"). Alveek is not in one panel with
-    DJKC Studios. Richa is the photo and the Instagram name under "Coaches and consultants", never "Richa, Business English Coach".
+  - short and wrapped (owner, 1 Jan 2027: "it should be a little bit shorter ... the text should be wrapped"), and every panel of one company
+    has the same width ("try to have a similar width"). Alveek is not in one panel with DJKC Studios, nor is Akima Films, which is a content
+    agency; Vishalaakshi's heading is "Top museum makers" (all his words of 1 Jan 2027). Richa is the photo and the Instagram name under "Coaches and consultants", never "Richa, Business English Coach".
   - these are companies he worked with. Never say or hint that one bought a product on this site, or SIGHT.
   - no results and no numbers for anyone, and nothing that says Richa's following grew because of us.
   - EY was an unpaid demo that was not accepted: never "client", "delivered" or "used by", only worked with. Its official logo, with the name
@@ -39,14 +40,15 @@ const dir = "/media/worked-with";
 
 export const GROUPS: Group[] = [
   { title: "Hotels", tone: "on-morning", companies: [{ name: "Ramada by Wyndham, Ghaziabad", logo: { src: `${dir}/ramada.webp`, w: 355, h: 124 } }] },
-  { title: "Museum design", tone: "on-noon", companies: [{ name: "Vishalaakshi Consultants", logo: { src: `${dir}/vishalaakshi.webp`, w: 1126, h: 192 } }] },
+  { title: "Top museum makers", tone: "on-noon", companies: [{ name: "Vishalaakshi Consultants", logo: { src: `${dir}/vishalaakshi.webp`, w: 1126, h: 192 } }] },
+  { title: "Content agencies", tone: "on-teal", companies: [{ name: "Akima Films" }] },
   {
     title: "Film and animation",
     tone: "on-amber",
-    companies: [{ name: "Akima Films" }, { name: "DJKC Studios", label: "DJKC Studios", logo: { src: `${dir}/djkc.webp`, w: 192, h: 192, round: true }, partner: true }],
+    companies: [{ name: "DJKC Studios", label: "DJKC Studios", logo: { src: `${dir}/djkc.webp`, w: 192, h: 192, round: true }, partner: true }],
   },
   { title: "AI companies", tone: "on-noon", companies: [{ name: "Alveek AI & Flow", logo: { src: `${dir}/alveek.webp`, w: 500, h: 105 } }] },
-  { title: "Coaches and consultants", tone: "on-teal", companies: [{ name: "Richa", label: "@richienglishh", logo: { src: `${dir}/richa.webp`, w: 192, h: 192, round: true } }] },
+  { title: "Coaches and consultants", tone: "on-plum", companies: [{ name: "Richa", label: "@richienglishh", logo: { src: `${dir}/richa.webp`, w: 192, h: 192, round: true } }] },
   {
     title: "Clinics and doctors",
     tone: "bg-[#F1DCE7]",
