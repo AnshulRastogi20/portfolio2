@@ -38,13 +38,13 @@ export const Rise = ({ children, className = "", tilt, delay = 0 }: { children: 
   );
 };
 
-/** The sentence, word by word. `how` is "lit" (follows the scroll) or "typed" (plays once). */
-export const Words = ({ text }: { text: string }) => {
+/** The sentence, word by word. `how` is "lit" (follows the scroll) or "typed" (plays once). `strong` sets words in the brand colour: the first one's place, and how many. */
+export const Words = ({ text, strong }: { text: string; strong?: [number, number] }) => {
   const words = text.split(" ");
   return (
     <>
       {words.map((w, i) => (
-        <span key={i} style={{ "--i": i, "--p": i / words.length } as CSSProperties}>
+        <span key={i} className={strong && i >= strong[0] && i < strong[0] + strong[1] ? "text-brand" : undefined} style={{ "--i": i, "--p": i / words.length } as CSSProperties}>
           {w}{i < words.length - 1 ? " " : ""}
         </span>
       ))}

@@ -9,7 +9,8 @@ import { NotOnSale, priceOf } from "@/components/Buy";
 import { Lens } from "@/components/Lens";
 import { ReelLoop } from "@/components/ReelLoop";
 import { BLOG_POSTS } from "@/lib/posts";
-import { BtnArrow, Rise, Words } from "@/components/motion";
+import { BtnArrow, Rise } from "@/components/motion";
+import { WorkedWith } from "@/components/WorkedWith";
 
 const RUNS = [
   { name: "Socioverse", href: SITE.socials.socioverse, logo: "/media/logo-socioverse.png", shot: "/media/run-socioverse.webp", tray: "bg-[#F1DCE7]", span: "md:col-span-7", line: "Takes a stranger from a reel, to a DM, to a sale." },
@@ -111,8 +112,6 @@ const Offers = () => {
 const Home = () => {
   usePage("/");
   const reviews = useReviews();
-  const lead = reviews.find((r) => r.author === "Norton Wong") ?? reviews[0];
-  const others = reviews.filter((r) => ["Ankur Warikoo", "Mradul Sharma", "Utkarsh Bhatia"].includes(r.author));
 
   return (
     <>
@@ -181,36 +180,7 @@ const Home = () => {
         </div>
       </section>
 
-      <section className="px-2 sm:px-3">
-        <h2 className="sr-only">What people say</h2>
-        <div className="panel on-plum my-2 sm:my-3">
-          <div className="wrap band">
-            <figure>
-              <blockquote className="lit font-display text-[clamp(1.75rem,1.1rem+3vw,3.7rem)] font-semibold leading-[1.1]">
-                <Words text={`“${lead.quote}”`} />
-              </blockquote>
-              <figcaption className="mt-8 text-lg">
-                <span className="font-semibold">{lead.author}</span>
-                <span className="block text-muted-foreground">{lead.role}</span>
-              </figcaption>
-            </figure>
-            <div className="mt-16 grid gap-10 border-t border-border pt-10 md:mt-24 md:grid-cols-3">
-              {others.map((r) => (
-                <figure key={r.id}>
-                  <blockquote className="text-lg leading-relaxed">“{r.quote}”</blockquote>
-                  <figcaption className="mt-4 text-sm">
-                    <span className="font-semibold">{r.author}</span>
-                    <span className="block text-muted-foreground">{r.role}</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-            <Link to="/reviews" className="link mt-12 inline-block py-1 font-semibold">
-              Read every review
-            </Link>
-          </div>
-        </div>
-      </section>
+      <WorkedWith reviews={reviews} />
 
       <section className="wrap band grid gap-14 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-20">
         <div>
