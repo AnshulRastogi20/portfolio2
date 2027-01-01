@@ -237,6 +237,42 @@
 @keyframes lit { from { opacity: 0.32; } to { opacity: 1; } }
 @keyframes drift { from { transform: scale(1.07) translateY(-6%); } to { transform: scale(1.07); } }
 
+/* Rows that run from edge to edge (components/RunningRow.tsx). The markup is a plain list, and with reduced motion or no JavaScript that list
+   is what shows, wrapped and complete. A set ends with the same gap that stands between its items, so the next copy starts exactly where an
+   item would. */
+.run { --run-gap: 0.75rem; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.run:active { cursor: grabbing; }
+.run-track { display: flex; width: max-content; user-select: none; }
+.run-set { flex: none; }
+.run-list, .run-names { display: flex; }
+.run-list > li { flex: none; margin-right: var(--run-gap); }
+.run-names { gap: 1.75rem; max-width: 100%; }
+/* Every panel with one company has the same width, whatever its name or logo. */
+.run-one { width: 17rem; }
+.run-quote { width: min(80vw, 20rem); }
+@media (min-width: 768px) {
+  .run { --run-gap: 1.25rem; }
+  .run-names { gap: 2.5rem; }
+  .run-one { width: 21rem; }
+  .run-quote { width: 27rem; }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .run { max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; cursor: auto; }
+  .run-track, .run-set { display: block; width: auto; user-select: auto; }
+  .run-list, .run-names { flex-wrap: wrap; }
+  .run-list { gap: var(--run-gap); justify-content: center; }
+  .run-list > li { flex: 1 1 auto; max-width: 100%; margin-right: 0; }
+  .run-names { row-gap: 1.25rem; justify-content: center; }
+  .run-names > li { max-width: 100%; }
+  /* A wide logo gets smaller here, never cut. */
+  .run-names img { max-width: 100%; object-fit: contain; }
+  .run-list > .run-one { flex: 0 1 21.9rem; }
+  .run-quote { width: min(100%, 30rem); }
+  .run-control { display: none; }
+}
+/* The words that matter in a quote, as if marked with a pen. */
+.marker { background: linear-gradient(hsl(39 90% 61%), hsl(39 90% 61%)) 0 60% / 100% 86% no-repeat; color: inherit; padding-left: 0.1em; margin-left: -0.1em; border-radius: 0.2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
 /* The light of the day on /one-chat. */
 .day { transition: background-color 1100ms var(--ease), color 700ms var(--ease); }
 .day .soft { transition: color 700ms var(--ease); }
