@@ -6,7 +6,8 @@ import { GROUPS, withNotes, type Company } from "@/lib/worked-with";
 import { Words } from "./motion";
 import { RunningRow } from "./RunningRow";
 
-const Partner = () => <span className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ring-[1.5px] ring-inset ring-current">Venture partner</span>;
+const Tag = ({ children }: { children: string }) => <span className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ring-[1.5px] ring-inset ring-current">{children}</span>;
+const Partner = () => <Tag>Venture partner</Tag>;
 
 /** The logo as its owner drew it. A company without one is set in the site's own type. */
 const Mark = ({ c }: { c: Company }) => {
@@ -29,12 +30,10 @@ const Companies = () => (
         <h3 className="whitespace-nowrap text-xl md:text-2xl">{g.title}</h3>
         <ul className="run-names">
           {g.companies.map((c) => (
-            <li key={c.name}>
-              <div className="flex h-16 items-center gap-4 md:h-[5.25rem] md:gap-5">
-                <Mark c={c} />
-                {c.partner && <Partner />}
-              </div>
-              <p className="mt-4 whitespace-nowrap md:text-lg">{c.work}</p>
+            <li key={c.name} className="flex min-h-16 items-center gap-4 md:min-h-[5.25rem] md:gap-5">
+              <Mark c={c} />
+              {c.partner && <Partner />}
+              {c.handle && <Tag>{c.handle}</Tag>}
             </li>
           ))}
         </ul>
@@ -86,7 +85,7 @@ export const WorkedWith = ({ reviews }: { reviews: Review[] }) => {
         <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
           <div>
             <h2 className="t-title">Who I've worked with.</h2>
-            <p className="t-lead mt-5">My work for other companies: websites, software, ads and videos. It is separate from the products above.</p>
+            <p className="t-lead mt-5">My work with other companies, separate from the products above.</p>
           </div>
           <button type="button" onClick={() => setStopped((s) => !s)} className="btn btn-line btn-sm run-control !gap-2.5">
             <Icon aria-hidden="true" className="h-4 w-4" fill="currentColor" strokeWidth={0} />

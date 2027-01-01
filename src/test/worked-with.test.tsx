@@ -17,7 +17,7 @@ afterEach(cleanup);
 describe("the running strip on the home page", () => {
   it("names all eleven, as a picture's name or in words", () => {
     const html = strip().innerHTML;
-    for (const n of ["Ramada by Wyndham, Ghaziabad", "Vishalaakshi Consultants", "Akima Films", "DJKC Studios", "Clients Forge", "Alveek", "Richa, Business English Coach", "@richienglishh", "Sai Clinic", "HamSabKaDoctor", "OPS Academy", "EY (Big 4)", "Vendor management software demo"]) expect(html).toContain(n);
+    for (const n of ["Ramada by Wyndham, Ghaziabad", "Vishalaakshi Consultants", "Akima Films", "DJKC Studios", "Clients Forge", "Alveek", "Richa, Business English Coach", "@richienglishh", "Sai Clinic", "HamSabKaDoctor", "OPS Academy", "EY (Big 4)"]) expect(html).toContain(n);
     expect(companies).toHaveLength(11);
   });
 
@@ -40,12 +40,21 @@ describe("the running strip on the home page", () => {
   it("calls nobody a client or a buyer, and gives no results", () => {
     const words = JSON.stringify(GROUPS).replace(/Clients Forge/g, "");
     expect(words).not.toMatch(/\bclients?\b|customer|bought|SIGHT|delivered|follower|installed|\u2014/i);
-    for (const c of companies) expect(c.work, c.name).not.toMatch(/\d|%/);
     expect(words).not.toContain("Warikoo");
   });
 
-  it("keeps EY as plain words for a demo, and DJKC as a venture partner everywhere", () => {
-    expect(find("EY")).toEqual({ name: "EY (Big 4)", work: "Vendor management software demo" });
+  // The owner, 1 January 2027, on the line that said what the work was: "it is not significant ... so you can remove it. use the logo of EY".
+  it("says no work under any name, nor in the intro", () => {
+    const names = strip().querySelector("section")!.textContent!;
+    expect(names).not.toMatch(/website|software|demo|ads\b|video|booking|system|marketplace|exhibits|stories|book cover/i);
+    expect(names).toContain("Who I've worked with.");
+  });
+
+  it("shows EY by its own logo, and DJKC as a venture partner everywhere", () => {
+    const ey = strip().querySelectorAll('img[alt="EY (Big 4)"]');
+    expect(ey).toHaveLength(1);
+    expect(ey[0].getAttribute("src")).toBe("/media/worked-with/ey.webp");
+    cleanup();
     expect(find("DJKC").partner).toBe(true);
     const djkc = REVIEWS.filter((r) => /DJKC/.test(r.role ?? ""));
     expect(count(strip().textContent!, "Venture partner")).toBe(djkc.length + 1);

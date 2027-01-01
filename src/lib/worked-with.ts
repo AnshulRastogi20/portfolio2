@@ -1,31 +1,34 @@
 import type { Review } from "./reviews";
 
 /*
-  The running strip on the home page: companies Anshul has worked with, and what to highlight in each review. Same names, groups and lines as
-  upnrunning.in/sight (its src/data/worked-with.ts), which he approved on 31 Dec 2026.
+  The running strip on the home page: companies Anshul has worked with, and what to highlight in each review. Same names and groups as
+  upnrunning.in/sight (its src/data/worked-with.ts).
 
   Owner, 31 Dec 2026: "add a running strip of all the logos and reviews and everything that we have worked with". Rules that stay:
+  - no line says what work was done for a company (owner, 1 Jan 2027: "it is not significant and it is not solving the purpose of putting them
+    there"). Names, logos and group headings only.
   - these are companies he worked with. Never say or hint that one bought a product on this site, or SIGHT.
   - no results and no numbers for anyone, and nothing that says Richa's following grew because of us.
-  - EY was an unpaid demo that was not accepted: never "client", "delivered", "live" or "used by". Plain words, no EY logo.
-  - Vishalaakshi: the website is live, the exhibits are in delivery. Never say the exhibits are installed. Its logo stands on the panel as it
-    is: the dark one on light, no plate, no crop, no recolour.
+  - EY was an unpaid demo that was not accepted: never "client", "delivered" or "used by", only worked with. Its official logo, with the name
+    "EY (Big 4)" (owner, 1 Jan 2027: "use the logo of EY").
+  - Vishalaakshi: its logo stands on the panel as it is, the dark one on light, no plate, no crop, no recolour.
   - DJKC Studios is co-owned, so it says Venture partner wherever it is named.
   - official logos only, never redrawn. No `logo` means none exists that we know of: the name is set in the site's own type.
 
   Where the files in public/media/worked-with come from: Ramada, the hotel's own file. Vishalaakshi, its official logo of 24 Dec 2026.
   DJKC, the picture of its YouTube channel. Alveek, alveek.com. Richa, the portrait on her own site. Sai Clinic, saiclinic.health.
   HamSabKaDoctor, hamsabkadoctor.com. OPS Academy, opsacademy.in. Rohit and Mradul, a frame of each one's own video review.
+  EY, its version for black from ey.com (ey-logo-black.png), only the empty margin trimmed: its panel is the same black.
 */
 
 export type Company = {
   name: string;
-  /** What was made for them, or with them. */
-  work: string;
   /** `plate`: needs a white label behind it. `round`: shown as a circle. `solid`: has its own background, so it gets
    * soft corners. `spell`: the picture does not say the name, so it stands beside it. */
   logo?: { src: string; w: number; h: number; plate?: boolean; round?: boolean; solid?: boolean; spell?: boolean };
+  /** Co-owned. */
   partner?: boolean;
+  handle?: string;
 };
 
 export type Group = { title: string; tone: string; companies: Company[] };
@@ -36,41 +39,41 @@ export const GROUPS: Group[] = [
   {
     title: "Hotels",
     tone: "on-morning",
-    companies: [{ name: "Ramada by Wyndham, Ghaziabad", work: "Website for a four-star hotel", logo: { src: `${dir}/ramada.webp`, w: 355, h: 124 } }],
+    companies: [{ name: "Ramada by Wyndham, Ghaziabad", logo: { src: `${dir}/ramada.webp`, w: 355, h: 124 } }],
   },
   {
     title: "Museum design",
     tone: "on-noon",
-    companies: [{ name: "Vishalaakshi Consultants", work: "Website and museum exhibits", logo: { src: `${dir}/vishalaakshi.webp`, w: 1126, h: 192 } }],
+    companies: [{ name: "Vishalaakshi Consultants", logo: { src: `${dir}/vishalaakshi.webp`, w: 1126, h: 192 } }],
   },
   {
     title: "Studios and agencies",
     tone: "on-amber",
     companies: [
-      { name: "Akima Films", work: "Klipma, a marketplace for video clippers" },
-      { name: "DJKC Studios", work: "Animated stories for YouTube", logo: { src: `${dir}/djkc.webp`, w: 192, h: 192, round: true, spell: true }, partner: true },
-      { name: "Clients Forge", work: "Instagram content system" },
-      { name: "Alveek AI & Flow", work: "Clinic booking and reminders", logo: { src: `${dir}/alveek.webp`, w: 500, h: 105, plate: true } },
+      { name: "Akima Films" },
+      { name: "DJKC Studios", logo: { src: `${dir}/djkc.webp`, w: 192, h: 192, round: true, spell: true }, partner: true },
+      { name: "Clients Forge" },
+      { name: "Alveek AI & Flow", logo: { src: `${dir}/alveek.webp`, w: 500, h: 105, plate: true } },
     ],
   },
   {
     title: "Coaching and consultants",
     tone: "on-teal",
-    companies: [{ name: "Richa, Business English Coach", work: "Website and book cover, @richienglishh", logo: { src: `${dir}/richa.webp`, w: 192, h: 192, round: true, spell: true } }],
+    companies: [{ name: "Richa, Business English Coach", handle: "@richienglishh", logo: { src: `${dir}/richa.webp`, w: 192, h: 192, round: true, spell: true } }],
   },
   {
     title: "Clinics and doctors",
     tone: "bg-[#F1DCE7]",
     companies: [
-      { name: "Sai Clinic", work: "Website and online booking", logo: { src: `${dir}/sai-clinic.webp`, w: 192, h: 192, solid: true } },
-      { name: "HamSabKaDoctor", work: "Meta ads", logo: { src: `${dir}/hamsabkadoctor.webp`, w: 562, h: 192, solid: true } },
-      { name: "OPS Academy", work: "Website and online courses", logo: { src: `${dir}/ops-academy.webp`, w: 180, h: 180, solid: true, spell: true } },
+      { name: "Sai Clinic", logo: { src: `${dir}/sai-clinic.webp`, w: 192, h: 192, solid: true } },
+      { name: "HamSabKaDoctor", logo: { src: `${dir}/hamsabkadoctor.webp`, w: 562, h: 192, solid: true } },
+      { name: "OPS Academy", logo: { src: `${dir}/ops-academy.webp`, w: 180, h: 180, solid: true, spell: true } },
     ],
   },
   {
     title: "Consulting firms",
-    tone: "on-night",
-    companies: [{ name: "EY (Big 4)", work: "Vendor management software demo" }],
+    tone: "on-night !bg-black",
+    companies: [{ name: "EY (Big 4)", logo: { src: `${dir}/ey.webp`, w: 244, h: 252 } }],
   },
 ];
 

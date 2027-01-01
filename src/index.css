@@ -260,8 +260,8 @@
   .run-list { gap: var(--run-gap); }
   .run-list > li { flex: 1 1 auto; max-width: 100%; margin-right: 0; }
   .run-names { row-gap: 2.5rem; }
-  .run-names > li { max-width: 100%; }
-  .run-names p, .run-names span { white-space: normal; }
+  .run-names > li { max-width: 100%; flex-wrap: wrap; }
+  .run-names span { white-space: normal; }
   /* A wide logo gets smaller here, never cut. */
   .run-names img { max-width: 100%; object-fit: contain; }
   .run-quote { width: min(100%, 30rem); }
